@@ -20,9 +20,9 @@
     const value = Number(f.value);
     let text = String(value);
     if (f.name === "grid") {
-      const { count, rows } = shownGrid();
-      text = `${count} × ${rows}`;
+      text = Grid.images(shownGrid(), Grid.parse(device?.screen));
     } else if (f.name === "shape") text = Grid.shapeName(value);
+    else if (f.name === "kenburns") text = kenBurnsName(value);
     else if (f.name === "changes" && !value) text = "All";
     else if (f.name === "seconds" || f.name === "duration") text = `${value.toFixed(1)} s`;
     else if (f.name === "border") text = `${value} px`;
@@ -74,6 +74,7 @@
       const value = own ?? serverConfig[f.name];
       if (f.type === "checkbox") f.checked = String(value) === "true" || value === "1";
       else if (f.name === "transition" && (value === "slide-right" || value === "slide-up")) f.value = "slide";
+      else if (f.name === "kenburns") f.value = Math.max(0, KEN_BURNS.indexOf(value));
       else if (f.type === "radio") f.checked = f.value === (value === "purple" ? "black" : value); // purple is gone
       else f.value = value === "all" ? 0 : value;
     }
@@ -225,6 +226,8 @@
         if (f.type === "radio" && !f.checked) continue;
         settings[f.name === "background" ? "bg" : f.name] = f.type === "checkbox" ? String(f.checked) : f.value;
       }
+      settings.shape = Grid.shapeValue(settings.shape);
+      settings.kenburns = KEN_BURNS[settings.kenburns];
       if (gridWanted) settings.grid = String(gridWanted);
       try {
         const reply = await Devices.change({ id: device.id, settings });

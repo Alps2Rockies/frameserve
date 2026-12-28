@@ -104,15 +104,15 @@ Device settings are saved in `/config/devices.json` and the cache size in `/conf
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
 
-**Grid size** sets how many photos are on screen, and shows the result, such as 7 × 4. **Frame shape** runs from tall through square to wide. The grid is worked out from both and the shape of the screen, and adjusts by itself when a device is turned or its window is resized. The largest grid is 20 × 10 or 10 × 20, so some shapes stop sooner. The frame shape does not affect which photos are shown.
+**Grid size** sets how many photos are on screen, and shows how many. It says "up to" when wide photos may take two frames each. **Frame shape** runs from tall through square to wide. The grid is worked out from both and the shape of the screen, and adjusts by itself when a device is turned or its window is resized. The largest grid is 20 × 10 or 10 × 20, so some shapes stop sooner. The frame shape does not affect which photos are shown.
 
-**Photos changed at once** is a slider from **All** to 20. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
+**Photos changed at once** is a slider from **All** to 30. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
 **Border between photos** applies in both photo fit modes, takes the background color (black with Blur), and never goes around the outside. Set the width to 0 for none.
 
 **Outside border** is a separate, optional frame around the screen, with its own width from 0 (off) to 20 pixels. It also takes the background color (black with Blur).
 
-If pictures are held up while resized copies are being made, a **Creating image cache - performance may be affected.** banner appears across the top of the screen.
+If pictures are held up while resized copies are being made, a **Creating image cache - performance may be affected.** message flashes at the top of the screen.
 
 **Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 4096 MB, or 4 GB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
@@ -127,7 +127,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | Option | Values |
 |---|---|
 | `grid` (grid size) | `1` to `20`, photos along the longer side of the grid |
-| `shape` (frame shape) | `-4` (tall) through `0` (square) to `4` (wide) |
+| `shape` (frame shape) | `1:2`, `9:16`, `2:3`, `3:4`, `4:5`, `1:1`, `5:4`, `4:3`, `3:2`, `16:9` or `2:1` (width:height) |
 | `count` (across) | `1` to `20`; `count` and `rows` set an exact grid that does not adjust to the screen, and one left out is 1 |
 | `rows` (down) | `1` to `20`; only one of `count` and `rows` may exceed 10 |
 | `duration` (transition time) | animation seconds, `0` to `5` |
@@ -137,7 +137,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `transition` | `random` (all), `standard`, `fade-zoom`, `zoom`, `slide`, `wipe`, `fade`, `color-reveal`, `none`, or one effect such as `spin` |
 | `bg` | `blur`, `black`, `offblack`, `darkgrey`, `grey`, `lightgrey`, `white` |
 | `theme` | `auto`, `day`, `night` |
-| `changes` | `all`, or `1` to `20` |
+| `changes` | `all`, or `1` to `30` |
 | `outerwidth` | outside border, `0` (off) to `20` pixels |
 | `border` | `0` to `20` pixels between photos |
 | `fit` | `contain` (default), `cover` |

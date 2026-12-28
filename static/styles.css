@@ -188,7 +188,7 @@ html, body {
 .menu-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 323px; align-items: end; }
 
 .menu-slider { width: 323px; }
-.menu input[type="range"] { padding: 0; border: 0; background: transparent; accent-color: #9ad1ff; cursor: pointer; }
+.menu input[type="range"] { margin: 0; padding: 0; border: 0; background: transparent; accent-color: #9ad1ff; cursor: pointer; }
 
 /* Gentle notice while resized copies are being made. */
 .cache-banner {
@@ -200,7 +200,7 @@ html, body {
   padding: 8px 12px;
   text-align: center;
   color: #fff;
-  background: rgba(0, 0, 0, 0.6);
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 6px #000; /* readable on any photo */
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -211,8 +211,7 @@ html, body {
 /* Day look for the menu and notices. The photos and background are unchanged. */
 [data-theme="day"] .menu,
 [data-theme="day"] .menu-button,
-[data-theme="day"] .hud,
-[data-theme="day"] .cache-banner { color: #151515; background: rgba(245, 245, 247, 0.92); }
+[data-theme="day"] .hud { color: #151515; background: rgba(245, 245, 247, 0.92); }
 [data-theme="day"] .menu button { color: #151515; background: #e4e4e9; border-color: #aaa; }
 [data-theme="day"] .menu select,
 [data-theme="day"] .menu input:not([type="range"]) { color: #151515; background: #fff; border-color: #aaa; }
@@ -224,6 +223,6 @@ html, body {
 .menu .theme-button { display: flex; align-items: center; justify-content: center; width: 36px; padding: 0; }
 
 /* Flash the notice while it is showing: about once every 1.2 seconds. */
-.cache-banner.show { animation: banner-flash 1.2s ease-in-out infinite; }
-@keyframes banner-flash { 50% { opacity: 0.2; } }
+.cache-banner.show { animation: notice-flash 1.2s ease-in-out infinite; }
+@keyframes notice-flash { 50% { opacity: 0.2; } }
 @media (prefers-reduced-motion: reduce) { .cache-banner.show { animation: none; } }

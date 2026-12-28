@@ -1,3 +1,7 @@
+// The steps of the Ken Burns slider, from 0.
+const KEN_BURNS = ["off", "subtle", "medium", "strong", "extreme"];
+const kenBurnsName = (step) => KEN_BURNS[step][0].toUpperCase() + KEN_BURNS[step].slice(1);
+
 // Shared by the slideshow and the settings page. The server keeps each
 // device's settings; the browser only remembers which device it is.
 const Devices = (() => {

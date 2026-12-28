@@ -25,8 +25,8 @@
     <div class="card card-photos">
       <h2>Photos</h2>
       <label class="slider"><span>Grid size: <output></output></span><input type="range" name="grid" min="1" max="20" step="1"></label>
-      <label class="slider"><span>Frame shape: <output></output></span><input type="range" name="shape" min="-4" max="4" step="1"></label>
-      <label class="slider"><span>Photos changed at once: <output></output></span><input type="range" name="changes" min="0" max="20" step="1"></label>
+      <label class="slider"><span>Frame shape: <output></output></span><input type="range" name="shape" min="-5" max="5" step="1"></label>
+      <label class="slider"><span>Photos changed at once: <output></output></span><input type="range" name="changes" min="0" max="30" step="1"></label>
       <label class="slider"><span>Image Rotate Time: <output></output></span><input type="range" name="seconds" min="0.1" max="5" step="0.1"></label>
       <label class="slider"><span>Image Transition Time: <output></output></span><input type="range" name="duration" min="0" max="5" step="0.1"></label>
       <div class="pair"><label>Transition<select name="transition"><option value="random">Random All</option><option value="standard">Random Standard</option><option value="fade-zoom">Fade &amp; Zoom</option><option value="zoom">Zoom</option><option value="slide">Slide</option><option value="wipe">Wipe</option><option value="fade">Fade</option><option value="color-reveal">Color reveal</option><option value="none">None</option></select></label><label>Folder re-scan (sec)<input type="number" name="refresh" min="5" max="3600" required></label></div>
@@ -37,7 +37,8 @@
     <div class="card card-look">
       <h2>Appearance</h2>
       <p class="muted">Ken Burns turns off when more than 20 photos are on screen.</p>
-      <div class="pair"><label>Ken Burns<select name="kenburns"><option value="off">Off</option><option value="subtle">Subtle</option><option value="medium">Medium</option><option value="strong">Strong</option><option value="extreme">Extreme</option></select></label><label>Photo fit<select name="fit"><option value="contain">Full Photo</option><option value="cover">Crop Photo</option></select></label></div>
+      <label class="slider"><span>Ken Burns: <output></output></span><input type="range" name="kenburns" min="0" max="4" step="1"></label>
+      <label>Photo fit<select name="fit"><option value="contain">Full Photo</option><option value="cover">Crop Photo</option></select></label>
       <div class="swatches" id="backgroundPicker" role="radiogroup" aria-label="Background">
         <div class="swatch-head"><span>Background</span><span class="swatch-name"></span></div>
         <div class="swatch-row">
@@ -72,8 +73,8 @@
     </div>
   </form>
   <script src="/static/theme.js?v=46"></script>
-  <script src="/static/device.js?v=41"></script>
-  <script src="/static/grid.js?v=1"></script>
-  <script src="/static/admin.js?v=53"></script>
+  <script src="/static/device.js?v=42"></script>
+  <script src="/static/grid.js?v=2"></script>
+  <script src="/static/admin.js?v=54"></script>
 </body>
 </html>

@@ -3,14 +3,23 @@
 const Grid = (() => {
   const MAX = 20;   // photos across or down...
   const SHORT = 10; // ...but only one direction may exceed this
-  // Width divided by height, from tall to wide. The shape setting counts from the middle.
-  const SHAPES = [["1:2", 1 / 2], ["9:16", 9 / 16], ["2:3", 2 / 3], ["3:4", 3 / 4], ["1:1", 1],
-    ["4:3", 4 / 3], ["3:2", 3 / 2], ["16:9", 16 / 9], ["2:1", 2]];
-  const MIDDLE = 4;
+  // Width divided by height, from tall to wide. The slider counts from the middle.
+  const SHAPES = [["1:2", 1 / 2], ["9:16", 9 / 16], ["2:3", 2 / 3], ["3:4", 3 / 4], ["4:5", 4 / 5],
+    ["1:1", 1], ["5:4", 5 / 4], ["4:3", 4 / 3], ["3:2", 3 / 2], ["16:9", 16 / 9], ["2:1", 2]];
+  const MIDDLE = 5;
   const USUAL = { w: 1920, h: 1080 }; // for a screen that hasn't told its size
 
   const limit = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v)) || 0));
   const shapeOf = (shape) => SHAPES[limit(shape, -MIDDLE, MIDDLE) + MIDDLE];
+
+  // Shapes are saved by name, such as "4:3". An earlier version saved a number
+  // from -4 to 4, before 4:5 and 5:4 were added.
+  const NUMBERED = ["1:2", "9:16", "2:3", "3:4", "1:1", "4:3", "3:2", "16:9", "2:1"];
+  const shapeValue = (shape) => shapeOf(shape)[0];
+  function shapeIndex(value) {
+    const found = SHAPES.findIndex(([name]) => name === String(value));
+    return found >= 0 ? found - MIDDLE : shapeIndex(NUMBERED[limit(value, -4, 4) + 4]);
+  }
 
   // size is the number of photos along the longer side of the grid.
   function layout(size, shape, screen) {
@@ -36,7 +45,9 @@ const Grid = (() => {
       for (let grid = 1; grid <= MAX; grid++) {
         const got = layout(grid, shape, screen);
         if (grid > got.max) break;
-        const score = off(got.count, count) + off(got.rows, rows) + off(shapeOf(shape)[1], frame) / 100;
+        // The same grid first, then the frames it had, leaning slightly to square.
+        const score = off(got.count, count) + off(got.rows, rows) +
+          off(shapeOf(shape)[1], frame) / 100 + Math.abs(shape) / 5000;
         if (!best || score < best.score) best = { score, grid, shape };
       }
     }
@@ -50,12 +61,19 @@ const Grid = (() => {
     const start = old
       ? closest(limit(count ?? config.count ?? 2, 1, MAX), limit(rows ?? config.rows ?? 1, 1, MAX), screen)
       : closest(limit(config.count ?? 2, 1, MAX), limit(config.rows ?? 1, 1, MAX), USUAL);
-    return { grid: limit(grid ?? start.grid, 1, MAX), shape: limit(shape ?? start.shape, -MIDDLE, MIDDLE), old };
+    return { grid: limit(grid ?? start.grid, 1, MAX), shape: shape == null ? start.shape : shapeIndex(shape), old };
   }
 
   function shapeName(shape) {
     const [name, ratio] = shapeOf(shape);
     return ratio === 1 ? "Square" : `${ratio < 1 ? "Tall" : "Wide"} (${name})`;
+  }
+
+  // In frames taller than wide, a wide photo takes two, so there can be fewer.
+  function images({ count, rows }, screen) {
+    const n = count * rows;
+    const tall = count > 1 && screen.w / count < screen.h / rows;
+    return `${tall ? "up to " : ""}${n} ${n === 1 ? "image" : "images"}`;
   }
 
   // "1920x1080" as reported by a device.
@@ -64,5 +82,5 @@ const Grid = (() => {
     return w > 0 && h > 0 ? { w, h } : USUAL;
   }
 
-  return { MAX, SHORT, layout, closest, chosen, shapeName, parse };
+  return { MAX, SHORT, layout, closest, chosen, shapeName, shapeValue, images, parse };
 })();

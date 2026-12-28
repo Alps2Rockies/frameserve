@@ -114,14 +114,21 @@
     return exactGrid || Grid.layout(slider("grid").value, slider("shape").value, screenSize());
   }
 
+  // What a menu control saves. Some sliders stand for named choices.
+  function choice(input) {
+    if (input.dataset.key === "shape") return Grid.shapeValue(input.value);
+    if (input.dataset.key === "kenburns") return KEN_BURNS[input.value];
+    return input.value;
+  }
+
   function showSlider(input) {
     const value = Number(input.value);
     const key = input.dataset.key;
     let text = String(value);
     if (key === "grid") {
-      const { count, rows } = shownGrid();
-      text = `${count} × ${rows}`;
+      text = Grid.images(shownGrid(), screenSize());
     } else if (key === "shape") text = Grid.shapeName(value);
+    else if (key === "kenburns") text = kenBurnsName(value);
     else if (key === "changes" && !value) text = "All";
     else if (key === "border") text = `${value} px`;
     else if (key === "seconds" || key === "duration") text = `${value.toFixed(1)} s`;
@@ -185,7 +192,7 @@
   function convertOldGrid() {
     const { grid, shape, old } = Grid.chosen(device.settings, serverConfig, screenSize());
     if (!old) return;
-    saveDevice({ grid: String(grid), shape: String(shape) });
+    saveDevice({ grid: String(grid), shape: Grid.shapeValue(shape) });
     delete device.settings.count;
     delete device.settings.rows;
   }
@@ -255,7 +262,7 @@
     shuffle = bool("shuffle", true);
     // 0 (or "all") changes the whole screen.
     const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue("changes") ?? cfg.changes : 0);
-    let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 20);
+    let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 30);
     n = Math.min(n, total); // never more than the frames on screen
     single = n > 0;
     changesAtOnce = Math.max(1, n);
@@ -273,7 +280,7 @@
 
     // Show the chosen values; the transition may be capped by the change time.
     const border = clampInt(pick("border"), 8, 0, 20);
-    const values = { border, changes: single ? changesAtOnce : 0, seconds, duration: Number.isFinite(wanted) ? wanted : 0.9 };
+    const values = { border, kenburns: KEN_BURNS.indexOf(kenBurns), changes: single ? changesAtOnce : 0, seconds, duration: Number.isFinite(wanted) ? wanted : 0.9 };
     slider("shape").value = wantedGrid.shape;
     slider("grid").max = Grid.layout(1, wantedGrid.shape, screenSize()).max;
     slider("grid").value = wantedGrid.grid;
@@ -285,8 +292,7 @@
     const theme = ["day", "night"].includes(pick("theme")) ? pick("theme") : "auto";
     Theme.set(theme);
     themePicker.show(theme);
-    const kenBurnsMenu = document.getElementById("menuKenBurns");
-    kenBurnsMenu.value = kenBurns;
+    const kenBurnsMenu = slider("kenburns");
     kenBurnsMenu.disabled = tooMany;
     kenBurnsMenu.title = tooMany ? `Off with more than ${KEN_BURNS_MAX_PHOTOS} photos on screen` : "";
     if (background !== "blur" && !COLORS[background]) background = "black";
@@ -820,7 +826,7 @@
     }
   }
 
-  // Shows a banner while the next pictures are held up by the server making
+  // Flashes a notice while the next pictures are held up by the server making
   // resized copies. Returns a function to call once they are on screen.
   const banner = document.getElementById("cacheBanner");
   let bannerHide = null;
@@ -838,11 +844,11 @@
           banner.classList.add("show");
         }
       } catch {
-        // no banner if the server can't say
+        // no notice if the server can't say
       }
       if (!done) poll = setTimeout(check, 1000);
     };
-    poll = setTimeout(check, 1000); // short waits need no banner
+    poll = setTimeout(check, 1000); // short waits need no notice
     return () => {
       done = true;
       clearTimeout(poll);
@@ -1127,11 +1133,11 @@
     menu.addEventListener("change", async (e) => {
       const { key } = e.target.dataset;
       if (!key) return;
-      const changes = { [key]: e.target.value };
+      const changes = { [key]: choice(e.target) };
       if (key === "grid" || key === "shape") {
         // A link's exact grid gives way to both sliders.
         if (["count", "rows", "pair"].some(k => params.has(k))) {
-          for (const k of ["grid", "shape"]) changes[k] = slider(k).value;
+          for (const k of ["grid", "shape"]) changes[k] = choice(slider(k));
         }
         ["count", "rows", "pair"].forEach(k => params.delete(k));
       }

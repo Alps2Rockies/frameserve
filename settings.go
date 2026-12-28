@@ -104,7 +104,7 @@ const (
 	minSeconds  = 0.1
 	maxSeconds  = 5
 	maxDuration = 5
-	maxChanges  = 20
+	maxChanges  = 30
 	maxBorder   = 20 // pixels, between photos and around the screen
 )
 
@@ -135,7 +135,7 @@ func (s Settings) validate() error {
 	case s.Refresh < 5 || s.Refresh > 3600:
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
 	case s.Changes < 0 || s.Changes > maxChanges:
-		return errors.New("photos changed at once must be All (0) to 20")
+		return errors.New("photos changed at once must be All (0) to 30")
 	case s.OuterWidth < 0 || s.OuterWidth > maxBorder:
 		return errors.New("outside border width must be 0 to 20")
 	case s.Border < 0 || s.Border > maxBorder:
