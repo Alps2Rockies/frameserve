@@ -20,18 +20,46 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 - **Settings page:** change everything at `/admin`, plus an on-screen menu.
 - **Bug fix:** `order=name_asc` now sorts correctly.
 
-The published `davidhfrankelcodes/frameserve` Docker image does **not** include these changes. You need to build this fork yourself.
+## Docker image
 
-## Quick start (Docker Compose)
+```
+ghcr.io/alps2rockies/frameserve:latest
+```
+
+This fork is published to GitHub Container Registry for 64-bit Intel/AMD (`linux/amd64`). It is rebuilt each time `main` changes, and each build is also tagged `sha-<full commit id>` so you can go back to an earlier one. The `davidhfrankelcodes/frameserve` image does **not** include the changes above.
+
+## Quick start
 
 ```bash
-git clone https://github.com/YOURNAME/frameserve.git
+docker run -d --name frameserve --restart unless-stopped \
+  -p 8080:80 \
+  -v /path/to/photos:/photos:ro \
+  -v frameserve-config:/config \
+  -e AUTH_TOKEN=some-long-random-string \
+  ghcr.io/alps2rockies/frameserve:latest
+```
+
+Open `http://<your-server>:8080/?token=YOURTOKEN` once on each device.
+
+To update:
+
+```bash
+docker pull ghcr.io/alps2rockies/frameserve:latest
+docker rm -f frameserve
+```
+
+Then run the `docker run` command again. Saved settings stay in the `frameserve-config` volume.
+
+## Docker Compose (build from source)
+
+The included compose file builds the image on your own machine. Use this to change the code, or on hardware other than Intel/AMD.
+
+```bash
+git clone https://github.com/alps2rockies/frameserve.git
 cd frameserve
 mkdir -p photos          # add your pictures here; subfolders are fine
 docker compose up -d --build
 ```
-
-Open `http://<your-server>:8080/?token=YOURTOKEN` once on each device.
 
 **Set your own token.** The compose file's default is `change-me-to-your-password`. Put your own in a `.env` file next to `docker-compose.yaml`:
 
@@ -42,12 +70,15 @@ HOST_PORT=8080
 
 ## Unraid
 
-1. The image is built and published automatically each time `main` changes, as `ghcr.io/alps2rockies/frameserve:latest` (64-bit Intel/AMD).
+1. Create the settings folder in the Unraid terminal:
+   ```bash
+   mkdir -p /mnt/user/appdata/frameserve && chown 65532:65532 /mnt/user/appdata/frameserve
+   ```
 2. On the **Docker** tab, add or edit the container:
    - **Repository:** `ghcr.io/alps2rockies/frameserve:latest`
    - **Port:** container `80` to host `8080`
    - **Path:** container `/photos` to your picture share, read-only
-   - **Path:** container `/config` to `/mnt/user/appdata/frameserve`, read/write. First run `mkdir -p /mnt/user/appdata/frameserve && chown 65532:65532 /mnt/user/appdata/frameserve`
+   - **Path:** container `/config` to `/mnt/user/appdata/frameserve`, read/write
    - **Variables:** `AUTH_TOKEN`
 3. Click **Apply**.
 
