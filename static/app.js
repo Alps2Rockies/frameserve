@@ -262,6 +262,7 @@
     stage.style.setProperty("--border", clampInt(pick("border"), 8, 0, 50) + "px");
     stage.style.setProperty("--outer", (bool("outer", false) ? clampInt(pick("outerwidth"), 20, 0, 100) : 0) + "px");
     stage.style.setProperty("--outer-color", COLORS[pick("outercolor")] || "#000");
+    document.getElementById("menuTransition").value = transition;
     document.getElementById("menuFit").value = fit === "cover" ? "cover" : "contain";
 
     stage.classList.toggle("fit-cover", fit === "cover");
