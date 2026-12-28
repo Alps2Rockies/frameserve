@@ -11,6 +11,7 @@
       const cfg = await res.json();
       for (const f of fields) {
         if (f.type === "checkbox") f.checked = cfg[f.name];
+        else if (f.type === "radio") f.checked = String(cfg[f.name]) === f.value;
         else f.value = cfg[f.name];
       }
       save.disabled = false;
@@ -24,6 +25,7 @@
     e.preventDefault();
     const body = {};
     for (const f of fields) {
+      if (f.type === "radio" && !f.checked) continue;
       if (f.type === "checkbox") body[f.name] = f.checked;
       else body[f.name] = (f.type === "number" || f.name === "count" || f.name === "rows" || f.name === "changes") ? Number(f.value) : f.value;
     }
