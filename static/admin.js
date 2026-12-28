@@ -20,7 +20,7 @@
     const value = Number(f.value);
     let text = String(value);
     if (f.name === "grid") {
-      text = Grid.images(shownGrid(), Grid.parse(device?.screen));
+      text = Grid.images(shownGrid(), Grid.doubling(shownGrid(), Number(form.elements.shape.value), Grid.parse(device?.screen), form.elements.twoframes.checked));
     } else if (f.name === "shape") text = Grid.shapeName(value);
     else if (f.name === "kenburns") text = kenBurnsName(value);
     else if (f.name === "changes" && !value) text = "All";
@@ -45,6 +45,7 @@
     if (Number(changes.value) > count * rows) changes.value = count * rows;
     showSlider(changes);
   }
+  form.elements.twoframes.addEventListener("change", showGrid);
   for (const f of sliders) {
     f.addEventListener("input", () => {
       showSlider(f);

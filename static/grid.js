@@ -47,7 +47,9 @@ const Grid = (() => {
         if (grid > got.max) break;
         // The same grid first, then the frames it had, leaning slightly to square.
         const score = off(got.count, count) + off(got.rows, rows) +
-          off(shapeOf(shape)[1], frame) / 100 + Math.abs(shape) / 5000;
+          off(shapeOf(shape)[1], frame) / 100 + Math.abs(shape) / 5000 +
+          // One row of upright frames gave a horizontal photo the whole screen; tall frames keep it large.
+          (rows === 1 && count > 1 && frame < 1 && shape >= 0 ? 0.01 : 0);
         if (!best || score < best.score) best = { score, grid, shape };
       }
     }
@@ -61,7 +63,7 @@ const Grid = (() => {
     const start = old
       ? closest(limit(count ?? config.count ?? 2, 1, MAX), limit(rows ?? config.rows ?? 1, 1, MAX), screen)
       : closest(limit(config.count ?? 2, 1, MAX), limit(config.rows ?? 1, 1, MAX), USUAL);
-    return { grid: limit(grid ?? start.grid, 1, MAX), shape: shape == null ? start.shape : shapeIndex(shape), old };
+    return { grid: limit(grid ?? start.grid, 1, MAX), shape: shape != null ? shapeIndex(shape) : grid != null ? 0 : start.shape, old };
   }
 
   function shapeName(shape) {
@@ -69,11 +71,19 @@ const Grid = (() => {
     return ratio === 1 ? "Square" : `${ratio < 1 ? "Tall" : "Wide"} (${name})`;
   }
 
-  // In frames taller than wide, a wide photo takes two, so there can be fewer.
-  function images({ count, rows }, screen) {
+  // Which way a photo may take two frames: "across" for wide photos in tall
+  // frames, "down" for tall photos in wide frames, else "".
+  function doubling({ count, rows }, shape, screen, allowed) {
+    const frame = (screen.w / count) / (screen.h / rows);
+    if (allowed && shape < 0 && frame < 1 && count > 1) return "across";
+    if (allowed && shape > 0 && frame > 1 && rows > 1) return "down";
+    return "";
+  }
+
+  // Photos that take two frames leave room for fewer.
+  function images({ count, rows }, direction) {
     const n = count * rows;
-    const tall = count > 1 && screen.w / count < screen.h / rows;
-    return `${tall ? "up to " : ""}${n} ${n === 1 ? "image" : "images"}`;
+    return `${direction ? "up to " : ""}${n} ${n === 1 ? "image" : "images"}`;
   }
 
   // "1920x1080" as reported by a device.
@@ -82,5 +92,5 @@ const Grid = (() => {
     return w > 0 && h > 0 ? { w, h } : USUAL;
   }
 
-  return { MAX, SHORT, layout, closest, chosen, shapeName, shapeValue, images, parse };
+  return { MAX, SHORT, layout, closest, chosen, shapeName, shapeValue, doubling, images, parse };
 })();

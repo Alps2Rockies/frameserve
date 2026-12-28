@@ -188,6 +188,11 @@ html, body {
 .menu-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 323px; align-items: end; }
 
 .menu-slider { width: 323px; }
+.menu input[type="range"] { height: 32px; }
+.menu .menu-pair input[type="range"] { height: 36px; } /* level with the list beside it */
+.menu .menu-check { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+.menu .menu-check input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: #9ad1ff; cursor: pointer; }
+[data-theme="day"] .menu .menu-check input { accent-color: #1769aa; }
 .menu input[type="range"] { margin: 0; padding: 0; border: 0; background: transparent; accent-color: #9ad1ff; cursor: pointer; }
 
 /* Gentle notice while resized copies are being made. */

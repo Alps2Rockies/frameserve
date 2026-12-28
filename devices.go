@@ -29,7 +29,7 @@ const (
 	maxDeviceName = 40
 )
 
-var deviceKeys = []string{"grid", "shape", "count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
+var deviceKeys = []string{"grid", "shape", "twoframes", "count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
 	"transition", "order", "shuffle", "refresh", "resize", "border", "outerwidth",
 	"hud", "awake", "fullscreen", "theme"}
 

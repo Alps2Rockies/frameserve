@@ -26,6 +26,8 @@
       <h2>Photos</h2>
       <label class="slider"><span>Grid size: <output></output></span><input type="range" name="grid" min="1" max="20" step="1"></label>
       <label class="slider"><span>Frame shape: <output></output></span><input type="range" name="shape" min="-5" max="5" step="1"></label>
+      <label class="check"><input type="checkbox" name="twoframes">Let photos take two frames</label>
+      <p class="muted">Tall frames: wide photos take two side by side. Wide frames: tall photos take two, one above the other. Square frames: every photo takes one.</p>
       <label class="slider"><span>Photos changed at once: <output></output></span><input type="range" name="changes" min="0" max="30" step="1"></label>
       <label class="slider"><span>Image Rotate Time: <output></output></span><input type="range" name="seconds" min="0.1" max="5" step="0.1"></label>
       <label class="slider"><span>Image Transition Time: <output></output></span><input type="range" name="duration" min="0" max="5" step="0.1"></label>
@@ -74,7 +76,7 @@
   </form>
   <script src="/static/theme.js?v=46"></script>
   <script src="/static/device.js?v=42"></script>
-  <script src="/static/grid.js?v=2"></script>
-  <script src="/static/admin.js?v=54"></script>
+  <script src="/static/grid.js?v=3"></script>
+  <script src="/static/admin.js?v=55"></script>
 </body>
 </html>

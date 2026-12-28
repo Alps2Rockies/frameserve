@@ -104,7 +104,9 @@ Device settings are saved in `/config/devices.json` and the cache size in `/conf
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
 
-**Grid size** sets how many photos are on screen, and shows how many. It says "up to" when wide photos may take two frames each. **Frame shape** runs from tall through square to wide. The grid is worked out from both and the shape of the screen, and adjusts by itself when a device is turned or its window is resized. The largest grid is 20 × 10 or 10 × 20, so some shapes stop sooner. The frame shape does not affect which photos are shown.
+**Grid size** sets how many photos are on screen, and shows how many. It says "up to" when some photos may take two frames. **Frame shape** runs from tall through square to wide. The grid is worked out from both and the shape of the screen, and adjusts by itself when a device is turned or its window is resized. The largest grid is 20 × 10 or 10 × 20, so some shapes stop sooner. The frame shape does not affect which photos are shown.
+
+**Let photos take two frames** is on to start with. With tall frames, a wide photo takes two side by side. With wide frames, a tall photo takes two, one above the other. With square frames, or when this is off, every photo takes one.
 
 **Photos changed at once** is a slider from **All** to 30. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
@@ -137,6 +139,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `transition` | `random` (all), `standard`, `fade-zoom`, `zoom`, `slide`, `wipe`, `fade`, `color-reveal`, `none`, or one effect such as `spin` |
 | `bg` | `blur`, `black`, `offblack`, `darkgrey`, `grey`, `lightgrey`, `white` |
 | `theme` | `auto`, `day`, `night` |
+| `twoframes` | `1` or `0` |
 | `changes` | `all`, or `1` to `30` |
 | `outerwidth` | outside border, `0` (off) to `20` pixels |
 | `border` | `0` to `20` pixels between photos |
@@ -175,8 +178,7 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 - Formats: JPG, PNG, WebP and GIF. HEIC is not supported.
 - Hidden files and folders, and Synology `@eaDir` folders, are skipped.
 - Symlinked folders are not followed.
-- With 1 row of tall frames, only vertical photos sit side by side. Horizontal photos show on their own.
-- In any other grid, all photos fill the frames. When the frames are taller than wide, a wide photo takes two of them. Set photo fit to **Crop Photo** to remove gaps.
+- Set photo fit to **Crop Photo** to remove the gaps around photos.
 - A transition is never longer than 90% of the time between changes.
 - A vertical photo may be reused to fill an empty spot.
 

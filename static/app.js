@@ -6,7 +6,7 @@
 
   // Each screen keeps its own settings, changed in the on-screen menu or on
   // /admin. /api/config supplies the starting values, and URL options override both:
-  // grid (size), shape (of the frames), changes, border, outerwidth, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
+  // grid (size), shape (of the frames), twoframes, changes, border, outerwidth, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
   // refresh, hud, awake, fullscreen, resize, theme. count (across) and rows (down) set an exact grid.
 
   // Each effect animates the incoming slide over the outgoing one.
@@ -90,7 +90,7 @@
 
   // Defaults come from the server (/api/config); URL params override them.
   // This device's choices, made in the on-screen menu or on /admin.
-  const SETTING_KEYS = ["grid", "shape", "count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
+  const SETTING_KEYS = ["grid", "shape", "twoframes", "count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
     "transition", "order", "shuffle", "refresh", "resize", "border", "outer", "outerwidth",
     "hud", "awake", "fullscreen", "theme"];
   let device = { id: "", settings: {} };
@@ -106,6 +106,7 @@
   const menu = document.getElementById("menu");
   const sliders = [...menu.querySelectorAll('input[type="range"]')];
 
+  const twoFrames = document.getElementById("menuTwoFrames");
   const slider = (key) => sliders.find(s => s.dataset.key === key);
   const screenSize = () => ({ w: window.innerWidth, h: window.innerHeight });
 
@@ -116,6 +117,7 @@
 
   // What a menu control saves. Some sliders stand for named choices.
   function choice(input) {
+    if (input.type === "checkbox") return String(input.checked);
     if (input.dataset.key === "shape") return Grid.shapeValue(input.value);
     if (input.dataset.key === "kenburns") return KEN_BURNS[input.value];
     return input.value;
@@ -126,7 +128,7 @@
     const key = input.dataset.key;
     let text = String(value);
     if (key === "grid") {
-      text = Grid.images(shownGrid(), screenSize());
+      text = Grid.images(shownGrid(), Grid.doubling(shownGrid(), Number(slider("shape").value), screenSize(), twoFrames.checked));
     } else if (key === "shape") text = Grid.shapeName(value);
     else if (key === "kenburns") text = kenBurnsName(value);
     else if (key === "changes" && !value) text = "All";
@@ -143,7 +145,7 @@
   });
 
   let rows, total, durationMs;
-  let anyBefore = false; // whether the current grid takes any photo
+  let direction = "";    // which way a photo may take two frames: across, down or neither
   let exactGrid = null; // { count, rows } from the address, which no slider changes
   let seconds, shuffle, count, single, kenBurns, transition, background;
   let fit, order, refreshSeconds, showHud, keepAwake, wantFullscreen;
@@ -252,7 +254,8 @@
     if (exactGrid) Object.assign(wantedGrid, Grid.closest(exactGrid.count, exactGrid.rows, screenSize()));
     ({ count, rows } = exactGrid || Grid.layout(wantedGrid.grid, wantedGrid.shape, screenSize()));
     total = count * rows;
-    anyBefore = anyPhoto();
+    twoFrames.checked = bool("twoframes", true);
+    direction = Grid.doubling({ count, rows }, wantedGrid.shape, screenSize(), twoFrames.checked);
     const size = pick("resize") in RESIZE_SIZES ? pick("resize") : "compressed";
     resizeTo = RESIZE_SIZES[size];
     document.getElementById("menuResize").value = size;
@@ -318,7 +321,7 @@
   let history = [];   // slides already shown (1 to 200 photos each)
   let pos = -1;       // current position in history
   let busy = false;
-  const portraitCache = new Map(); // url -> true | false | null (unloadable)
+  const orientations = new Map(); // url -> "tall", "wide" or "square"
   let paused = false;
   let active = "A";
   let timer = null;
@@ -409,12 +412,13 @@
     return `${photo.url.replace(/^\/photos\//, "/thumbs/")}&size=${resizeTo}`;
   }
 
-  function isPortrait(photo) {
-    if (portraitCache.has(photo.url)) return Promise.resolve(portraitCache.get(photo.url));
+  // "tall", "wide" or "square"; null if it cannot be loaded.
+  function orientation(photo) {
+    if (orientations.has(photo.url)) return Promise.resolve(orientations.get(photo.url));
     return new Promise((resolve) => {
       const i = new Image();
-      const done = (v) => { portraitCache.set(photo.url, v); resolve(v); };
-      i.onload = () => done(i.naturalHeight > i.naturalWidth);
+      const done = (v) => { orientations.set(photo.url, v); resolve(v); };
+      i.onload = () => done(i.naturalHeight > i.naturalWidth ? "tall" : i.naturalWidth > i.naturalHeight ? "wide" : "square");
       i.onerror = () => resolve(null);
       i.src = source(photo);
     });
@@ -448,23 +452,12 @@
     }
   }
 
-  // One row of tall frames tiles vertical photos; a horizontal one gets the whole
-  // screen. Other grids take any photo.
-  const anyPhoto = () => rows > 1 || (count > 1 && !tallFrames());
-  const tiling = () => total > 1;
-
-  async function fitsTile(photo) {
-    const portrait = await isPortrait(photo);
-    return anyPhoto() ? portrait !== null : portrait === true;
-  }
-
-  // In a grid of tall frames, a wide photo takes two frames side by side.
-  const tallFrames = () => count > 1 && window.innerWidth / count < window.innerHeight / rows;
-
+  // With tall frames a wide photo takes two side by side, and with wide frames
+  // a tall photo takes two, one above the other, unless that is turned off.
   async function spanOf(photo) {
-    const portrait = await isPortrait(photo);
-    if (portrait === null) return null; // broken file
-    return !portrait && tallFrames() ? 2 : 1;
+    const shape = await orientation(photo);
+    if (shape === null) return null; // broken file
+    return shape === { across: "wide", down: "tall" }[direction] ? 2 : 1;
   }
 
   // Takes the first upcoming photo of the wanted width, else the one shown longest ago.
@@ -484,32 +477,34 @@
     return null;
   }
 
-  // Fills the grid row by row, so wide photos never leave holes.
+  // Fills the grid line by line, along the direction a photo may take two
+  // frames, so those never leave holes.
   async function buildGrid() {
     if (!queue.length) refill();
     const slide = [];
     const onScreen = new Set();
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < count;) {
-        let item = await takePhoto(count - col, onScreen);
+    const down = direction === "down";
+    const [lines, length] = down ? [count, rows] : [rows, count];
+    for (let line = 0; line < lines; line++) {
+      for (let at = 0; at < length;) {
+        let item = await takePhoto(length - at, onScreen);
         if (!item) {
-          // Only wide photos left for a single frame: use one anyway.
+          // Only double photos left for a single frame: use one anyway.
           item = await takePhoto(2, onScreen);
           if (item) item.span = 1;
         }
         if (!item) return slide.length ? slide : null;
         onScreen.add(item.name);
-        slide.push({ ...item, row, col });
-        col += item.span;
+        slide.push({ ...item, row: down ? at : line, col: down ? line : at });
+        at += item.span;
       }
     }
     slide.full = true;
-    slide.tall = tallFrames();
     return slide;
   }
 
-  // Changes one spot in the grid. A wide photo can replace two vertical ones
-  // that sit together, and two vertical photos can replace a wide one.
+  // Changes one spot in the grid. A photo that takes two frames can replace two
+  // that sit together, and two single photos can replace one that does.
   async function stepGrid(prev, locked) {
     const onScreen = new Set(prev.map(p => p.name));
     const step = (prev.step || 0) + 1;
@@ -519,11 +514,12 @@
       const sorted = groups.map(g => [age(g), Math.random(), g]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       return sorted[Math.floor(Math.random() * Math.ceil(sorted.length / 2))][2];
     };
+    const [line, along] = direction === "down" ? ["col", "row"] : ["row", "col"];
     const wide = prev.filter(p => p.span === 2).map(p => [p]);
     const narrow = prev.filter(p => p.span === 1).map(p => [p]);
     const pairs = [];
     for (const [a] of narrow) {
-      const next = narrow.find(([b]) => b.row === a.row && b.col === a.col + 1);
+      const next = narrow.find(([b]) => b[line] === a[line] && b[along] === a[along] + 1);
       if (next) pairs.push([a, next[0]]);
     }
 
@@ -544,15 +540,14 @@
         else if (narrow.some(free)) out = choose(narrow.filter(free));
         else { queue.unshift(item); return null; }
       }
-      let col = out[0].col;
+      let at = out[0][along];
       added = added.map((p) => {
-        const placed = { ...p, row: out[0].row, col, since: step };
-        col += p.span;
+        const placed = { ...p, [line]: out[0][line], [along]: at, since: step };
+        at += p.span;
         return placed;
       });
       const slide = prev.filter(p => out.indexOf(p) === -1).concat(added);
       slide.full = true;
-      slide.tall = prev.tall;
       slide.step = step;
       return slide;
     }
@@ -561,67 +556,21 @@
 
   // Takes the next photo, plus enough others to fill the screen.
   async function buildSlide() {
-    if (anyPhoto()) return buildGrid();
+    if (total > 1) return buildGrid();
     for (let tries = 0; tries <= photos.length; tries++) {
       if (!queue.length) refill();
       const first = queue.shift();
       if (!first) return null;
-      if (await isPortrait(first) === null) continue; // broken file: skip
-      const slide = [first];
-      if (!tiling() || !await fitsTile(first)) return slide;
-
-      // Fill the slide with photos not yet shown in this cycle.
-      for (let i = 0; i < queue.length && slide.length < total; i++) {
-        if (await fitsTile(queue[i])) { slide.push(queue.splice(i, 1)[0]); i--; }
-      }
-      // Not enough left: reuse the ones shown longest ago.
-      const byName = new Map(photos.map(p => [p.name, p]));
-      for (const name of [...seen]) {
-        if (slide.length >= total) break;
-        const p = byName.get(name);
-        if (p && !slide.some(x => x.name === name) && await fitsTile(p)) slide.push(p);
-      }
-      return slide;
+      if (await orientation(first) !== null) return [first]; // else a broken file: skip
     }
     return null;
   }
 
   // Replaces one photo of the current set. Returns null when the whole screen should change.
   async function buildOne(prev, locked) {
-    if (!single || !tiling() || !prev) return null;
-    if (anyPhoto()) {
-      if (!prev.full || prev.tall !== tallFrames()) return null;
-      if (!queue.length) refill();
-      return stepGrid(prev, locked);
-    }
-    if (prev.length !== total) return null;
+    if (!single || total < 2 || !prev || !prev.full) return null;
     if (!queue.length) refill();
-    const changes = prev.changes || 0;
-
-    // With one row, give horizontal photos their turn after a while.
-    if (!locked.size && changes >= total * 2) {
-      for (let i = 0; i < queue.length; i++) {
-        if (await isPortrait(queue[i]) === false) return queue.splice(i, 1);
-      }
-    }
-    for (let i = 0; i < queue.length; i++) {
-      if (prev.some(p => p.name === queue[i].name) || !await fitsTile(queue[i])) continue;
-      const slide = prev.slice();
-      // Random position. Each one changes once per round, in a new order each time.
-      let bag = (prev.bag || []).slice();
-      if (!bag.length) bag = [...Array(total).keys()];
-      const free = (n) => !locked.has(prev[n].name);
-      let choices = bag.filter(n => free(n) && (total < 3 || n !== prev.last));
-      if (!choices.length) choices = [...Array(total).keys()].filter(free);
-      if (!choices.length) return null;
-      const slot = choices[Math.floor(Math.random() * choices.length)];
-      slide[slot] = queue.splice(i, 1)[0];
-      slide.bag = bag.filter(n => n !== slot);
-      slide.last = slot;
-      slide.changes = changes + 1;
-      return slide;
-    }
-    return null;
+    return stepGrid(prev, locked);
   }
 
   // Replaces the chosen number of photos. Returns null when the whole screen should change.
@@ -636,7 +585,6 @@
         if (!slide.some(q => q.name === p.name)) locked.add(p.name);
       }
       slide = result = next;
-      if (next.length === 1 && total > 1) break; // a full-screen horizontal photo
     }
     return result;
   }
@@ -732,14 +680,14 @@
   function makeCell(item, layer) {
     const cell = document.createElement("div");
     cell.className = "cell";
-    cell.style.gridArea = `${item.row + 1} / ${item.col + 1} / span 1 / span ${item.span}`;
+    cell.style.gridArea = `${item.row + 1} / ${item.col + 1} / ${direction === "down" ? `span ${item.span} / span 1` : `span 1 / span ${item.span}`}`;
     cell.dataset.key = item.key;
     cell.appendChild(layer);
     return cell;
   }
 
   async function render(slide) {
-    // Where each photo goes. One-row slides have no stored positions.
+    // Where each photo goes. A photo on its own has no stored position.
     const items = slide.map((p, i) => {
       const item = { photo: p, row: p.row || 0, col: p.col === undefined ? i : p.col, span: p.span || 1 };
       item.key = [p.url, item.row, item.col, item.span].join("|");
@@ -1054,10 +1002,9 @@
       clearTimeout(wait);
       wait = setTimeout(async () => {
         while (busy) await new Promise(resolve => setTimeout(resolve, 100));
-        const before = [count, rows].join();
-        const mixed = anyBefore;
+        const before = [count, rows, direction].join();
         applyConfig();
-        if ([count, rows].join() !== before || anyPhoto() !== mixed) await restart();
+        if ([count, rows, direction].join() !== before) await restart();
       }, 300);
     });
   }
@@ -1139,6 +1086,9 @@
         if (["count", "rows", "pair"].some(k => params.has(k))) {
           for (const k of ["grid", "shape"]) changes[k] = choice(slider(k));
         }
+        // Saved together, so the starting shape or size can't change the other later.
+        else if (key === "grid") changes.shape = choice(slider("shape"));
+        else changes.grid = deviceValue("grid") ?? slider("grid").value;
         ["count", "rows", "pair"].forEach(k => params.delete(k));
       }
       if (key === "changes") params.delete("single");

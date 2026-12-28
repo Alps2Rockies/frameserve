@@ -40,6 +40,7 @@ type Settings struct {
 	HUD        bool    `json:"hud"`
 	Awake      bool    `json:"awake"`
 	Fullscreen bool    `json:"fullscreen"`
+	TwoFrames  bool    `json:"twoframes"` // whether a photo may take two frames
 }
 
 // Environment variables still work, as the starting values before anything is saved.
@@ -63,6 +64,7 @@ func defaultSettings() Settings {
 		CacheMB:    4096,
 		Awake:      true,
 		Fullscreen: true,
+		TwoFrames:  true,
 	}
 	if !envBool("ONE_AT_A_TIME", true) {
 		s.Changes = 0
