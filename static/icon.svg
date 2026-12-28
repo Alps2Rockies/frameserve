@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Frameserve">
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#6d28d9"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#fde68a"/></linearGradient>
+    <clipPath id="photo"><rect x="136" y="160" width="240" height="192" rx="8"/></clipPath>
+  </defs>
+  <rect id="tile" width="512" height="512" rx="112" fill="url(#back)"/>
+  <!-- Frame -->
+  <rect x="100" y="124" width="312" height="264" rx="28" fill="#fff"/>
+  <!-- Photo: sun and mountains -->
+  <g clip-path="url(#photo)">
+    <rect x="136" y="160" width="240" height="192" fill="url(#sky)"/>
+    <circle cx="316" cy="216" r="28" fill="#fff"/>
+    <path d="M216 352 L304 252 L400 352 Z" fill="#4c1d95"/>
+    <path d="M112 352 L212 220 L312 352 Z" fill="#1e1b4b"/>
+  </g>
+</svg>

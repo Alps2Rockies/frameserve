@@ -466,8 +466,8 @@ func unauthorized(w http.ResponseWriter, r *http.Request) {
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>Frameserve · Unauthorized</title>
-  <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="apple-touch-icon" href="/static/camera.svg" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
   <meta name="theme-color" content="#000000" />
   <link rel="stylesheet" href="/static/info.css" />
 </head>
