@@ -9,7 +9,7 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 ## What's changed in this fork
 
 - **Photo grids:** up to 16 × 8 or 8 × 16.
-- **Transition time:** adjustable from 0 to 5 seconds.
+- **Image Rotate Time:** the length of the change animation, 0 to 5 seconds.
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
 - **Better shuffle:** photos already shown are remembered in the browser, even across reloads, to cut down on repeats.
@@ -94,7 +94,7 @@ Each device that opens the slideshow gets its own settings, saved on the server.
 - **Use on this screen:** makes the current browser the chosen device.
 - **Delete device:** removes it and its settings. If it is still open it carries on with the defaults, and it is added again when reloaded.
 
-The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
+The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Transition Time and Image Rotate Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
 
 Device settings are saved in `/config/devices.json` and the cache size in `/config/settings.json`, so keep `/config` on a volume and writable.
 
@@ -126,8 +126,8 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 |---|---|
 | `count` (horizontal) | `1` to `16` |
 | `rows` (vertical) | `1` to `16`; only one of `count` and `rows` may exceed 8 |
-| `duration` | transition seconds, `0` to `5` |
-| `seconds` (rotate time) | `0.1` to `5` |
+| `duration` (rotate time) | animation seconds, `0` to `5` |
+| `seconds` (transition time) | `0.1` to `5` |
 | `shuffle` | `1` or `0` |
 | `kenburns` | same values as `KEN_BURNS` |
 | `transition` | same values as `TRANSITION` |
