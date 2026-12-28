@@ -99,7 +99,7 @@
   let saving = Promise.resolve();    // changes are sent one at a time
   const KEN_BURNS_MAX_PHOTOS = 20; // larger grids turn Ken Burns off, to stay smooth
   const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
-  const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", grey: "#808080", lightgrey: "#ccc", offblack: "#141414" };
+  const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", grey: "#808080", lightgrey: "#ccc", offblack: "#222" };
   let changesAtOnce = 1;
   const fullscreenButton = document.getElementById("menuFullscreen");
   const stage = document.getElementById("stage");
@@ -111,6 +111,7 @@
     const key = input.dataset.key;
     let text = String(value);
     if (key === "changes" && !value) text = "All";
+    else if (key === "border") text = `${value} px`;
     else if (key === "seconds" || key === "duration") text = `${value.toFixed(1)} s`;
     input.parentElement.querySelector("output").textContent = text;
   }
@@ -242,11 +243,14 @@
     wantFullscreen = bool("fullscreen", true);
 
     // Show the chosen values; the transition may be capped by the change time.
-    const values = { count, rows, changes: single ? changesAtOnce : 0, seconds, duration: Number.isFinite(wanted) ? wanted : 0.9 };
+    const border = clampInt(pick("border"), 8, 0, 50);
+    const values = { border, count, rows, changes: single ? changesAtOnce : 0, seconds, duration: Number.isFinite(wanted) ? wanted : 0.9 };
     for (const input of sliders) {
       input.value = values[input.dataset.key];
       showSlider(input);
     }
+    // Full settings allow more than the slider does; show the real width.
+    document.querySelector("#menuBorder").parentElement.querySelector("output").textContent = `${border} px`;
 
     const theme = ["day", "night"].includes(pick("theme")) ? pick("theme") : "auto";
     Theme.set(theme);
@@ -259,7 +263,7 @@
     document.getElementById("menuBackground").value = background;
     stage.style.setProperty("--bg", COLORS[background] || "#000");
     stage.style.setProperty("--frame", COLORS[pick("bordercolor")] || "#000");
-    stage.style.setProperty("--border", clampInt(pick("border"), 8, 0, 50) + "px");
+    stage.style.setProperty("--border", border + "px");
     stage.style.setProperty("--outer", (bool("outer", false) ? clampInt(pick("outerwidth"), 20, 0, 100) : 0) + "px");
     stage.style.setProperty("--outer-color", COLORS[pick("outercolor")] || "#000");
     document.getElementById("menuTransition").value = transition;

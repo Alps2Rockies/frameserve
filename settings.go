@@ -21,7 +21,7 @@ type Settings struct {
 	Rows       int     `json:"rows"`
 	Duration   float64 `json:"duration"` // change animation in seconds ("Image Transition Time")
 	Changes    int     `json:"changes"`  // photos replaced at once, 0 = all
-	Border     int     `json:"border"`   // pixels, crop mode only
+	Border     int     `json:"border"`   // pixels between photos
 	BorderCol  string  `json:"bordercolor"`
 	Outer      bool    `json:"outer"` // border around the screen edge
 	OuterWidth int     `json:"outerwidth"`
