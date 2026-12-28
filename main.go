@@ -103,7 +103,7 @@ func main() {
 
 	// Settings page and API
 	configDir := getenv("CONFIG_DIR", "/config")
-	registerSettings(mux, newStore(configDir), os.Getenv("ADMIN_PASSWORD"))
+	registerSettings(mux, newStore(configDir))
 
 	// API: list photos
 	mux.HandleFunc("/api/photos", func(w http.ResponseWriter, r *http.Request) {

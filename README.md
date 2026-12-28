@@ -54,7 +54,7 @@ HOST_PORT=8080
    - **Port:** container `80` to host `8080`
    - **Path:** container `/photos` to your picture share, read-only
    - **Path:** container `/config` to `/mnt/user/appdata/frameserve`, read/write. First run `mkdir -p /mnt/user/appdata/frameserve && chown 65532:65532 /mnt/user/appdata/frameserve`
-   - **Variables:** `AUTH_TOKEN` and optionally `ADMIN_PASSWORD`
+   - **Variables:** `AUTH_TOKEN`
 3. Click **Apply**.
 
 To update, repeat step 1, then apply the container again.
@@ -70,7 +70,6 @@ Settings are stored in `/config/settings.json`, so keep `/config` on a volume.
 | Container variable | What it does |
 |---|---|
 | `AUTH_TOKEN` | Password for the whole app |
-| `ADMIN_PASSWORD` | Extra password for the settings page (any user name) |
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
 

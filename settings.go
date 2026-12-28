@@ -1,7 +1,6 @@
 package main
 
 import (
-	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -197,33 +196,18 @@ func (st *store) save(s Settings) error {
 	return nil
 }
 
-// adminOnly asks for ADMIN_PASSWORD (any user name) when one is set.
-func adminOnly(password string, next http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		if password != "" {
-			_, got, ok := r.BasicAuth()
-			if !ok || subtle.ConstantTimeCompare([]byte(got), []byte(password)) != 1 {
-				w.Header().Set("WWW-Authenticate", `Basic realm="Frameserve settings"`)
-				http.Error(w, "admin password required", http.StatusUnauthorized)
-				return
-			}
-		}
-		next(w, r)
-	}
-}
-
-func registerSettings(mux *http.ServeMux, st *store, password string) {
+func registerSettings(mux *http.ServeMux, st *store) {
 	mux.HandleFunc("/api/config", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		_ = json.NewEncoder(w).Encode(st.get())
 	})
 
-	mux.HandleFunc("/admin", adminOnly(password, func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/admin", func(w http.ResponseWriter, r *http.Request) {
 		serveEmbeddedFile(w, r, "static/admin.html", "text/html; charset=utf-8")
-	}))
+	})
 
-	mux.HandleFunc("/api/settings", adminOnly(password, func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			w.Header().Set("Allow", http.MethodPost)
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -252,5 +236,5 @@ func registerSettings(mux *http.ServeMux, st *store, password string) {
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
-	}))
+	})
 }
