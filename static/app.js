@@ -4,8 +4,8 @@
   const hud = document.getElementById("hud");
   const statusEl = document.getElementById("status");
 
-  // Settings come from /api/config (edited on /admin). The on-screen menu
-  // overrides the photo count for this device, and URL options override both:
+  // Each screen keeps its own settings, changed in the on-screen menu or on
+  // /admin. /api/config supplies the starting values, and URL options override both:
   // count (horizontal), rows (vertical), changes, border, bordercolor, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
   // refresh, hud, awake, fullscreen, resize.
 
@@ -46,9 +46,10 @@
   const params = new URLSearchParams(location.search);
 
   // Defaults come from the server (/api/config); URL params override them.
-  // Choices made in the on-screen menu, remembered on this device.
-  const STORE = Object.fromEntries(["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit"]
-    .map(key => [key, `frameserve.${key}`]));
+  // Choices made for this screen, in the on-screen menu or on /admin.
+  const STORE = Object.fromEntries(["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
+    "transition", "order", "shuffle", "refresh", "resize", "border", "bordercolor", "outer", "outerwidth",
+    "outercolor", "hud", "awake", "fullscreen"].map(key => [key, `frameserve.${key}`]));
   const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
   const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", lightgrey: "#ccc" };
   let changesAtOnce = 1;
@@ -82,8 +83,9 @@
 
   function applyConfig() {
     const cfg = serverConfig;
-    const pick = (name, key) => params.get(name) ?? cfg[key || name];
-    const bool = (name, def) => truthy(params.get(name), cfg[name] ?? def);
+    const own = (name) => params.get(name) ?? deviceValue(STORE[name]);
+    const pick = (name) => own(name) ?? cfg[name];
+    const bool = (name, def) => truthy(own(name), cfg[name] ?? def);
     const every = parseFloat(params.get("seconds") ?? deviceValue(STORE.seconds) ?? cfg.seconds);
     seconds = Number.isFinite(every) ? Math.max(0.1, Math.min(5, every)) : 5;
     count = clampInt(params.get("count") ?? deviceValue(STORE.count) ?? cfg.count, 2, 1, 16);
@@ -868,6 +870,14 @@
       e.stopPropagation();
       menu.classList.toggle("hidden");
     });
+    // Saved on the settings page in another tab, or before coming back to this one.
+    let storageTimer = null;
+    window.addEventListener("storage", (e) => {
+      if (e.key === SEEN_KEY) return;
+      clearTimeout(storageTimer);
+      storageTimer = setTimeout(restart, 300);
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) restart(); });
     menu.addEventListener("click", async (e) => {
       e.stopPropagation();
       if (e.target.id !== "menuDefault") return;

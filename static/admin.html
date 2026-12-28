@@ -11,7 +11,7 @@
   <form id="settings" class="wrap">
     <div class="card">
       <h1>Frameserve settings</h1>
-      <p class="muted">Applies to every screen within a few seconds. A screen's own menu choice or URL options override these.</p>
+      <p class="muted">These apply only to this screen and match its ☰ menu. URL options still override them.</p>
       <a class="btn" href="/">Back to slideshow</a>
     </div>
     <div class="card">
@@ -40,15 +40,16 @@
       <div class="pair"><label class="check"><input type="checkbox" name="fullscreen">Fullscreen on first tap</label><label class="check"><input type="checkbox" name="awake">Keep screen on (HTTPS)</label></div>
     </div>
     <div class="card">
-      <h2>Resized photo cache</h2>
+      <h2>Resized photo cache (server)</h2>
       <div class="pair"><label>Max cache size (MB)<input type="number" name="cachemb" min="50" max="100000" step="1" required></label><button class="btn" type="button" id="clearCache">Clear cache</button></div>
       <p class="muted" id="cacheStatus" role="status"></p>
     </div>
     <div class="card save">
       <button class="btn" type="submit" id="save" disabled>Save</button>
+      <button class="btn" type="button" id="useDefault">Use default</button>
       <span id="result" role="status">Loading…</span>
     </div>
   </form>
-  <script src="/static/admin.js?v=34"></script>
+  <script src="/static/admin.js?v=35"></script>
 </body>
 </html>

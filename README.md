@@ -88,11 +88,11 @@ To update, wait for the build to finish (see the **Actions** tab on GitHub), the
 
 ## Settings
 
-Open `/admin`, or tap or move the mouse to show the **☰** button and choose **All settings**. Saved changes reach every screen within a few seconds.
+Each screen keeps its own settings. Open `/admin`, or tap or move the mouse to show the **☰** button and choose **All settings**. The settings page and the menu show the same values, and changes apply only to the browser you make them in.
 
-The **☰** menu (or the **M** key) also has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, all for that screen only, along with Ken Burns, background and photo fit. It also has a full screen button (not available on iPhone). **Use default** goes back to the server settings. URL options override both.
+The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background and photo fit. It also has a full screen button (not available on iPhone). **Use default** clears this screen's choices. URL options override them.
 
-Settings are stored in `/config/settings.json`, so keep `/config` on a volume.
+Screen settings are saved in the browser, so clearing its site data resets them, and reaching Frameserve by a different address counts as a different screen. The cache size is saved on the server in `/config/settings.json`, so keep `/config` on a volume.
 
 | Container variable | What it does |
 |---|---|
@@ -112,7 +112,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 ## Per-screen URL options
 
-These override the server settings for one device, for example `/?count=3&seconds=4&bg=blur`.
+These override a screen's settings, for example `/?count=3&seconds=4&bg=blur`.
 
 | Option | Values |
 |---|---|
@@ -172,8 +172,8 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 
 ## Troubleshooting
 
-- **Settings will not save:** `/config` must be writable by user `65532`.
-- **Settings have no effect:** check for URL options or a menu choice on that screen.
+- **Cache size will not save:** `/config` must be writable by user `65532`.
+- **Settings have no effect:** check for URL options on that screen.
 - **No pictures:** add `?hud=1` to see the status message, and check the container logs.
 - **Choppy animation on older devices:** use a smaller grid, or turn off Ken Burns or blur.
 
