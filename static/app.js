@@ -243,14 +243,12 @@
     wantFullscreen = bool("fullscreen", true);
 
     // Show the chosen values; the transition may be capped by the change time.
-    const border = clampInt(pick("border"), 8, 0, 50);
+    const border = clampInt(pick("border"), 8, 0, 20);
     const values = { border, count, rows, changes: single ? changesAtOnce : 0, seconds, duration: Number.isFinite(wanted) ? wanted : 0.9 };
     for (const input of sliders) {
       input.value = values[input.dataset.key];
       showSlider(input);
     }
-    // Full settings allow more than the slider does; show the real width.
-    document.querySelector("#menuBorder").parentElement.querySelector("output").textContent = `${border} px`;
 
     const theme = ["day", "night"].includes(pick("theme")) ? pick("theme") : "auto";
     Theme.set(theme);

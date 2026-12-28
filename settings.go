@@ -105,7 +105,8 @@ const (
 	maxSeconds  = 5
 	maxDuration = 5
 	maxChanges  = 20
-	maxBorder   = 50
+	maxBorder   = 20 // between photos
+	maxOuter    = 50 // around the screen
 )
 
 // tenth rounds to one decimal place and keeps the result in range.
@@ -136,10 +137,10 @@ func (s Settings) validate() error {
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
 	case s.Changes < 0 || s.Changes > maxChanges:
 		return errors.New("photos changed at once must be All (0) to 20")
-	case s.OuterWidth < 0 || s.OuterWidth > maxBorder:
+	case s.OuterWidth < 0 || s.OuterWidth > maxOuter:
 		return errors.New("outside border width must be 0 to 50")
 	case s.Border < 0 || s.Border > maxBorder:
-		return errors.New("border width must be 0 to 50")
+		return errors.New("border width must be 0 to 20")
 	case !slices.Contains(transitions, s.Transition),
 		!slices.Contains(backgrounds, s.Background),
 		!slices.Contains(themes, s.Theme),
@@ -186,7 +187,8 @@ func newStore(dir string) *store {
 			saved.OuterWidth = 0
 		}
 		saved.Outer = nil
-		saved.OuterWidth = min(saved.OuterWidth, maxBorder) // was up to 100
+		// Earlier versions allowed wider borders.
+		saved.Border, saved.OuterWidth = min(saved.Border, maxBorder), min(saved.OuterWidth, maxOuter)
 		if saved.Transition == "slide-right" || saved.Transition == "slide-up" {
 			saved.Transition = "slide"
 		}

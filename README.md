@@ -135,7 +135,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `theme` | `auto`, `day`, `night` |
 | `changes` | `all`, or `1` to `20` |
 | `outerwidth` | outside border, `0` (off) to `50` pixels |
-| `border` | `0` to `50` pixels between photos |
+| `border` | `0` to `20` pixels between photos |
 | `fit` | `contain` (default), `cover` |
 | `order` | `mtime_desc` (default), `mtime_asc`, `name_asc`, `name_desc` |
 | `refresh` | seconds between folder re-scans (default `60`) |
