@@ -90,7 +90,7 @@ To update, wait for the build to finish (see the **Actions** tab on GitHub), the
 
 Each screen keeps its own settings. Open `/admin`, or tap or move the mouse to show the **☰** button and choose **All settings**. The settings page and the menu show the same values, and changes apply only to the browser you make them in.
 
-The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background and photo fit. It also has a full screen button (not available on iPhone). **Use default** clears this screen's choices. URL options override them.
+The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off by itself when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this screen's choices. URL options override them.
 
 Screen settings are saved in the browser, so clearing its site data resets them, and reaching Frameserve by a different address counts as a different screen. The cache size is saved on the server in `/config/settings.json`, so keep `/config` on a volume.
 

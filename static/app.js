@@ -50,6 +50,7 @@
   const STORE = Object.fromEntries(["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
     "transition", "order", "shuffle", "refresh", "resize", "border", "bordercolor", "outer", "outerwidth",
     "outercolor", "hud", "awake", "fullscreen"].map(key => [key, `frameserve.${key}`]));
+  const KEN_BURNS_MAX_PHOTOS = 20; // larger grids turn Ken Burns off, to stay smooth
   const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
   const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", lightgrey: "#ccc" };
   let changesAtOnce = 1;
@@ -98,7 +99,9 @@
     }
     if (!truthy(params.get("pair"), true)) count = rows = 1;
     total = count * rows;
-    resizeTo = RESIZE_SIZES[pick("resize")] ?? 800;
+    const size = pick("resize") in RESIZE_SIZES ? pick("resize") : "compressed";
+    resizeTo = RESIZE_SIZES[size];
+    document.getElementById("menuResize").value = size;
     const wanted = parseFloat(params.get("duration") ?? deviceValue(STORE.duration) ?? cfg.duration);
     // Never longer than the time between changes.
     durationMs = Math.min(Number.isFinite(wanted) ? Math.max(0, Math.min(5, wanted)) : 0.9, seconds * 0.9) * 1000;
@@ -109,6 +112,8 @@
     single = n > 0;
     changesAtOnce = Math.max(1, n);
     kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue(STORE.kenburns) ?? cfg.kenburns);
+    const tooMany = total > KEN_BURNS_MAX_PHOTOS;
+    if (tooMany) kenBurns = "off"; // the saved choice returns with a smaller grid
     transition = validTransition(pick("transition"));
     background = String(params.get("bg") ?? deviceValue(STORE.bg) ?? cfg.background ?? "black").toLowerCase();
     fit = String(params.get("fit") ?? deviceValue(STORE.fit) ?? cfg.fit ?? "contain").toLowerCase();
@@ -125,7 +130,10 @@
       showSlider(input);
     }
 
-    document.getElementById("menuKenBurns").value = kenBurns;
+    const kenBurnsMenu = document.getElementById("menuKenBurns");
+    kenBurnsMenu.value = kenBurns;
+    kenBurnsMenu.disabled = tooMany;
+    kenBurnsMenu.title = tooMany ? `Off with more than ${KEN_BURNS_MAX_PHOTOS} photos on screen` : "";
     if (background !== "blur" && !COLORS[background]) background = "black";
     document.getElementById("menuBackground").value = background;
     stage.style.setProperty("--bg", COLORS[background] || "#000");
