@@ -65,7 +65,7 @@ func defaultSettings() Settings {
 		Theme:      "auto",
 		Refresh:    60,
 		Resize:     "compressed",
-		CacheMB:    1024,
+		CacheMB:    4096,
 		Awake:      true,
 		Fullscreen: true,
 	}
@@ -110,7 +110,7 @@ const (
 	minSeconds  = 0.1
 	maxSeconds  = 5
 	maxDuration = 5
-	maxChanges  = 30
+	maxChanges  = 20
 )
 
 // tenth rounds to one decimal place and keeps the result in range.
@@ -140,7 +140,7 @@ func (s Settings) validate() error {
 	case s.Refresh < 5 || s.Refresh > 3600:
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
 	case s.Changes < 0 || s.Changes > maxChanges:
-		return errors.New("photos changed at once must be All (0) to 30")
+		return errors.New("photos changed at once must be All (0) to 20")
 	case s.OuterWidth < 0 || s.OuterWidth > 100:
 		return errors.New("outside border width must be 0 to 100")
 	case !slices.Contains(borderColors, s.OuterCol):

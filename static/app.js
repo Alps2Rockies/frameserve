@@ -182,7 +182,7 @@
     shuffle = bool("shuffle", true);
     // 0 (or "all") changes the whole screen.
     const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue("changes") ?? cfg.changes : 0);
-    let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 30);
+    let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 20);
     n = Math.min(n, total); // never more than the frames on screen
     single = n > 0;
     changesAtOnce = Math.max(1, n);

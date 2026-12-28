@@ -104,7 +104,7 @@ Device settings are saved in `/config/devices.json` and the cache size in `/conf
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
 
-**Photos changed at once** is a slider from **All** to 30. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
+**Photos changed at once** is a slider from **All** to 20. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
 **Border between photos** applies when photo fit is **Crop/Fill Space**, and never goes around the outside. Set the width to 0 for none.
 
@@ -112,7 +112,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 If pictures are held up while resized copies are being made, a **Creating image cache - performance may be affected.** banner appears across the top of the screen.
 
-**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 1024 MB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
+**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 4096 MB, or 4 GB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
 **Background** can be black, white, dark grey, light grey, purple, off black or blur.
 
@@ -133,7 +133,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `transition` | same values as `TRANSITION` |
 | `bg` | `black`, `white`, `darkgrey`, `lightgrey`, `purple`, `offblack`, `blur` |
 | `theme` | `auto`, `day`, `night` |
-| `changes` | `all`, or `1` to `30` |
+| `changes` | `all`, or `1` to `20` |
 | `outer` | `1` or `0` (outside border) |
 | `outerwidth` | `0` to `100` pixels |
 | `outercolor` | `black`, `white`, `darkgrey`, `lightgrey` |

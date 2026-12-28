@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Frameserve · Settings</title>
   <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="stylesheet" href="/static/info.css?v=41" />
+  <link rel="stylesheet" href="/static/info.css?v=44" />
 </head>
 <body>
   <form id="settings" class="wrap">
-    <div class="card">
+    <div class="card card-head">
       <h1>Frameserve settings</h1>
       <p class="muted">Each device keeps its own settings on the server. Pick one below; a change reaches it within a few seconds.</p>
       <div class="title-row">
@@ -18,18 +18,18 @@
       </div>
       <input type="hidden" name="theme">
     </div>
-    <div class="card">
+    <div class="card card-device">
       <h2>Device</h2>
       <label>Settings for<select id="device"></select></label>
       <div class="pair"><label>Name<input type="text" id="deviceName" maxlength="40" autocomplete="off"></label><button class="btn" type="button" id="rename">Rename</button></div>
       <div class="pair"><button class="btn" type="button" id="adopt">Use on this screen</button><button class="btn" type="button" id="deleteDevice">Delete device</button></div>
       <p class="muted" id="deviceStatus" role="status"></p>
     </div>
-    <div class="card">
+    <div class="card card-photos">
       <h2>Photos</h2>
       <label class="slider"><span>Horizontal photos: <output></output></span><input type="range" name="count" min="1" max="16" step="1"></label>
       <label class="slider"><span>Vertical photos: <output></output></span><input type="range" name="rows" min="1" max="16" step="1"></label>
-      <label class="slider"><span>Photos changed at once: <output></output></span><input type="range" name="changes" min="0" max="30" step="1"></label>
+      <label class="slider"><span>Photos changed at once: <output></output></span><input type="range" name="changes" min="0" max="20" step="1"></label>
       <label class="slider"><span>Image Rotate Time: <output></output></span><input type="range" name="seconds" min="0.1" max="5" step="0.1"></label>
       <label class="slider"><span>Image Transition Time: <output></output></span><input type="range" name="duration" min="0" max="5" step="0.1"></label>
       <div class="pair"><label>Transition<select name="transition"><option value="random">Random</option><option value="fade">Fade</option><option value="slide">Slide</option><option value="slide-right">Slide-right</option><option value="slide-up">Slide-up</option><option value="zoom">Zoom</option><option value="wipe">Wipe</option><option value="none">None</option></select></label><label>Folder re-scan (sec)<input type="number" name="refresh" min="5" max="3600" required></label></div>
@@ -37,7 +37,7 @@
       <p class="muted">Compressed modes load smaller copies, which is easier on the screen's device. Original photos are never changed.</p>
       <div class="pair"><label class="check"><input type="checkbox" name="shuffle">Shuffle</label><label>Order if not shuffled<select name="order"><option value="mtime_desc">Newest first</option><option value="mtime_asc">Oldest first</option><option value="name_asc">Name A to Z</option><option value="name_desc">Name Z to A</option></select></label></div>
     </div>
-    <div class="card">
+    <div class="card card-look">
       <h2>Appearance</h2>
       <p class="muted">Ken Burns turns off when more than 20 photos are on screen.</p>
       <div class="pair"><label>Ken Burns<select name="kenburns"><option value="off">Off</option><option value="subtle">Subtle</option><option value="medium">Medium</option><option value="strong">Strong</option><option value="extreme">Extreme</option></select></label><label>Background<select name="background"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option><option value="purple">Purple</option><option value="offblack">Off Black</option><option value="blur">Blur</option></select></label></div>
@@ -46,11 +46,11 @@
       <label class="check"><input type="checkbox" name="outer">Outside border around the screen</label>
       <div class="pair"><label>Outside width (px)<input type="number" name="outerwidth" min="0" max="100" step="1" required></label><label>Outside color<select name="outercolor"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option></select></label></div>
     </div>
-    <div class="card">
+    <div class="card card-phones">
       <h2>Phones and tablets</h2>
       <div class="pair"><label class="check"><input type="checkbox" name="fullscreen">Fullscreen on first tap</label><label class="check"><input type="checkbox" name="awake">Keep screen on (HTTPS)</label></div>
     </div>
-    <div class="card">
+    <div class="card card-cache">
       <h2>Resized photo cache (server)</h2>
       <div class="pair"><label>Max cache size (MB)<input type="number" name="cachemb" min="50" max="100000" step="1" required></label><button class="btn" type="button" id="clearCache">Clear cache</button></div>
       <p class="muted" id="cacheStatus" role="status"></p>
@@ -63,6 +63,6 @@
   </form>
   <script src="/static/theme.js?v=41"></script>
   <script src="/static/device.js?v=40"></script>
-  <script src="/static/admin.js?v=41"></script>
+  <script src="/static/admin.js?v=44"></script>
 </body>
 </html>

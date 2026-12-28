@@ -150,3 +150,26 @@ li { margin: 6px 0; }
 [data-theme="day"] #settings .theme-button { color: #151515; background: #e8e8ec; border-color: #c4c4cc; }
 #settings .theme-choices .theme-button.selected { color: #fff; background: #1769aa; border-color: #9ad1ff; }
 #settings .theme-button[hidden] { display: none; }
+
+/* Wide screens: cards side by side, so the page is wider and shorter. */
+@media (min-width: 720px) {
+  #settings { max-width: 860px; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
+    grid-template-areas: "head head" "device look" "photos look" "photos phones" "photos cache" "save save";
+    grid-template-rows: auto auto auto auto 1fr auto; }
+  #settings .card + .card { margin-top: 0; }
+  #settings .card-head { grid-area: head; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  #settings .card-head h1, #settings .card-head p { margin: 0; }
+  #settings .card-head p { flex: 1 1 200px; }
+  #settings .card-device { grid-area: device; }
+  #settings .card-photos { grid-area: photos; }
+  #settings .card-look { grid-area: look; }
+  #settings .card-phones { grid-area: phones; }
+  #settings .card-cache { grid-area: cache; }
+  #settings .save { grid-area: save; }
+  #settings input[type="range"] { height: 24px; }
+  #settings .card > label.slider { margin-bottom: 4px; }
+}
+@media (min-width: 1100px) {
+  #settings { max-width: 1280px; grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "head head head" "device photos look" "phones photos look" "cache photos look" ". photos look" "save save save"; }
+}
