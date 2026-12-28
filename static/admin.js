@@ -50,6 +50,12 @@
     return device?.settings[name === "background" ? "bg" : name] ?? null;
   }
 
+  const backgrounds = document.getElementById("backgroundPicker");
+  function showBackground() {
+    backgrounds.querySelector(".swatch-name").textContent = backgrounds.querySelector(":checked")?.title ?? "";
+  }
+  backgrounds.addEventListener("change", showBackground);
+
   // Shows what the device is using: its own choices, else the server's.
   function fill() {
     for (const f of fields) {
@@ -57,7 +63,7 @@
       const value = own ?? serverConfig[f.name];
       if (f.type === "checkbox") f.checked = String(value) === "true" || value === "1";
       else if (f.name === "transition" && (value === "slide-right" || value === "slide-up")) f.value = "slide";
-      else if (f.name === "background" && value === "purple") f.value = "black"; // no longer offered
+      else if (f.type === "radio") f.checked = f.value === (value === "purple" ? "black" : value); // purple is gone
       else f.value = value === "all" ? 0 : value;
     }
     const { count, rows } = form.elements;
@@ -66,6 +72,7 @@
       else rows.value = 8;
     }
     sliders.forEach(showSlider);
+    showBackground();
     pullChanges();
     themePicker.show(form.elements.theme.value);
   }
@@ -203,6 +210,7 @@
     if (device) {
       const settings = {};
       for (const f of screenFields) {
+        if (f.type === "radio" && !f.checked) continue;
         settings[f.name === "background" ? "bg" : f.name] = f.type === "checkbox" ? String(f.checked) : f.value;
       }
       try {

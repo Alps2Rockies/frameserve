@@ -6,6 +6,7 @@
   <title>Frameserve · Settings</title>
   <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
   <link rel="stylesheet" href="/static/info.css?v=47" />
+  <link rel="stylesheet" href="/static/swatches.css?v=1" />
 </head>
 <body>
   <form id="settings" class="wrap">
@@ -36,9 +37,20 @@
     <div class="card card-look">
       <h2>Appearance</h2>
       <p class="muted">Ken Burns turns off when more than 20 photos are on screen.</p>
-      <div class="pair"><label>Ken Burns<select name="kenburns"><option value="off">Off</option><option value="subtle">Subtle</option><option value="medium">Medium</option><option value="strong">Strong</option><option value="extreme">Extreme</option></select></label><label>Background<select name="background"><option value="blur">Blur</option><option value="black">Black</option><option value="offblack">Off Black</option><option value="darkgrey">Dark grey</option><option value="grey">Grey</option><option value="lightgrey">Light grey</option><option value="white">White</option></select></label></div>
-      <div class="pair"><label>Photo fit<select name="fit"><option value="contain">Full Photo</option><option value="cover">Crop/Fill Space</option></select></label><label class="check"><input type="checkbox" name="hud">Show status overlay</label></div>
-      <div class="pair"><label>Border (px)<input type="number" name="border" min="0" max="50" step="1" required></label><label>Border color<select name="bordercolor"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option></select></label></div>
+      <div class="pair"><label>Ken Burns<select name="kenburns"><option value="off">Off</option><option value="subtle">Subtle</option><option value="medium">Medium</option><option value="strong">Strong</option><option value="extreme">Extreme</option></select></label><label>Photo fit<select name="fit"><option value="contain">Full Photo</option><option value="cover">Crop/Fill Space</option></select></label></div>
+      <div class="swatches" id="backgroundPicker" role="radiogroup" aria-label="Background">
+        <div class="swatch-head"><span>Background</span><span class="swatch-name"></span></div>
+        <div class="swatch-row">
+          <input type="radio" class="swatch swatch-blur" name="background" value="blur" title="Blur" aria-label="Blur">
+          <input type="radio" class="swatch swatch-black" name="background" value="black" title="Black" aria-label="Black">
+          <input type="radio" class="swatch swatch-offblack" name="background" value="offblack" title="Off Black" aria-label="Off Black">
+          <input type="radio" class="swatch swatch-darkgrey" name="background" value="darkgrey" title="Dark grey" aria-label="Dark grey">
+          <input type="radio" class="swatch swatch-grey" name="background" value="grey" title="Grey" aria-label="Grey">
+          <input type="radio" class="swatch swatch-lightgrey" name="background" value="lightgrey" title="Light grey" aria-label="Light grey">
+          <input type="radio" class="swatch swatch-white" name="background" value="white" title="White" aria-label="White">
+        </div>
+      </div>
+      <div class="pair"><label>Border (px)<input type="number" name="border" min="0" max="50" step="1" required></label><label class="check"><input type="checkbox" name="hud">Show status overlay</label></div>
       <label class="check"><input type="checkbox" name="outer">Outside border around the screen</label>
       <div class="pair"><label>Outside width (px)<input type="number" name="outerwidth" min="0" max="100" step="1" required></label><label>Outside color<select name="outercolor"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option></select></label></div>
     </div>
@@ -61,6 +73,6 @@
   </form>
   <script src="/static/theme.js?v=46"></script>
   <script src="/static/device.js?v=40"></script>
-  <script src="/static/admin.js?v=49"></script>
+  <script src="/static/admin.js?v=50"></script>
 </body>
 </html>

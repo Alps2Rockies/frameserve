@@ -17,7 +17,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <link rel="stylesheet" href="/static/styles.css?v=47" />
+  <link rel="stylesheet" href="/static/styles.css?v=48" />
+  <link rel="stylesheet" href="/static/swatches.css?v=1" />
 </head>
 <body>
   <div id="stage" class="stage">
@@ -68,17 +69,18 @@
           <option value="extreme">Extreme</option>
         </select>
       </label>
-      <label>Background
-        <select id="menuBackground" data-key="bg">
-          <option value="blur">Blur</option>
-          <option value="black">Black</option>
-          <option value="offblack">Off Black</option>
-          <option value="darkgrey">Dark grey</option>
-          <option value="grey">Grey</option>
-          <option value="lightgrey">Light grey</option>
-          <option value="white">White</option>
-        </select>
-      </label>
+      </div>
+      <div class="swatches" id="menuBackground" role="radiogroup" aria-label="Background">
+        <div class="swatch-head"><span>Background</span><span class="swatch-name"></span></div>
+        <div class="swatch-row">
+          <input type="radio" class="swatch swatch-blur" name="menu-bg" value="blur" data-key="bg" title="Blur" aria-label="Blur">
+          <input type="radio" class="swatch swatch-black" name="menu-bg" value="black" data-key="bg" title="Black" aria-label="Black">
+          <input type="radio" class="swatch swatch-offblack" name="menu-bg" value="offblack" data-key="bg" title="Off Black" aria-label="Off Black">
+          <input type="radio" class="swatch swatch-darkgrey" name="menu-bg" value="darkgrey" data-key="bg" title="Dark grey" aria-label="Dark grey">
+          <input type="radio" class="swatch swatch-grey" name="menu-bg" value="grey" data-key="bg" title="Grey" aria-label="Grey">
+          <input type="radio" class="swatch swatch-lightgrey" name="menu-bg" value="lightgrey" data-key="bg" title="Light grey" aria-label="Light grey">
+          <input type="radio" class="swatch swatch-white" name="menu-bg" value="white" data-key="bg" title="White" aria-label="White">
+        </div>
       </div>
       <div class="menu-pair">
       <label>Photo fit
@@ -117,6 +119,6 @@
 
   <script src="/static/theme.js?v=46"></script>
   <script src="/static/device.js?v=40"></script>
-  <script src="/static/app.js?v=51"></script>
+  <script src="/static/app.js?v=52"></script>
 </body>
 </html>

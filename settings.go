@@ -22,8 +22,7 @@ type Settings struct {
 	Duration   float64 `json:"duration"` // change animation in seconds ("Image Transition Time")
 	Changes    int     `json:"changes"`  // photos replaced at once, 0 = all
 	Border     int     `json:"border"`   // pixels between photos
-	BorderCol  string  `json:"bordercolor"`
-	Outer      bool    `json:"outer"` // border around the screen edge
+	Outer      bool    `json:"outer"`    // border around the screen edge
 	OuterWidth int     `json:"outerwidth"`
 	OuterCol   string  `json:"outercolor"`
 	Seconds    float64 `json:"seconds"`
@@ -52,7 +51,6 @@ func defaultSettings() Settings {
 		Duration:   0.9,
 		Changes:    1,
 		Border:     8,
-		BorderCol:  "black",
 		OuterWidth: 20,
 		OuterCol:   "black",
 		Seconds:    min(float64(envInt("SLIDE_SECONDS", 5, 1, 3600)), maxSeconds),
@@ -147,8 +145,6 @@ func (s Settings) validate() error {
 		return errors.New("unknown outside border color")
 	case s.Border < 0 || s.Border > 50:
 		return errors.New("border width must be 0 to 50")
-	case !slices.Contains(borderColors, s.BorderCol):
-		return errors.New("unknown border color")
 	case !slices.Contains(transitions, s.Transition),
 		!slices.Contains(backgrounds, s.Background),
 		!slices.Contains(themes, s.Theme),

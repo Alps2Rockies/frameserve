@@ -106,7 +106,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Photos changed at once** is a slider from **All** to 20. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
-**Border between photos** applies in both photo fit modes, and never goes around the outside. Set the width to 0 for none.
+**Border between photos** applies in both photo fit modes, takes the background color (black with Blur), and never goes around the outside. Set the width to 0 for none.
 
 **Outside border** is a separate, optional frame around the screen, with its own width and color.
 
@@ -138,7 +138,6 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `outerwidth` | `0` to `100` pixels |
 | `outercolor` | `black`, `white`, `darkgrey`, `lightgrey` |
 | `border` | `0` to `50` pixels between photos |
-| `bordercolor` | `black`, `white`, `darkgrey`, `lightgrey` |
 | `fit` | `contain` (default), `cover` |
 | `order` | `mtime_desc` (default), `mtime_asc`, `name_asc`, `name_desc` |
 | `refresh` | seconds between folder re-scans (default `60`) |

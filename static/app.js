@@ -6,7 +6,7 @@
 
   // Each screen keeps its own settings, changed in the on-screen menu or on
   // /admin. /api/config supplies the starting values, and URL options override both:
-  // count (horizontal), rows (vertical), changes, border, bordercolor, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
+  // count (horizontal), rows (vertical), changes, border, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
   // refresh, hud, awake, fullscreen, resize, theme.
 
   // Each effect animates the incoming slide over the outgoing one.
@@ -91,7 +91,7 @@
   // Defaults come from the server (/api/config); URL params override them.
   // This device's choices, made in the on-screen menu or on /admin.
   const SETTING_KEYS = ["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
-    "transition", "order", "shuffle", "refresh", "resize", "border", "bordercolor", "outer", "outerwidth",
+    "transition", "order", "shuffle", "refresh", "resize", "border", "outer", "outerwidth",
     "outercolor", "hud", "awake", "fullscreen", "theme"];
   let device = { id: "", settings: {} };
   let deviceText = "";
@@ -260,9 +260,12 @@
     kenBurnsMenu.disabled = tooMany;
     kenBurnsMenu.title = tooMany ? `Off with more than ${KEN_BURNS_MAX_PHOTOS} photos on screen` : "";
     if (background !== "blur" && !COLORS[background]) background = "black";
-    document.getElementById("menuBackground").value = background;
+    const swatches = document.getElementById("menuBackground");
+    const swatch = swatches.querySelector(`[value="${background}"]`);
+    swatch.checked = true;
+    swatches.querySelector(".swatch-name").textContent = swatch.title;
     stage.style.setProperty("--bg", COLORS[background] || "#000");
-    stage.style.setProperty("--frame", COLORS[pick("bordercolor")] || "#000");
+    stage.style.setProperty("--frame", COLORS[background] || "#000");
     stage.style.setProperty("--border", border + "px");
     stage.style.setProperty("--outer", (bool("outer", false) ? clampInt(pick("outerwidth"), 20, 0, 100) : 0) + "px");
     stage.style.setProperty("--outer-color", COLORS[pick("outercolor")] || "#000");

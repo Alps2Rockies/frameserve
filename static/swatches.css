@@ -1,0 +1,21 @@
+/* Background picker: a row of color squares, used by the menu and settings. */
+.swatches { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.menu .swatches { width: 323px; margin: 0; }
+.swatch-head { display: flex; justify-content: space-between; gap: 8px; }
+.swatch-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.swatch-row input.swatch {
+  appearance: none; -webkit-appearance: none;
+  box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 1; margin: 0; padding: 0;
+  border: 1px solid #8a8a8a !important; border-radius: 9px; cursor: pointer;
+}
+.swatch-row input.swatch:checked, .swatch-row input.swatch:focus-visible { outline: 3px solid #4a90f0; outline-offset: 1px; }
+.swatch-row input.swatch-blur { background: radial-gradient(circle at 28% 28%, #e9a3c9, transparent 62%), radial-gradient(circle at 75% 68%, #5aa0f0, transparent 60%), #6a55c8 !important; }
+.swatch-row input.swatch-black { background: #000 !important; }
+.swatch-row input.swatch-offblack { background: #222 !important; }
+.swatch-row input.swatch-darkgrey { background: #333 !important; }
+.swatch-row input.swatch-grey { background: #808080 !important; }
+.swatch-row input.swatch-lightgrey { background: #ccc !important; }
+.swatch-row input.swatch-white { background: #fff !important; }
+
+/* Slightly shorter sliders, so the whole menu still fits on screen. */
+.menu .menu-slider input[type="range"] { height: 28px; }
