@@ -22,6 +22,8 @@
       <fieldset><legend>Photos changed at once</legend><div class="choices"><label><input type="radio" name="changes" value="0" required><span>All</span></label><label><input type="radio" name="changes" value="1" required><span>1</span></label><label><input type="radio" name="changes" value="3" required><span>3</span></label><label><input type="radio" name="changes" value="5" required><span>5</span></label><label><input type="radio" name="changes" value="7" required><span>7</span></label><label><input type="radio" name="changes" value="9" required><span>9</span></label><label><input type="radio" name="changes" value="11" required><span>11</span></label><label><input type="radio" name="changes" value="13" required><span>13</span></label></div></fieldset>
       <div class="pair"><label>Seconds between<input type="number" name="seconds" min="0.07" max="3600" step="0.01" required></label><label>Transition (sec)<input type="number" name="duration" min="0" max="10" step="0.1" required></label></div>
       <div class="pair"><label>Transition<select name="transition"><option value="random">Random</option><option value="fade">Fade</option><option value="slide">Slide</option><option value="slide-right">Slide-right</option><option value="slide-up">Slide-up</option><option value="zoom">Zoom</option><option value="wipe">Wipe</option><option value="none">None</option></select></label><label>Folder re-scan (sec)<input type="number" name="refresh" min="5" max="3600" required></label></div>
+      <div class="pair"><label>Resize photos from (frames)<input type="number" name="thumbat" min="0" max="128" step="1" required></label></div>
+      <p class="muted">When a screen shows this many frames or more (across × rows), it loads copies no larger than 800 px. 1 always resizes, 0 never does.</p>
       <div class="pair"><label class="check"><input type="checkbox" name="shuffle">Shuffle</label><label>Order if not shuffled<select name="order"><option value="mtime_desc">Newest first</option><option value="mtime_asc">Oldest first</option><option value="name_asc">Name A to Z</option><option value="name_desc">Name Z to A</option></select></label></div>
     </div>
     <div class="card">
@@ -41,6 +43,6 @@
       <span id="result" role="status">Loading…</span>
     </div>
   </form>
-  <script src="/static/admin.js?v=29"></script>
+  <script src="/static/admin.js?v=31"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-# Builds the Docker image and publishes it to GitHub Container Registry
-# every time main changes.
+# Builds the Docker image and publishes it to GitHub Container Registry.
+# Pushes to main publish :latest; pushes to beta publish :beta.
 name: Publish Docker image
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/alps2rockies/frameserve:latest
+            ghcr.io/alps2rockies/frameserve:${{ github.ref_name == 'main' && 'latest' || 'beta' }}
             ghcr.io/alps2rockies/frameserve:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
