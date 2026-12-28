@@ -74,7 +74,7 @@ Settings are stored in `/config/settings.json`, so keep `/config` on a volume.
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
 
-**Photos changed at once** is **All** or 1 to 7. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
+**Photos changed at once** is **All**, 1, 3, 5, 7, 9, 11 or 13. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
 **Border between photos** applies when photo fit is **Fill the space**, and never goes around the outside. Set the width to 0 for none.
 
@@ -96,7 +96,7 @@ These override the server settings for one device, for example `/?count=3&second
 | `kenburns` | same values as `KEN_BURNS` |
 | `transition` | same values as `TRANSITION` |
 | `bg` | `black`, `white`, `darkgrey`, `lightgrey`, `blur` |
-| `changes` | `all`, or `1` to `7` |
+| `changes` | `all`, `1`, `3`, `5`, `7`, `9`, `11`, `13` |
 | `outer` | `1` or `0` (outside border) |
 | `outerwidth` | `0` to `100` pixels |
 | `outercolor` | `black`, `white`, `darkgrey`, `lightgrey` |

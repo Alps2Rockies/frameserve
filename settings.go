@@ -92,6 +92,18 @@ var (
 	orders         = []string{"mtime_desc", "mtime_asc", "name_asc", "name_desc"}
 )
 
+// allowedChanges maps any count to All (0) or an odd number up to 13.
+func allowedChanges(n int) int {
+	if n <= 0 {
+		return 0
+	}
+	n = min(n, 13)
+	if n%2 == 0 {
+		n--
+	}
+	return n
+}
+
 func (s Settings) validate() error {
 	switch {
 	case s.Count < 1 || s.Count > 16:
@@ -104,8 +116,8 @@ func (s Settings) validate() error {
 		return errors.New("seconds must be 0.07 to 3600")
 	case s.Refresh < 5 || s.Refresh > 3600:
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
-	case s.Changes < 0 || s.Changes > 7:
-		return errors.New("photos changed at once must be All or 1 to 7")
+	case s.Changes < 0 || s.Changes > 13 || (s.Changes > 0 && s.Changes%2 == 0):
+		return errors.New("photos changed at once must be All, 1, 3, 5, 7, 9, 11 or 13")
 	case s.OuterWidth < 0 || s.OuterWidth > 100:
 		return errors.New("outside border width must be 0 to 100")
 	case !slices.Contains(borderColors, s.OuterCol):
@@ -149,10 +161,8 @@ func newStore(dir string) *store {
 			saved.Changes = 0
 		}
 		saved.Single = nil
-		// Earlier versions allowed up to 10; keep the other settings.
-		if saved.Changes > 7 {
-			saved.Changes = 7
-		}
+		// Earlier versions allowed other numbers; keep the other settings.
+		saved.Changes = allowedChanges(saved.Changes)
 		err = saved.validate()
 	}
 	if err != nil {
