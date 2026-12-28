@@ -1,0 +1,36 @@
+// Shared by the slideshow and the settings page. The server keeps each
+// device's settings; the browser only remembers which device it is.
+const Devices = (() => {
+  const ID_KEY = "frameserve.device";
+
+  async function request(url, options) {
+    const res = await fetch(url, { cache: "no-store", ...options });
+    if (!res.ok) {
+      const error = new Error((await res.text()).trim());
+      error.status = res.status;
+      throw error;
+    }
+    return res.status === 204 ? null : res.json();
+  }
+
+  const post = (url, body) => request(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  return {
+    ID_KEY,
+    myId() {
+      try { return localStorage.getItem(ID_KEY) || ""; } catch { return ""; }
+    },
+    setMyId(id) {
+      try { localStorage.setItem(ID_KEY, id); } catch {} // blocked: a new device each visit
+    },
+    list: () => request("/api/devices"),
+    get: (id, seen) => request(`/api/device?id=${encodeURIComponent(id)}${seen ? "&seen=1" : ""}`),
+    register: (body) => post("/api/device/register", body),
+    change: (body) => post("/api/device", body),
+    remove: (id) => request(`/api/device?id=${encodeURIComponent(id)}`, { method: "DELETE" }),
+  };
+})();

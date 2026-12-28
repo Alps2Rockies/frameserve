@@ -5,14 +5,21 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Frameserve · Settings</title>
   <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="stylesheet" href="/static/info.css?v=34" />
+  <link rel="stylesheet" href="/static/info.css?v=39" />
 </head>
 <body>
   <form id="settings" class="wrap">
     <div class="card">
       <h1>Frameserve settings</h1>
-      <p class="muted">These apply only to this screen and match its ☰ menu. URL options still override them.</p>
+      <p class="muted">Each device keeps its own settings on the server. Pick one below; a change reaches it within a few seconds.</p>
       <a class="btn" href="/">Back to slideshow</a>
+    </div>
+    <div class="card">
+      <h2>Device</h2>
+      <label>Settings for<select id="device"></select></label>
+      <div class="pair"><label>Name<input type="text" id="deviceName" maxlength="40" autocomplete="off"></label><button class="btn" type="button" id="rename">Rename</button></div>
+      <div class="pair"><button class="btn" type="button" id="adopt">Use on this screen</button><button class="btn" type="button" id="deleteDevice">Delete device</button></div>
+      <p class="muted" id="deviceStatus" role="status"></p>
     </div>
     <div class="card">
       <h2>Photos</h2>
@@ -51,6 +58,7 @@
       <span id="result" role="status">Loading…</span>
     </div>
   </form>
-  <script src="/static/admin.js?v=36"></script>
+  <script src="/static/device.js?v=39"></script>
+  <script src="/static/admin.js?v=39"></script>
 </body>
 </html>

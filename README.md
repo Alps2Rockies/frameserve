@@ -88,11 +88,15 @@ To update, wait for the build to finish (see the **Actions** tab on GitHub), the
 
 ## Settings
 
-Each screen keeps its own settings. Open `/admin`, or tap or move the mouse to show the **☰** button and choose **All settings**. The settings page and the menu show the same values, and changes apply only to the browser you make them in.
+Each device that opens the slideshow gets its own settings, saved on the server. Open `/admin`, or tap or move the mouse to show the **☰** button and choose **All settings**. Pick any device there to change it, from that device or another one; the change arrives within a few seconds.
 
-The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off by itself when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this screen's choices. URL options override them.
+- **Names:** a new device is called something like `Screen 4F2A`. Rename it on the settings page. Opening `/?device=Kitchen` makes a browser the device named Kitchen, so a bookmark keeps working after browser data is cleared.
+- **Use on this screen:** makes the current browser the chosen device.
+- **Delete device:** removes it and its settings. If it is still open it carries on with the defaults, and it is added again when reloaded.
 
-Screen settings are saved in the browser, so clearing its site data resets them, and reaching Frameserve by a different address counts as a different screen. The cache size is saved on the server in `/config/settings.json`, so keep `/config` on a volume.
+The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off by itself when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
+
+Device settings are saved in `/config/devices.json` and the cache size in `/config/settings.json`, so keep `/config` on a volume and writable.
 
 | Container variable | What it does |
 |---|---|
@@ -114,7 +118,7 @@ If pictures are held up while resized copies are being made, a **Waiting on imag
 
 ## Per-screen URL options
 
-These override a screen's settings, for example `/?count=3&seconds=4&bg=blur`.
+These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 
 | Option | Values |
 |---|---|
@@ -189,6 +193,9 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 | `/admin` | Settings page |
 | `/api/cache` | Cache size (GET), clear it (POST) |
 | `/api/cache/status` | Number of resized copies being made |
+| `/api/devices` | List of devices |
+| `/api/device` | Read, change (POST) or delete one device |
+| `/api/device/register` | A slideshow announcing itself (POST) |
 | `/api/config` | Current settings |
 | `/api/settings` | Save settings (POST) |
 | `/photos/<path>` | Image files |

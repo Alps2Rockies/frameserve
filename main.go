@@ -105,6 +105,7 @@ func main() {
 	configDir := getenv("CONFIG_DIR", "/config")
 	st := newStore(configDir)
 	registerSettings(mux, st)
+	registerDevices(mux, newDeviceStore(configDir))
 
 	// API: list photos
 	mux.HandleFunc("/api/photos", func(w http.ResponseWriter, r *http.Request) {

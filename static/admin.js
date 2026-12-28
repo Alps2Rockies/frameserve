@@ -3,11 +3,17 @@
   const result = document.getElementById("result");
   const save = document.getElementById("save");
   const fields = [...form.elements].filter(e => e.name);
-  // These belong to this screen, shared with the slideshow's ☰ menu.
+  // These belong to the chosen device, shared with its ☰ menu.
   // The cache size belongs to the server.
   const screenFields = fields.filter(f => f.name !== "cachemb");
-  const storeKey = (name) => `frameserve.${name === "background" ? "bg" : name}`;
   let serverConfig = {};
+  let device = null;    // the one being edited: { id, name, settings }
+  let shownText = "";   // what the form was filled from
+  let dirty = false;    // unsaved edits, which a refresh must not overwrite
+  const picker = document.getElementById("device");
+  const nameInput = document.getElementById("deviceName");
+  const deviceStatus = document.getElementById("deviceStatus");
+  const deviceButtons = ["rename", "adopt", "deleteDevice", "useDefault"].map(id => document.getElementById(id));
 
   const sliders = fields.filter(f => f.type === "range");
   function showSlider(f) {
@@ -41,10 +47,10 @@
   }
 
   function stored(name) {
-    try { return localStorage.getItem(storeKey(name)); } catch { return null; }
+    return device?.settings[name === "background" ? "bg" : name] ?? null;
   }
 
-  // Shows what this screen is using: its own choices, else the server's.
+  // Shows what the device is using: its own choices, else the server's.
   function fill() {
     for (const f of fields) {
       const own = f.name === "cachemb" ? null : stored(f.name);
@@ -61,18 +67,91 @@
     pullChanges();
   }
 
+  // Lists the devices and fills the form from the chosen one.
+  async function refresh(wanted) {
+    const list = await Devices.list();
+    const mine = Devices.myId();
+    const ids = list.map(d => d.id);
+    const id = [wanted, device?.id, mine, ids[0]].find(x => ids.includes(x)) || "";
+    picker.replaceChildren(...list.map(d => new Option(d.id === mine ? `${d.name} (this screen)` : d.name, d.id)));
+    picker.value = id;
+    picker.disabled = !list.length;
+    for (const b of deviceButtons) b.disabled = !id;
+    nameInput.disabled = !id;
+
+    const next = id ? await Devices.get(id) : null;
+    const text = JSON.stringify(next);
+    const switched = next?.id !== device?.id;
+    if (switched || (!dirty && text !== shownText)) {
+      device = next;
+      shownText = text;
+      dirty = false;
+      if (document.activeElement !== nameInput || switched) nameInput.value = device?.name ?? "";
+      fill();
+    }
+    const entry = list.find(d => d.id === id);
+    deviceStatus.textContent = entry
+      ? `Last used ${new Date(entry.lastseen * 1000).toLocaleString()}.`
+      : "No devices yet. Open the slideshow on a screen and it will appear here.";
+  }
+
   async function load() {
     try {
       const res = await fetch("/api/config", { cache: "no-store" });
       if (!res.ok) throw new Error();
       serverConfig = await res.json();
       fill();
+      await refresh();
       save.disabled = false;
       result.textContent = "";
     } catch {
       result.textContent = "Could not load settings. Reload the page.";
     }
   }
+
+  // Runs a device action and reports what happened.
+  async function act(work, done) {
+    try {
+      await work();
+      result.textContent = done;
+    } catch (err) {
+      result.textContent = "Not done: " + (err.message || "could not reach the server.");
+    }
+  }
+
+  picker.addEventListener("change", () => {
+    dirty = false;
+    act(() => refresh(picker.value), "");
+  });
+  for (const f of fields) f.addEventListener("input", () => { dirty = true; });
+
+  const rename = () => act(async () => {
+    const name = nameInput.value.trim();
+    if (!name) throw new Error("enter a name.");
+    await Devices.change({ id: device.id, name });
+    nameInput.blur();
+    await refresh();
+  }, "Renamed.");
+  document.getElementById("rename").addEventListener("click", rename);
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault(); // don't save the whole form
+    rename();
+  });
+
+  document.getElementById("adopt").addEventListener("click", () => act(async () => {
+    Devices.setMyId(device.id);
+    await refresh();
+  }, "This screen now uses these settings."));
+
+  document.getElementById("deleteDevice").addEventListener("click", () => {
+    if (!confirm(`Delete "${device.name}" and its settings?`)) return;
+    act(async () => {
+      await Devices.remove(device.id);
+      dirty = false;
+      await refresh();
+    }, "Device deleted.");
+  });
 
   const cacheStatus = document.getElementById("cacheStatus");
   const clearButton = document.getElementById("clearCache");
@@ -101,17 +180,24 @@
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    try {
+    if (device) {
+      const settings = {};
       for (const f of screenFields) {
-        localStorage.setItem(storeKey(f.name), f.type === "checkbox" ? String(f.checked) : f.value);
+        settings[f.name === "background" ? "bg" : f.name] = f.type === "checkbox" ? String(f.checked) : f.value;
       }
-    } catch {
-      result.textContent = "Not saved: this browser is blocking storage.";
-      return;
+      try {
+        const reply = await Devices.change({ id: device.id, settings });
+        device = reply;
+        shownText = JSON.stringify(reply);
+        dirty = false;
+      } catch (err) {
+        result.textContent = "Not saved: " + (err.message || "could not reach the server.");
+        return;
+      }
     }
     const cachemb = Number(form.elements.cachemb.value);
     if (cachemb === serverConfig.cachemb) {
-      result.textContent = "Saved for this screen.";
+      result.textContent = device ? `Saved for ${device.name}.` : "Saved.";
       return;
     }
     result.textContent = "Saving…";
@@ -130,23 +216,14 @@
     }
   });
 
-  document.getElementById("useDefault").addEventListener("click", () => {
-    try {
-      for (const f of screenFields) localStorage.removeItem(storeKey(f.name));
-    } catch {
-      // storage blocked: nothing was remembered
-    }
-    fill();
-    result.textContent = "This screen is back to the defaults.";
-  });
+  document.getElementById("useDefault").addEventListener("click", () => act(async () => {
+    await Devices.change({ id: device.id, reset: true });
+    dirty = false;
+    await refresh();
+  }, "Back to the defaults."));
 
-  // Follow changes made in the slideshow's menu in another tab.
-  // The slideshow also stores its photo history, which must not reset the form.
-  const screenKeys = new Set(screenFields.map(f => storeKey(f.name)));
-  window.addEventListener("storage", (e) => {
-    if (e.key === null || screenKeys.has(e.key)) fill();
-  });
-  window.addEventListener("pageshow", (e) => { if (e.persisted) fill(); });
+  // Follow changes made in a device's own menu.
+  setInterval(() => { refresh().catch(() => {}); }, 5000);
 
   load();
   showCache();

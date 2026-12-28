@@ -46,10 +46,14 @@
   const params = new URLSearchParams(location.search);
 
   // Defaults come from the server (/api/config); URL params override them.
-  // Choices made for this screen, in the on-screen menu or on /admin.
-  const STORE = Object.fromEntries(["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
+  // This device's choices, made in the on-screen menu or on /admin.
+  const SETTING_KEYS = ["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
     "transition", "order", "shuffle", "refresh", "resize", "border", "bordercolor", "outer", "outerwidth",
-    "outercolor", "hud", "awake", "fullscreen"].map(key => [key, `frameserve.${key}`]));
+    "outercolor", "hud", "awake", "fullscreen"];
+  let device = { id: "", settings: {} };
+  let deviceText = "";
+  let saves = 0;                     // lets a slow poll notice it is out of date
+  let saving = Promise.resolve();    // changes are sent one at a time
   const KEN_BURNS_MAX_PHOTOS = 20; // larger grids turn Ken Burns off, to stay smooth
   const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
   const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", lightgrey: "#ccc" };
@@ -78,22 +82,86 @@
   let refreshTimer = null;
   let shown = [];      // photos currently on screen
 
-  function deviceValue(key) {
-    try { return localStorage.getItem(key); } catch { return null; }
+  function deviceValue(name) {
+    return Object.hasOwn(device.settings, name) ? device.settings[name] : null;
+  }
+
+  function useDevice(reply) {
+    device = reply;
+    deviceText = JSON.stringify(reply);
+  }
+
+  // Announces this screen to the server and fetches its settings.
+  async function joinDevice() {
+    // Choices an earlier version kept in this browser move to the server.
+    const old = {};
+    try {
+      for (const key of SETTING_KEYS) {
+        const value = localStorage.getItem(`frameserve.${key}`);
+        if (value !== null) old[key] = value;
+      }
+    } catch {
+      // storage blocked: there is nothing to move
+    }
+    try {
+      useDevice(await Devices.register({ id: Devices.myId(), name: params.get("device") || "", settings: old }));
+      Devices.setMyId(device.id);
+      for (const key of Object.keys(old)) localStorage.removeItem(`frameserve.${key}`);
+    } catch (err) {
+      console.warn("Could not register this device:", err);
+      device.settings = old;
+    }
+  }
+
+  // Picks up changes made to this device on the settings page.
+  async function fetchDevice() {
+    if (!device.id) return false;
+    const before = saves;
+    let reply;
+    try {
+      reply = await Devices.get(device.id, true);
+    } catch (err) {
+      if (err.status !== 404) return false;
+      // Deleted: carry on with the defaults. It is added again on reload.
+      useDevice({ id: "", settings: {} });
+      return true;
+    }
+    if (saves !== before || JSON.stringify(reply) === deviceText) return false;
+    useDevice(reply);
+    return true;
+  }
+
+  // changes: settings to set, or null to go back to the defaults.
+  function saveDevice(changes) {
+    saves++;
+    if (changes) Object.assign(device.settings, changes);
+    else device.settings = {};
+    const { id } = device;
+    if (!id) return saving;
+    saving = saving.then(async () => {
+      try {
+        const reply = await Devices.change(changes ? { id, settings: changes } : { id, reset: true });
+        deviceText = JSON.stringify(reply);
+      } catch (err) {
+        console.warn("Could not save this device's settings:", err);
+      }
+      saves++;
+    });
+    return saving;
   }
 
   function applyConfig() {
     const cfg = serverConfig;
-    const own = (name) => params.get(name) ?? deviceValue(STORE[name]);
+    const own = (name) => params.get(name) ?? deviceValue(name);
     const pick = (name) => own(name) ?? cfg[name];
     const bool = (name, def) => truthy(own(name), cfg[name] ?? def);
-    const every = parseFloat(params.get("seconds") ?? deviceValue(STORE.seconds) ?? cfg.seconds);
+    const every = parseFloat(params.get("seconds") ?? deviceValue("seconds") ?? cfg.seconds);
     seconds = Number.isFinite(every) ? Math.max(0.1, Math.min(5, every)) : 5;
-    count = clampInt(params.get("count") ?? deviceValue(STORE.count) ?? cfg.count, 2, 1, 16);
-    rows = clampInt(params.get("rows") ?? deviceValue(STORE.rows) ?? cfg.rows, 1, 1, 16);
+    count = clampInt(params.get("count") ?? deviceValue("count") ?? cfg.count, 2, 1, 16);
+    rows = clampInt(params.get("rows") ?? deviceValue("rows") ?? cfg.rows, 1, 1, 16);
     if (count > 8 && rows > 8) {
       // Only one direction may exceed 8. A choice made for this screen wins.
-      const chosenHere = (key) => (params.get(key) ?? deviceValue(STORE[key])) != null;
+      const chosenHere = (key) => (params.get(key) ?? deviceValue(key)) != null;
       if (chosenHere("rows") && !chosenHere("count")) count = 8;
       else rows = 8;
     }
@@ -102,22 +170,22 @@
     const size = pick("resize") in RESIZE_SIZES ? pick("resize") : "compressed";
     resizeTo = RESIZE_SIZES[size];
     document.getElementById("menuResize").value = size;
-    const wanted = parseFloat(params.get("duration") ?? deviceValue(STORE.duration) ?? cfg.duration);
+    const wanted = parseFloat(params.get("duration") ?? deviceValue("duration") ?? cfg.duration);
     // Never longer than the time between changes.
     durationMs = Math.min(Number.isFinite(wanted) ? Math.max(0, Math.min(5, wanted)) : 0.9, seconds * 0.9) * 1000;
     shuffle = bool("shuffle", true);
     // 0 (or "all") changes the whole screen.
-    const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue(STORE.changes) ?? cfg.changes : 0);
+    const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue("changes") ?? cfg.changes : 0);
     let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 30);
     n = Math.min(n, total); // never more than the frames on screen
     single = n > 0;
     changesAtOnce = Math.max(1, n);
-    kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue(STORE.kenburns) ?? cfg.kenburns);
+    kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue("kenburns") ?? cfg.kenburns);
     const tooMany = total > KEN_BURNS_MAX_PHOTOS;
     if (tooMany) kenBurns = "off"; // the saved choice returns with a smaller grid
     transition = validTransition(pick("transition"));
-    background = String(params.get("bg") ?? deviceValue(STORE.bg) ?? cfg.background ?? "black").toLowerCase();
-    fit = String(params.get("fit") ?? deviceValue(STORE.fit) ?? cfg.fit ?? "contain").toLowerCase();
+    background = String(params.get("bg") ?? deviceValue("bg") ?? cfg.background ?? "black").toLowerCase();
+    fit = String(params.get("fit") ?? deviceValue("fit") ?? cfg.fit ?? "contain").toLowerCase();
     order = pick("order") || "mtime_desc";
     refreshSeconds = clampInt(pick("refresh"), 60, 5, 3600);
     showHud = bool("hud", false);
@@ -474,7 +542,7 @@
 
   function updateStatus() {
     const names = (history[pos] || []).map(p => p.name).join(" + ");
-    setStatus(`${names} • ${photos.length} photos • ${paused ? "paused" : seconds + "s"} • ${shuffle ? "shuffle" : "ordered"} • fit=${fit}`);
+    setStatus(`${device.name ? device.name + " • " : ""}${names} • ${photos.length} photos • ${paused ? "paused" : seconds + "s"} • ${shuffle ? "shuffle" : "ordered"} • fit=${fit}`);
   }
 
   // zoom = largest scale; drift = largest pan in percent (kept small enough to hide edges).
@@ -866,7 +934,9 @@
   function watchConfig() {
     setInterval(async () => {
       try {
-        if (await fetchConfig()) await restart();
+        const newConfig = await fetchConfig();
+        const newDevice = await fetchDevice();
+        if (newConfig || newDevice) await restart();
       } catch {
         // ignore; try again next time
       }
@@ -913,23 +983,16 @@
       e.stopPropagation();
       menu.classList.toggle("hidden");
     });
-    // Saved on the settings page in another tab, or before coming back to this one.
-    let storageTimer = null;
+    // The settings page in another tab can make this browser a different device.
     window.addEventListener("storage", (e) => {
-      if (e.key === SEEN_KEY) return;
-      clearTimeout(storageTimer);
-      storageTimer = setTimeout(restart, 300);
+      if (e.key === Devices.ID_KEY && e.newValue !== device.id) location.reload();
     });
-    window.addEventListener("pageshow", (e) => { if (e.persisted) restart(); });
+    window.addEventListener("pageshow", async (e) => { if (e.persisted && await fetchDevice()) restart(); });
     menu.addEventListener("click", async (e) => {
       e.stopPropagation();
       if (e.target.id !== "menuDefault") return;
-      try {
-        Object.values(STORE).forEach(k => localStorage.removeItem(k));
-      } catch {
-        // storage blocked: nothing was remembered
-      }
-      [...Object.keys(STORE), "pair", "single"].forEach(k => params.delete(k));
+      saveDevice(null);
+      [...SETTING_KEYS, "pair", "single"].forEach(k => params.delete(k));
       menu.classList.add("hidden");
       await restart();
     });
@@ -964,15 +1027,12 @@
       const { key } = e.target.dataset;
       if (!key) return;
       if ((key === "count" || key === "rows") && pullChanges()) pulled.add("changes");
-      try {
-        localStorage.setItem(STORE[key], e.target.value);
-        for (const name of pulled) {
-          localStorage.setItem(STORE[name], sliders.find(s => s.dataset.key === name).value);
-          params.delete(name);
-        }
-      } catch {
-        // storage blocked: the choice cannot be remembered
+      const changes = { [key]: e.target.value };
+      for (const name of pulled) {
+        changes[name] = sliders.find(s => s.dataset.key === name).value;
+        params.delete(name);
       }
+      saveDevice(changes);
       pulled.clear();
       params.delete(key);
       if (key === "count" || key === "rows") params.delete("pair");
@@ -988,6 +1048,7 @@
 
   async function boot() {
     try { await fetchConfig(); } catch {} // built-in defaults if unreachable
+    await joinDevice();
     applyConfig();
     bindMenu();
     watchConfig();
