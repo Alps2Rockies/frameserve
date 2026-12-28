@@ -5,17 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Frameserve · Settings</title>
   <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="stylesheet" href="/static/info.css?v=46" />
+  <link rel="stylesheet" href="/static/info.css?v=47" />
 </head>
 <body>
   <form id="settings" class="wrap">
     <div class="card card-head">
       <h1>Frameserve settings</h1>
       <p class="muted">Each device keeps its own settings on the server. Pick one below; a change reaches it within a few seconds.</p>
-      <div class="title-row">
-        <a class="btn" href="/">Back to slideshow</a>
-        <div id="themePicker"></div>
-      </div>
       <input type="hidden" name="theme">
     </div>
     <div class="card card-device">
@@ -56,8 +52,10 @@
       <p class="muted" id="cacheStatus" role="status"></p>
     </div>
     <div class="card save">
+      <div id="themePicker"></div>
       <button class="btn" type="submit" id="save" disabled>Save</button>
       <button class="btn" type="button" id="useDefault">Use default</button>
+      <a class="btn" href="/">Back to slideshow</a>
       <span id="result" role="status">Loading…</span>
     </div>
   </form>

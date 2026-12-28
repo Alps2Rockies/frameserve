@@ -143,7 +143,8 @@ li { margin: 6px 0; }
 [data-theme="day"] #settings input[type="range"] { accent-color: #1769aa; }
 
 /* Day / Night icon on the settings page. */
-.title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#settings .save { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#settings .save > .btn { box-sizing: border-box; height: 36px; margin: 0; padding: 6px 8px; line-height: 22px; }
 #settings .theme-button { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0; padding: 0; color: #fff; background: #333; border: 1px solid #666; border-radius: 8px; cursor: pointer; }
 [data-theme="day"] #settings .theme-button { color: #151515; background: #e8e8ec; border-color: #c4c4cc; }
 
