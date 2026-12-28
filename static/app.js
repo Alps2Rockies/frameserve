@@ -207,13 +207,13 @@
     const bool = (name, def) => truthy(own(name), cfg[name] ?? def);
     const every = parseFloat(params.get("seconds") ?? deviceValue("seconds") ?? cfg.seconds);
     seconds = Number.isFinite(every) ? Math.max(0.1, Math.min(5, every)) : 5;
-    count = clampInt(params.get("count") ?? deviceValue("count") ?? cfg.count, 2, 1, 16);
-    rows = clampInt(params.get("rows") ?? deviceValue("rows") ?? cfg.rows, 1, 1, 16);
-    if (count > 8 && rows > 8) {
-      // Only one direction may exceed 8. A choice made for this screen wins.
+    count = clampInt(params.get("count") ?? deviceValue("count") ?? cfg.count, 2, 1, 20);
+    rows = clampInt(params.get("rows") ?? deviceValue("rows") ?? cfg.rows, 1, 1, 20);
+    if (count > 10 && rows > 10) {
+      // Only one direction may exceed 10. A choice made for this screen wins.
       const chosenHere = (key) => (params.get(key) ?? deviceValue(key)) != null;
-      if (chosenHere("rows") && !chosenHere("count")) count = 8;
-      else rows = 8;
+      if (chosenHere("rows") && !chosenHere("count")) count = 10;
+      else rows = 10;
     }
     if (!truthy(params.get("pair"), true)) count = rows = 1;
     total = count * rows;
@@ -277,7 +277,7 @@
 
   let photos = [];
   let queue = [];     // photos still to show in this cycle
-  let history = [];   // slides already shown (1 to 75 photos each)
+  let history = [];   // slides already shown (1 to 200 photos each)
   let pos = -1;       // current position in history
   let busy = false;
   const portraitCache = new Map(); // url -> true | false | null (unloadable)
@@ -1060,11 +1060,11 @@
       menu.classList.add("hidden");
       await restart();
     });
-    // The grid is at most 16 by 8 either way: moving one slider past 8 pulls the other back.
+    // The grid is at most 20 by 10 either way: moving one slider past 10 pulls the other back.
     const partner = (input) => {
       const name = { count: "rows", rows: "count" }[input.dataset.key];
       const other = name && sliders.find(s => s.dataset.key === name);
-      return other && Number(input.value) > 8 && Number(other.value) > 8 ? other : null;
+      return other && Number(input.value) > 10 && Number(other.value) > 10 ? other : null;
     };
     const pulled = new Set();
     // Photos changed at once can't exceed the frames on screen (across × down).
@@ -1082,7 +1082,7 @@
         if (input.dataset.key === "changes") pullChanges();
         const other = partner(input);
         if (!other) return;
-        other.value = 8;
+        other.value = 10;
         pulled.add(other.dataset.key);
         showSlider(other);
       });

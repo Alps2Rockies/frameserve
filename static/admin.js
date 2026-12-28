@@ -25,7 +25,7 @@
     else if (f.name === "outerwidth") text = value ? `${value} px` : "Off";
     f.parentElement.querySelector("output").textContent = text;
   }
-  // The grid is at most 16 by 8 either way.
+  // The grid is at most 20 by 10 either way.
   const PARTNER = { count: "rows", rows: "count" };
   // Photos changed at once can't exceed the frames on screen (across × down).
   function pullChanges() {
@@ -39,8 +39,8 @@
       showSlider(f);
       if (f.name === "changes") pullChanges();
       const other = form.elements[PARTNER[f.name]];
-      if (other && Number(f.value) > 8 && Number(other.value) > 8) {
-        other.value = 8;
+      if (other && Number(f.value) > 10 && Number(other.value) > 10) {
+        other.value = 10;
         showSlider(other);
       }
     });
@@ -69,9 +69,9 @@
       else f.value = value === "all" ? 0 : value;
     }
     const { count, rows } = form.elements;
-    if (Number(count.value) > 8 && Number(rows.value) > 8) {
-      if (stored("rows") !== null && stored("count") === null) count.value = 8;
-      else rows.value = 8;
+    if (Number(count.value) > 10 && Number(rows.value) > 10) {
+      if (stored("rows") !== null && stored("count") === null) count.value = 10;
+      else rows.value = 10;
     }
     sliders.forEach(showSlider);
     showBackground();
