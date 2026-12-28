@@ -108,7 +108,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Border between photos** applies in both photo fit modes, takes the background color (black with Blur), and never goes around the outside. Set the width to 0 for none.
 
-**Outside border** is a separate, optional frame around the screen, with its own width from 0 (off) to 50 pixels. It also takes the background color (black with Blur).
+**Outside border** is a separate, optional frame around the screen, with its own width from 0 (off) to 20 pixels. It also takes the background color (black with Blur).
 
 If pictures are held up while resized copies are being made, a **Creating image cache - performance may be affected.** banner appears across the top of the screen.
 
@@ -134,7 +134,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `bg` | `blur`, `black`, `offblack`, `darkgrey`, `grey`, `lightgrey`, `white` |
 | `theme` | `auto`, `day`, `night` |
 | `changes` | `all`, or `1` to `20` |
-| `outerwidth` | outside border, `0` (off) to `50` pixels |
+| `outerwidth` | outside border, `0` (off) to `20` pixels |
 | `border` | `0` to `20` pixels between photos |
 | `fit` | `contain` (default), `cover` |
 | `order` | `mtime_desc` (default), `mtime_asc`, `name_asc`, `name_desc` |

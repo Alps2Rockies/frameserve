@@ -265,7 +265,7 @@
     stage.style.setProperty("--bg", COLORS[background] || "#000");
     stage.style.setProperty("--frame", COLORS[background] || "#000");
     stage.style.setProperty("--border", border + "px");
-    let outer = clampInt(pick("outerwidth"), 0, 0, 50);
+    let outer = clampInt(pick("outerwidth"), 0, 0, 20);
     if (params.has("outer")) outer = truthy(params.get("outer"), false) ? outer || 20 : 0; // older links
     stage.style.setProperty("--outer", outer + "px");
     document.getElementById("menuTransition").value = transition;
