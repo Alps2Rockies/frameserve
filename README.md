@@ -94,7 +94,7 @@ Each device that opens the slideshow gets its own settings, saved on the server.
 - **Use on this screen:** makes the current browser the chosen device.
 - **Delete device:** removes it and its settings. If it is still open it carries on with the defaults, and it is added again when reloaded.
 
-The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 20), vertical photos (1 to 20), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
+The **☰** menu (or the **M** key) has sliders for grid size, frame shape, photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
 
 Device settings are saved in `/config/devices.json` and the cache size in `/config/settings.json`, so keep `/config` on a volume and writable.
 
@@ -103,6 +103,8 @@ Device settings are saved in `/config/devices.json` and the cache size in `/conf
 | `AUTH_TOKEN` | Password for the whole app |
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
+
+**Grid size** sets how many photos are on screen, and shows the result, such as 7 × 4. **Frame shape** runs from tall through square to wide. The grid is worked out from both and the shape of the screen, and adjusts by itself when a device is turned or its window is resized. The largest grid is 20 × 10 or 10 × 20, so some shapes stop sooner. The frame shape does not affect which photos are shown.
 
 **Photos changed at once** is a slider from **All** to 20. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
@@ -124,8 +126,10 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 
 | Option | Values |
 |---|---|
-| `count` (horizontal) | `1` to `20` |
-| `rows` (vertical) | `1` to `20`; only one of `count` and `rows` may exceed 10 |
+| `grid` (grid size) | `1` to `20`, photos along the longer side of the grid |
+| `shape` (frame shape) | `-4` (tall) through `0` (square) to `4` (wide) |
+| `count` (across) | `1` to `20`; `count` and `rows` set an exact grid that does not adjust to the screen, and one left out is 1 |
+| `rows` (down) | `1` to `20`; only one of `count` and `rows` may exceed 10 |
 | `duration` (transition time) | animation seconds, `0` to `5` |
 | `seconds` (rotate time) | `0.1` to `5` |
 | `shuffle` | `1` or `0` |
@@ -171,8 +175,8 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 - Formats: JPG, PNG, WebP and GIF. HEIC is not supported.
 - Hidden files and folders, and Synology `@eaDir` folders, are skipped.
 - Symlinked folders are not followed.
-- With 1 row, only vertical photos sit side by side, on landscape screens. Horizontal photos show on their own.
-- With 2 or more rows, all photos fill the grid. When the frames are taller than wide, a wide photo takes two of them. Set photo fit to **Crop Photo** to remove gaps.
+- With 1 row of tall frames, only vertical photos sit side by side. Horizontal photos show on their own.
+- In any other grid, all photos fill the frames. When the frames are taller than wide, a wide photo takes two of them. Set photo fit to **Crop Photo** to remove gaps.
 - A transition is never longer than 90% of the time between changes.
 - A vertical photo may be reused to fill an empty spot.
 

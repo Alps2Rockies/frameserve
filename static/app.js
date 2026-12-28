@@ -6,8 +6,8 @@
 
   // Each screen keeps its own settings, changed in the on-screen menu or on
   // /admin. /api/config supplies the starting values, and URL options override both:
-  // count (horizontal), rows (vertical), changes, border, outerwidth, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
-  // refresh, hud, awake, fullscreen, resize, theme.
+  // grid (size), shape (of the frames), changes, border, outerwidth, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
+  // refresh, hud, awake, fullscreen, resize, theme. count (across) and rows (down) set an exact grid.
 
   // Each effect animates the incoming slide over the outgoing one.
   const EFFECTS = {
@@ -90,7 +90,7 @@
 
   // Defaults come from the server (/api/config); URL params override them.
   // This device's choices, made in the on-screen menu or on /admin.
-  const SETTING_KEYS = ["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
+  const SETTING_KEYS = ["grid", "shape", "count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
     "transition", "order", "shuffle", "refresh", "resize", "border", "outer", "outerwidth",
     "hud", "awake", "fullscreen", "theme"];
   let device = { id: "", settings: {} };
@@ -106,11 +106,23 @@
   const menu = document.getElementById("menu");
   const sliders = [...menu.querySelectorAll('input[type="range"]')];
 
+  const slider = (key) => sliders.find(s => s.dataset.key === key);
+  const screenSize = () => ({ w: window.innerWidth, h: window.innerHeight });
+
+  // The grid the two sliders stand for, or the exact one a link asks for.
+  function shownGrid() {
+    return exactGrid || Grid.layout(slider("grid").value, slider("shape").value, screenSize());
+  }
+
   function showSlider(input) {
     const value = Number(input.value);
     const key = input.dataset.key;
     let text = String(value);
-    if (key === "changes" && !value) text = "All";
+    if (key === "grid") {
+      const { count, rows } = shownGrid();
+      text = `${count} × ${rows}`;
+    } else if (key === "shape") text = Grid.shapeName(value);
+    else if (key === "changes" && !value) text = "All";
     else if (key === "border") text = `${value} px`;
     else if (key === "seconds" || key === "duration") text = `${value.toFixed(1)} s`;
     input.parentElement.querySelector("output").textContent = text;
@@ -124,6 +136,8 @@
   });
 
   let rows, total, durationMs;
+  let anyBefore = false; // whether the current grid takes any photo
+  let exactGrid = null; // { count, rows } from the address, which no slider changes
   let seconds, shuffle, count, single, kenBurns, transition, background;
   let fit, order, refreshSeconds, showHud, keepAwake, wantFullscreen;
   let resizeTo = 800;  // longest side of the photos loaded, 0 = originals
@@ -136,9 +150,13 @@
     return Object.hasOwn(device.settings, name) ? device.settings[name] : null;
   }
 
+  // What matters here: the screen size this device reported does not.
+  const textOf = ({ id, name, settings }) => JSON.stringify([id, name, settings]);
+  const screenText = () => `${window.innerWidth}x${window.innerHeight}`;
+
   function useDevice(reply) {
     device = reply;
-    deviceText = JSON.stringify(reply);
+    deviceText = textOf(reply);
   }
 
   // Announces this screen to the server and fetches its settings.
@@ -154,7 +172,7 @@
       // storage blocked: there is nothing to move
     }
     try {
-      useDevice(await Devices.register({ id: Devices.myId(), name: params.get("device") || "", settings: old }));
+      useDevice(await Devices.register({ id: Devices.myId(), name: params.get("device") || "", settings: old, screen: screenText() }));
       Devices.setMyId(device.id);
       for (const key of Object.keys(old)) localStorage.removeItem(`frameserve.${key}`);
     } catch (err) {
@@ -163,20 +181,29 @@
     }
   }
 
+  // Earlier versions saved photos across and down. Keep the closest grid.
+  function convertOldGrid() {
+    const { grid, shape, old } = Grid.chosen(device.settings, serverConfig, screenSize());
+    if (!old) return;
+    saveDevice({ grid: String(grid), shape: String(shape) });
+    delete device.settings.count;
+    delete device.settings.rows;
+  }
+
   // Picks up changes made to this device on the settings page.
   async function fetchDevice() {
     if (!device.id) return false;
     const before = saves;
     let reply;
     try {
-      reply = await Devices.get(device.id, true);
+      reply = await Devices.get(device.id, screenText());
     } catch (err) {
       if (err.status !== 404) return false;
       // Deleted: carry on with the defaults. It is added again on reload.
       useDevice({ id: "", settings: {} });
       return true;
     }
-    if (saves !== before || JSON.stringify(reply) === deviceText) return false;
+    if (saves !== before || textOf(reply) === deviceText) return false;
     useDevice(reply);
     return true;
   }
@@ -191,7 +218,7 @@
     saving = saving.then(async () => {
       try {
         const reply = await Devices.change(changes ? { id, settings: changes } : { id, reset: true });
-        deviceText = JSON.stringify(reply);
+        deviceText = textOf(reply);
       } catch (err) {
         console.warn("Could not save this device's settings:", err);
       }
@@ -207,16 +234,18 @@
     const bool = (name, def) => truthy(own(name), cfg[name] ?? def);
     const every = parseFloat(params.get("seconds") ?? deviceValue("seconds") ?? cfg.seconds);
     seconds = Number.isFinite(every) ? Math.max(0.1, Math.min(5, every)) : 5;
-    count = clampInt(params.get("count") ?? deviceValue("count") ?? cfg.count, 2, 1, 20);
-    rows = clampInt(params.get("rows") ?? deviceValue("rows") ?? cfg.rows, 1, 1, 20);
-    if (count > 10 && rows > 10) {
-      // Only one direction may exceed 10. A choice made for this screen wins.
-      const chosenHere = (key) => (params.get(key) ?? deviceValue(key)) != null;
-      if (chosenHere("rows") && !chosenHere("count")) count = 10;
-      else rows = 10;
+    const wantedGrid = Grid.chosen({ ...device.settings, ...Object.fromEntries(
+      ["grid", "shape"].filter(k => params.has(k)).map(k => [k, params.get(k)])) }, cfg, screenSize());
+    exactGrid = null;
+    if (!truthy(params.get("pair"), true)) exactGrid = { count: 1, rows: 1 };
+    else if (params.has("count") || params.has("rows")) {
+      exactGrid = { count: clampInt(params.get("count"), 1, 1, Grid.MAX), rows: clampInt(params.get("rows"), 1, 1, Grid.MAX) };
+      if (exactGrid.count > Grid.SHORT) exactGrid.rows = Math.min(exactGrid.rows, Grid.SHORT);
     }
-    if (!truthy(params.get("pair"), true)) count = rows = 1;
+    if (exactGrid) Object.assign(wantedGrid, Grid.closest(exactGrid.count, exactGrid.rows, screenSize()));
+    ({ count, rows } = exactGrid || Grid.layout(wantedGrid.grid, wantedGrid.shape, screenSize()));
     total = count * rows;
+    anyBefore = anyPhoto();
     const size = pick("resize") in RESIZE_SIZES ? pick("resize") : "compressed";
     resizeTo = RESIZE_SIZES[size];
     document.getElementById("menuResize").value = size;
@@ -244,9 +273,12 @@
 
     // Show the chosen values; the transition may be capped by the change time.
     const border = clampInt(pick("border"), 8, 0, 20);
-    const values = { border, count, rows, changes: single ? changesAtOnce : 0, seconds, duration: Number.isFinite(wanted) ? wanted : 0.9 };
+    const values = { border, changes: single ? changesAtOnce : 0, seconds, duration: Number.isFinite(wanted) ? wanted : 0.9 };
+    slider("shape").value = wantedGrid.shape;
+    slider("grid").max = Grid.layout(1, wantedGrid.shape, screenSize()).max;
+    slider("grid").value = wantedGrid.grid;
     for (const input of sliders) {
-      input.value = values[input.dataset.key];
+      if (input.dataset.key in values) input.value = values[input.dataset.key];
       showSlider(input);
     }
 
@@ -410,13 +442,14 @@
     }
   }
 
-  // One row tiles vertical photos on landscape screens only.
-  // Two or more rows make a grid that takes any photo on any screen.
-  const tiling = () => total > 1 && (rows > 1 || window.innerWidth > window.innerHeight);
+  // One row of tall frames tiles vertical photos; a horizontal one gets the whole
+  // screen. Other grids take any photo.
+  const anyPhoto = () => rows > 1 || (count > 1 && !tallFrames());
+  const tiling = () => total > 1;
 
   async function fitsTile(photo) {
     const portrait = await isPortrait(photo);
-    return rows > 1 ? portrait !== null : portrait === true;
+    return anyPhoto() ? portrait !== null : portrait === true;
   }
 
   // In a grid of tall frames, a wide photo takes two frames side by side.
@@ -522,7 +555,7 @@
 
   // Takes the next photo, plus enough others to fill the screen.
   async function buildSlide() {
-    if (rows > 1) return buildGrid();
+    if (anyPhoto()) return buildGrid();
     for (let tries = 0; tries <= photos.length; tries++) {
       if (!queue.length) refill();
       const first = queue.shift();
@@ -550,7 +583,7 @@
   // Replaces one photo of the current set. Returns null when the whole screen should change.
   async function buildOne(prev, locked) {
     if (!single || !tiling() || !prev) return null;
-    if (rows > 1) {
+    if (anyPhoto()) {
       if (!prev.full || prev.tall !== tallFrames()) return null;
       if (!queue.length) refill();
       return stepGrid(prev, locked);
@@ -560,7 +593,7 @@
     const changes = prev.changes || 0;
 
     // With one row, give horizontal photos their turn after a while.
-    if (rows === 1 && !locked.size && changes >= total * 2) {
+    if (!locked.size && changes >= total * 2) {
       for (let i = 0; i < queue.length; i++) {
         if (await isPortrait(queue[i]) === false) return queue.splice(i, 1);
       }
@@ -707,7 +740,7 @@
       return item;
     });
     const single1 = slide.length === 1 && slide[0].col === undefined;
-    const columns = single1 ? 1 : rows > 1 ? count : slide.length;
+    const columns = single1 ? 1 : slide[0].col === undefined ? slide.length : count;
     const layout = `${columns}x${single1 ? 1 : rows}`;
     // Until its delay is up, a photo stays in the starting state of its effect.
     const animate = (el, effect, delay = 0) => {
@@ -1000,11 +1033,27 @@
       try {
         const newConfig = await fetchConfig();
         const newDevice = await fetchDevice();
+        if (newDevice) convertOldGrid();
         if (newConfig || newDevice) await restart();
       } catch {
         // ignore; try again next time
       }
     }, 5000);
+  }
+
+  // Turning the device or resizing the window can call for another grid.
+  function watchScreen() {
+    let wait = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(wait);
+      wait = setTimeout(async () => {
+        while (busy) await new Promise(resolve => setTimeout(resolve, 100));
+        const before = [count, rows].join();
+        const mixed = anyBefore;
+        applyConfig();
+        if ([count, rows].join() !== before || anyPhoto() !== mixed) await restart();
+      }, 300);
+    });
   }
 
   const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -1060,47 +1109,35 @@
       menu.classList.add("hidden");
       await restart();
     });
-    // The grid is at most 20 by 10 either way: moving one slider past 10 pulls the other back.
-    const partner = (input) => {
-      const name = { count: "rows", rows: "count" }[input.dataset.key];
-      const other = name && sliders.find(s => s.dataset.key === name);
-      return other && Number(input.value) > 10 && Number(other.value) > 10 ? other : null;
-    };
-    const pulled = new Set();
-    // Photos changed at once can't exceed the frames on screen (across × down).
-    const pullChanges = () => {
-      const [across, down, changes] = ["count", "rows", "changes"].map(k => sliders.find(s => s.dataset.key === k));
-      const frames = Number(across.value) * Number(down.value);
-      if (Number(changes.value) <= frames) return false;
-      changes.value = frames;
-      showSlider(changes);
-      return true;
-    };
     for (const input of sliders) {
       input.addEventListener("input", () => { // while dragging
+        const { key } = input.dataset;
+        if (key === "grid" || key === "shape") {
+          exactGrid = null; // the sliders take over from the address
+          if (key === "shape") slider("grid").max = Grid.layout(1, input.value, screenSize()).max;
+          showSlider(slider("grid"));
+        } else if (key === "changes") {
+          // No more than the frames on screen.
+          const grid = shownGrid();
+          input.value = Math.min(Number(input.value), grid.count * grid.rows);
+        }
         showSlider(input);
-        if (input.dataset.key === "changes") pullChanges();
-        const other = partner(input);
-        if (!other) return;
-        other.value = 10;
-        pulled.add(other.dataset.key);
-        showSlider(other);
       });
     }
     menu.addEventListener("change", async (e) => {
       const { key } = e.target.dataset;
       if (!key) return;
-      if ((key === "count" || key === "rows") && pullChanges()) pulled.add("changes");
       const changes = { [key]: e.target.value };
-      for (const name of pulled) {
-        changes[name] = sliders.find(s => s.dataset.key === name).value;
-        params.delete(name);
+      if (key === "grid" || key === "shape") {
+        // A link's exact grid gives way to both sliders.
+        if (["count", "rows", "pair"].some(k => params.has(k))) {
+          for (const k of ["grid", "shape"]) changes[k] = slider(k).value;
+        }
+        ["count", "rows", "pair"].forEach(k => params.delete(k));
       }
-      saveDevice(changes);
-      pulled.clear();
-      params.delete(key);
-      if (key === "count" || key === "rows") params.delete("pair");
       if (key === "changes") params.delete("single");
+      saveDevice(changes);
+      Object.keys(changes).forEach(k => params.delete(k));
       await restart();
     });
     window.addEventListener("keydown", (e) => {
@@ -1113,9 +1150,11 @@
   async function boot() {
     try { await fetchConfig(); } catch {} // built-in defaults if unreachable
     await joinDevice();
+    convertOldGrid();
     applyConfig();
     bindMenu();
     watchConfig();
+    watchScreen();
     bindKeys();
     bindClicks();
 

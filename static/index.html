@@ -26,11 +26,11 @@
     <div id="slideB" class="slide"></div>
     <button id="menuButton" class="menu-button" type="button" aria-label="Menu">&#9776;</button>
     <div id="menu" class="menu hidden">
-      <label class="menu-slider"><span>Horizontal photos: <output></output></span>
-        <input type="range" data-key="count" min="1" max="20" step="1" />
+      <label class="menu-slider"><span>Grid size: <output></output></span>
+        <input type="range" data-key="grid" min="1" max="20" step="1" />
       </label>
-      <label class="menu-slider"><span>Vertical photos: <output></output></span>
-        <input type="range" data-key="rows" min="1" max="20" step="1" />
+      <label class="menu-slider"><span>Frame shape: <output></output></span>
+        <input type="range" data-key="shape" min="-4" max="4" step="1" />
       </label>
       <label class="menu-slider"><span>Photos changed at once: <output></output></span>
         <input type="range" data-key="changes" min="0" max="20" step="1" />
@@ -116,7 +116,8 @@
   </div>
 
   <script src="/static/theme.js?v=46"></script>
-  <script src="/static/device.js?v=40"></script>
-  <script src="/static/app.js?v=57"></script>
+  <script src="/static/device.js?v=41"></script>
+  <script src="/static/grid.js?v=1"></script>
+  <script src="/static/app.js?v=58"></script>
 </body>
 </html>

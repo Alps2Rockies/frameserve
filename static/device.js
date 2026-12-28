@@ -28,7 +28,8 @@ const Devices = (() => {
       try { localStorage.setItem(ID_KEY, id); } catch {} // blocked: a new device each visit
     },
     list: () => request("/api/devices"),
-    get: (id, seen) => request(`/api/device?id=${encodeURIComponent(id)}${seen ? "&seen=1" : ""}`),
+    // screen: this browser's size, given only by the slideshow itself
+    get: (id, screen) => request(`/api/device?id=${encodeURIComponent(id)}${screen ? `&seen=1&screen=${screen}` : ""}`),
     register: (body) => post("/api/device/register", body),
     change: (body) => post("/api/device", body),
     remove: (id) => request(`/api/device?id=${encodeURIComponent(id)}`, { method: "DELETE" }),

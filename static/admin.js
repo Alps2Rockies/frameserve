@@ -19,33 +19,41 @@
   function showSlider(f) {
     const value = Number(f.value);
     let text = String(value);
-    if (f.name === "changes" && !value) text = "All";
+    if (f.name === "grid") {
+      const { count, rows } = shownGrid();
+      text = `${count} × ${rows}`;
+    } else if (f.name === "shape") text = Grid.shapeName(value);
+    else if (f.name === "changes" && !value) text = "All";
     else if (f.name === "seconds" || f.name === "duration") text = `${value.toFixed(1)} s`;
     else if (f.name === "border") text = `${value} px`;
     else if (f.name === "outerwidth") text = value ? `${value} px` : "Off";
     f.parentElement.querySelector("output").textContent = text;
   }
-  // The grid is at most 20 by 10 either way.
-  const PARTNER = { count: "rows", rows: "count" };
+  // The grid as it is on the chosen device, going by the size it last reported.
+  const shownGrid = () => Grid.layout(form.elements.grid.value, form.elements.shape.value, Grid.parse(device?.screen));
+  let gridWanted = null; // a saved size above what the shape allows on that screen now
+  function showGrid() {
+    const { grid, shape } = form.elements;
+    grid.max = shownGrid().max;
+    showSlider(grid);
+    showSlider(shape);
+  }
   // Photos changed at once can't exceed the frames on screen (across × down).
   function pullChanges() {
-    const { count, rows, changes } = form.elements;
-    const frames = Number(count.value) * Number(rows.value);
-    if (Number(changes.value) > frames) changes.value = frames;
+    const { changes } = form.elements;
+    const { count, rows } = shownGrid();
+    if (Number(changes.value) > count * rows) changes.value = count * rows;
     showSlider(changes);
   }
   for (const f of sliders) {
     f.addEventListener("input", () => {
       showSlider(f);
+      if (f.name === "grid") gridWanted = null;
+      if (f.name === "grid" || f.name === "shape") showGrid();
       if (f.name === "changes") pullChanges();
-      const other = form.elements[PARTNER[f.name]];
-      if (other && Number(f.value) > 10 && Number(other.value) > 10) {
-        other.value = 10;
-        showSlider(other);
-      }
     });
     // On release, so dragging past a small number doesn't pull it down.
-    if (PARTNER[f.name]) f.addEventListener("change", pullChanges);
+    if (f.name === "grid" || f.name === "shape") f.addEventListener("change", pullChanges);
   }
 
   function stored(name) {
@@ -61,6 +69,7 @@
   // Shows what the device is using: its own choices, else the server's.
   function fill() {
     for (const f of fields) {
+      if (f.name === "grid" || f.name === "shape") continue; // set together below
       const own = f.name === "cachemb" ? null : stored(f.name);
       const value = own ?? serverConfig[f.name];
       if (f.type === "checkbox") f.checked = String(value) === "true" || value === "1";
@@ -68,12 +77,13 @@
       else if (f.type === "radio") f.checked = f.value === (value === "purple" ? "black" : value); // purple is gone
       else f.value = value === "all" ? 0 : value;
     }
-    const { count, rows } = form.elements;
-    if (Number(count.value) > 10 && Number(rows.value) > 10) {
-      if (stored("rows") !== null && stored("count") === null) count.value = 10;
-      else rows.value = 10;
-    }
+    const wanted = Grid.chosen(device?.settings ?? {}, serverConfig, Grid.parse(device?.screen));
+    form.elements.shape.value = wanted.shape;
+    form.elements.grid.max = Grid.MAX;
+    form.elements.grid.value = wanted.grid;
+    gridWanted = wanted.grid > shownGrid().max ? wanted.grid : null;
     sliders.forEach(showSlider);
+    showGrid();
     showBackground();
     pullChanges();
     themePicker.show(form.elements.theme.value);
@@ -215,6 +225,7 @@
         if (f.type === "radio" && !f.checked) continue;
         settings[f.name === "background" ? "bg" : f.name] = f.type === "checkbox" ? String(f.checked) : f.value;
       }
+      if (gridWanted) settings.grid = String(gridWanted);
       try {
         const reply = await Devices.change({ id: device.id, settings });
         device = reply;

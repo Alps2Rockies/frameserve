@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -28,7 +29,7 @@ const (
 	maxDeviceName = 40
 )
 
-var deviceKeys = []string{"count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
+var deviceKeys = []string{"grid", "shape", "count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
 	"transition", "order", "shuffle", "refresh", "resize", "border", "outerwidth",
 	"hud", "awake", "fullscreen", "theme"}
 
@@ -36,6 +37,7 @@ type device struct {
 	Name     string            `json:"name"`
 	Settings map[string]string `json:"settings"`
 	LastSeen int64             `json:"lastseen"`
+	Screen   string            `json:"screen,omitempty"` // window size, such as 1920x1080
 }
 
 type deviceStore struct {
@@ -48,6 +50,7 @@ type deviceReply struct {
 	ID       string            `json:"id"`
 	Name     string            `json:"name"`
 	Settings map[string]string `json:"settings"`
+	Screen   string            `json:"screen,omitempty"`
 }
 
 func newDeviceStore(dir string) *deviceStore {
@@ -137,16 +140,27 @@ func (d *device) merge(settings map[string]string) {
 			d.Settings[k] = v
 		}
 	}
+	if d.Settings["grid"] != "" { // replaces photos across and down
+		delete(d.Settings, "count")
+		delete(d.Settings, "rows")
+	}
 }
+
+var screenSize = regexp.MustCompile(`^[1-9][0-9]{0,4}x[1-9][0-9]{0,4}$`)
 
 func (d *device) reply(id string) deviceReply {
-	return deviceReply{ID: id, Name: d.Name, Settings: d.Settings}
+	return deviceReply{ID: id, Name: d.Name, Settings: d.Settings, Screen: d.Screen}
 }
 
-// seen notes that the screen is in use, saving at most once an hour.
-func (ds *deviceStore) seen(d *device) {
+// seen notes that the screen is in use and its size, saving at most once an
+// hour unless the size changed.
+func (ds *deviceStore) seen(d *device, screen string) {
 	now := time.Now().Unix()
-	if now-d.LastSeen > 3600 {
+	resized := screen != d.Screen && screenSize.MatchString(screen)
+	if resized {
+		d.Screen = screen
+	}
+	if resized || now-d.LastSeen > 3600 {
 		d.LastSeen = now
 		_ = ds.write()
 	}
@@ -163,6 +177,7 @@ type deviceRequest struct {
 	Name     string            `json:"name"`
 	Settings map[string]string `json:"settings"`
 	Reset    bool              `json:"reset"`
+	Screen   string            `json:"screen"`
 }
 
 func readDeviceRequest(w http.ResponseWriter, r *http.Request) (req deviceRequest, ok bool) {
@@ -221,7 +236,7 @@ func registerDevices(mux *http.ServeMux, ds *deviceStore) {
 		}
 		d := ds.devices[id]
 		if d != nil {
-			ds.seen(d)
+			ds.seen(d, req.Screen)
 			sendJSON(w, d.reply(id))
 			return
 		}
@@ -235,6 +250,9 @@ func registerDevices(mux *http.ServeMux, ds *deviceStore) {
 		id = randomHex(8)
 		d = &device{Name: name, Settings: map[string]string{}, LastSeen: time.Now().Unix()}
 		d.merge(req.Settings) // choices made before devices existed
+		if screenSize.MatchString(req.Screen) {
+			d.Screen = req.Screen
+		}
 		ds.devices[id] = d
 		_ = ds.write()
 		sendJSON(w, d.reply(id))
@@ -254,7 +272,7 @@ func registerDevices(mux *http.ServeMux, ds *deviceStore) {
 			}
 			if r.Method == http.MethodGet {
 				if r.URL.Query().Get("seen") == "1" {
-					ds.seen(d)
+					ds.seen(d, r.URL.Query().Get("screen"))
 				}
 				sendJSON(w, d.reply(id))
 				return
