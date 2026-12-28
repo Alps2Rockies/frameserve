@@ -34,6 +34,7 @@ type Settings struct {
 	KenBurns   string  `json:"kenburns"`
 	Fit        string  `json:"fit"`
 	Refresh    int     `json:"refresh"`
+	ThumbAt    int     `json:"thumbat"` // frames on screen before resized copies are used, 0 = never
 	HUD        bool    `json:"hud"`
 	Awake      bool    `json:"awake"`
 	Fullscreen bool    `json:"fullscreen"`
@@ -58,6 +59,7 @@ func defaultSettings() Settings {
 		KenBurns:   strings.ToLower(getenv("KEN_BURNS", "medium")),
 		Fit:        "contain",
 		Refresh:    60,
+		ThumbAt:    6,
 		Awake:      true,
 		Fullscreen: true,
 	}
@@ -115,6 +117,8 @@ func (s Settings) validate() error {
 		return errors.New("seconds must be 0.07 to 3600")
 	case s.Refresh < 5 || s.Refresh > 3600:
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
+	case s.ThumbAt < 0 || s.ThumbAt > 128:
+		return errors.New("resized photos setting must be 0 to 128")
 	case s.Changes < 0 || s.Changes > 13 || (s.Changes > 0 && s.Changes%2 == 0):
 		return errors.New("photos changed at once must be All, 1, 3, 5, 7, 9, 11 or 13")
 	case s.OuterWidth < 0 || s.OuterWidth > 100:

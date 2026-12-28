@@ -104,6 +104,8 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Outside border** is a separate, optional frame around the screen, with its own width and color.
 
+**Resize photos from** sets how many frames (across × rows) a screen must show before it loads resized copies. The default is 6; 1 always resizes and 0 never does. Copies are JPEGs with a longest side of 800 pixels, made when first needed and kept in `/config/cache` (up to 1 GB). Your originals are never changed. GIFs, WebP files, transparent images and photos already 800 pixels or smaller are used as they are.
+
 **Background** can be black, white, dark grey, light grey or blur.
 
 ## Per-screen URL options
@@ -130,6 +132,7 @@ These override the server settings for one device, for example `/?count=3&second
 | `order` | `mtime_desc` (default), `mtime_asc`, `name_asc`, `name_desc` |
 | `refresh` | seconds between folder re-scans (default `60`) |
 | `hud` | `1` shows the status overlay |
+| `thumbat` | `0` to `128` frames (see Resize photos from) |
 | `awake` | `0` stops requesting that the screen stay on |
 
 ## Controls
@@ -183,4 +186,5 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 | `/api/config` | Current settings |
 | `/api/settings` | Save settings (POST) |
 | `/photos/<path>` | Image files |
+| `/thumbs/<path>` | Resized image files |
 | `/healthz` | Health check (no password) |

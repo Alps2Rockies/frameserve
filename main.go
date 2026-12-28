@@ -135,15 +135,19 @@ func main() {
 		_ = enc.Encode(resp)
 	})
 
-	// Serve individual photos safely
-	mux.HandleFunc("/photos/", func(w http.ResponseWriter, r *http.Request) {
+	// Serve individual photos safely. /thumbs/ is the same, resized when large.
+	thumbs := newThumbnailer(filepath.Join(configDir, "cache"))
+	photo := func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
 
-		name := strings.TrimPrefix(r.URL.Path, "/photos/")
+		name, resized := strings.CutPrefix(r.URL.Path, "/thumbs/")
+		if !resized {
+			name = strings.TrimPrefix(r.URL.Path, "/photos/")
+		}
 		if name == "" {
 			http.NotFound(w, r)
 			return
@@ -176,8 +180,14 @@ func main() {
 		// Cache images aggressively; list refresh handles new images.
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 
+		if resized {
+			thumbs.serve(w, r, fullPath, fi)
+			return
+		}
 		http.ServeFile(w, r, fullPath)
-	})
+	}
+	mux.HandleFunc("/photos/", photo)
+	mux.HandleFunc("/thumbs/", photo)
 
 	// Health check (left intentionally unauthenticated so health checks work cleanly)
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {

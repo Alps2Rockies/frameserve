@@ -7,7 +7,7 @@
   // Settings come from /api/config (edited on /admin). The on-screen menu
   // overrides the photo count for this device, and URL options override both:
   // count, rows, changes, border, bordercolor, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
-  // refresh, hud, awake, fullscreen.
+  // refresh, hud, awake, fullscreen, thumbat.
 
   // Each effect animates the incoming slide over the outgoing one.
   const EFFECTS = {
@@ -62,6 +62,7 @@
   let rows, total, durationMs;
   let seconds, shuffle, count, single, kenBurns, transition, background;
   let fit, order, refreshSeconds, showHud, keepAwake, wantFullscreen;
+  let thumbAt = 6;     // frames on screen before resized copies are used
   let serverConfig = {};
   let configText = "";
   let refreshTimer = null;
@@ -81,6 +82,7 @@
     rows = clampInt(params.get("rows") ?? deviceValue(ROWS_KEY) ?? cfg.rows, 1, 1, 8);
     if (!truthy(params.get("pair"), true)) count = rows = 1;
     total = count * rows;
+    thumbAt = clampInt(params.get("thumbat") ?? cfg.thumbat, 6, 0, 128);
     const wanted = parseFloat(params.get("duration") ?? deviceValue(TIME_KEYS.duration) ?? cfg.duration);
     // Never longer than the time between changes.
     durationMs = Math.min(Number.isFinite(wanted) ? Math.max(0, Math.min(10, wanted)) : 0.9, seconds * 0.9) * 1000;
@@ -217,6 +219,12 @@
   }
 
   // Loads the photo and reports its orientation. Browsers apply EXIF rotation.
+  // Many small frames don't need full-size photos.
+  function source(photo) {
+    if (!thumbAt || total < thumbAt) return photo.url;
+    return photo.url.replace(/^\/photos\//, "/thumbs/");
+  }
+
   function isPortrait(photo) {
     if (portraitCache.has(photo.url)) return Promise.resolve(portraitCache.get(photo.url));
     return new Promise((resolve) => {
@@ -224,7 +232,7 @@
       const done = (v) => { portraitCache.set(photo.url, v); resolve(v); };
       i.onload = () => done(i.naturalHeight > i.naturalWidth);
       i.onerror = () => resolve(null);
-      i.src = photo.url;
+      i.src = source(photo);
     });
   }
 
@@ -492,7 +500,7 @@
     const img = document.createElement("img");
     img.className = "photo";
     img.alt = "";
-    img.src = p.url;
+    img.src = source(p);
     if (background === "blur") {
       const back = img.cloneNode();
       back.className = "backdrop";
@@ -619,14 +627,15 @@
   function preloadAhead() {
     if (seconds >= 1) return ahead.clear();
     const next = queue.slice(0, 12);
-    const keep = new Set(next.map(p => p.url));
+    const keep = new Set(next.map(source));
     for (const url of [...ahead.keys()]) if (!keep.has(url)) ahead.delete(url);
     for (const p of next) {
-      if (ahead.has(p.url)) continue;
+      const url = source(p);
+      if (ahead.has(url)) continue;
       const img = new Image();
-      img.src = p.url;
+      img.src = url;
       img.decode().catch(() => {});
-      ahead.set(p.url, img);
+      ahead.set(url, img);
     }
   }
 
