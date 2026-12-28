@@ -57,6 +57,7 @@
       const value = own ?? serverConfig[f.name];
       if (f.type === "checkbox") f.checked = String(value) === "true" || value === "1";
       else if (f.name === "transition" && (value === "slide-right" || value === "slide-up")) f.value = "slide";
+      else if (f.name === "background" && value === "purple") f.value = "black"; // no longer offered
       else f.value = value === "all" ? 0 : value;
     }
     const { count, rows } = form.elements;

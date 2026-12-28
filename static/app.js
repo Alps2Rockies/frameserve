@@ -99,7 +99,7 @@
   let saving = Promise.resolve();    // changes are sent one at a time
   const KEN_BURNS_MAX_PHOTOS = 20; // larger grids turn Ken Burns off, to stay smooth
   const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
-  const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", lightgrey: "#ccc", purple: "#3b1e5f", offblack: "#141414" };
+  const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", grey: "#808080", lightgrey: "#ccc", offblack: "#141414" };
   let changesAtOnce = 1;
   const fullscreenButton = document.getElementById("menuFullscreen");
   const stage = document.getElementById("stage");

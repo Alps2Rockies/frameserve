@@ -92,7 +92,7 @@ func defaultSettings() Settings {
 
 var (
 	transitions    = []string{"random", "standard", "fade-zoom", "zoom", "slide", "wipe", "fade", "color-reveal", "none"}
-	backgrounds    = []string{"black", "white", "darkgrey", "lightgrey", "purple", "offblack", "blur"}
+	backgrounds    = []string{"blur", "black", "offblack", "darkgrey", "grey", "lightgrey", "white"}
 	themes         = []string{"auto", "day", "night"}
 	borderColors   = []string{"black", "white", "darkgrey", "lightgrey"}
 	kenBurnsLevels = []string{"off", "subtle", "medium", "strong", "extreme"}

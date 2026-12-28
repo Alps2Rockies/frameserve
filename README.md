@@ -114,7 +114,7 @@ If pictures are held up while resized copies are being made, a **Creating image 
 
 **Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 4096 MB, or 4 GB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
-**Background** can be black, white, dark grey, light grey, purple, off black or blur.
+**Background** can be blur, black, off black, dark grey, grey, light grey or white.
 
 The **Day / Night** icon, at the bottom of the menu and the top of the settings page, switches between Auto, Day and Night each time you tap it. It sets a light or dark look for the menu and settings pages and applies at once. **Auto** follows the device's own setting. The photos and background colour are not affected.
 
@@ -131,7 +131,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `shuffle` | `1` or `0` |
 | `kenburns` | same values as `KEN_BURNS` |
 | `transition` | `random` (all), `standard`, `fade-zoom`, `zoom`, `slide`, `wipe`, `fade`, `color-reveal`, `none`, or one effect such as `spin` |
-| `bg` | `black`, `white`, `darkgrey`, `lightgrey`, `purple`, `offblack`, `blur` |
+| `bg` | `blur`, `black`, `offblack`, `darkgrey`, `grey`, `lightgrey`, `white` |
 | `theme` | `auto`, `day`, `night` |
 | `changes` | `all`, or `1` to `20` |
 | `outer` | `1` or `0` (outside border) |
