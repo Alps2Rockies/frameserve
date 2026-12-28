@@ -50,9 +50,9 @@
           <input type="radio" class="swatch swatch-white" name="background" value="white" title="White" aria-label="White">
         </div>
       </div>
-      <div class="pair"><label>Border (px)<input type="number" name="border" min="0" max="50" step="1" required></label><label class="check"><input type="checkbox" name="hud">Show status overlay</label></div>
-      <label class="check"><input type="checkbox" name="outer">Outside border around the screen</label>
-      <div class="pair"><label>Outside width (px)<input type="number" name="outerwidth" min="0" max="100" step="1" required></label></div>
+      <label class="slider"><span>Border: <output></output></span><input type="range" name="border" min="0" max="50" step="1"></label>
+      <label class="slider"><span>Outside border: <output></output></span><input type="range" name="outerwidth" min="0" max="50" step="1"></label>
+      <label class="check"><input type="checkbox" name="hud">Show status overlay</label>
     </div>
     <div class="card card-phones">
       <h2>Phones and tablets</h2>
@@ -73,6 +73,6 @@
   </form>
   <script src="/static/theme.js?v=46"></script>
   <script src="/static/device.js?v=40"></script>
-  <script src="/static/admin.js?v=50"></script>
+  <script src="/static/admin.js?v=51"></script>
 </body>
 </html>

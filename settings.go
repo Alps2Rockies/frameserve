@@ -19,11 +19,11 @@ import (
 type Settings struct {
 	Count      int     `json:"count"` // columns
 	Rows       int     `json:"rows"`
-	Duration   float64 `json:"duration"` // change animation in seconds ("Image Transition Time")
-	Changes    int     `json:"changes"`  // photos replaced at once, 0 = all
-	Border     int     `json:"border"`   // pixels between photos
-	Outer      bool    `json:"outer"`    // border around the screen edge
-	OuterWidth int     `json:"outerwidth"`
+	Duration   float64 `json:"duration"`        // change animation in seconds ("Image Transition Time")
+	Changes    int     `json:"changes"`         // photos replaced at once, 0 = all
+	Border     int     `json:"border"`          // pixels between photos
+	OuterWidth int     `json:"outerwidth"`      // pixels around the screen edge, 0 = off
+	Outer      *bool   `json:"outer,omitempty"` // older setting; false now means OuterWidth 0
 	Seconds    float64 `json:"seconds"`
 	Shuffle    bool    `json:"shuffle"`
 	Single     *bool   `json:"single,omitempty"` // older setting; false now means Changes 0
@@ -50,7 +50,6 @@ func defaultSettings() Settings {
 		Duration:   0.9,
 		Changes:    1,
 		Border:     8,
-		OuterWidth: 20,
 		Seconds:    min(float64(envInt("SLIDE_SECONDS", 5, 1, 3600)), maxSeconds),
 		Shuffle:    envBool("SHUFFLE", true),
 		Order:      "mtime_desc",
@@ -106,6 +105,7 @@ const (
 	maxSeconds  = 5
 	maxDuration = 5
 	maxChanges  = 20
+	maxBorder   = 50
 )
 
 // tenth rounds to one decimal place and keeps the result in range.
@@ -136,9 +136,9 @@ func (s Settings) validate() error {
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
 	case s.Changes < 0 || s.Changes > maxChanges:
 		return errors.New("photos changed at once must be All (0) to 20")
-	case s.OuterWidth < 0 || s.OuterWidth > 100:
-		return errors.New("outside border width must be 0 to 100")
-	case s.Border < 0 || s.Border > 50:
+	case s.OuterWidth < 0 || s.OuterWidth > maxBorder:
+		return errors.New("outside border width must be 0 to 50")
+	case s.Border < 0 || s.Border > maxBorder:
 		return errors.New("border width must be 0 to 50")
 	case !slices.Contains(transitions, s.Transition),
 		!slices.Contains(backgrounds, s.Background),
@@ -182,6 +182,11 @@ func newStore(dir string) *store {
 			saved.Resize = "off"
 		}
 		saved.ThumbAt = nil
+		if saved.Outer != nil && !*saved.Outer {
+			saved.OuterWidth = 0
+		}
+		saved.Outer = nil
+		saved.OuterWidth = min(saved.OuterWidth, maxBorder) // was up to 100
 		if saved.Transition == "slide-right" || saved.Transition == "slide-up" {
 			saved.Transition = "slide"
 		}
@@ -259,7 +264,7 @@ func registerSettings(mux *http.ServeMux, st *store) {
 			http.Error(w, "invalid settings", http.StatusBadRequest)
 			return
 		}
-		s.Single, s.ThumbAt = nil, nil
+		s.Single, s.ThumbAt, s.Outer = nil, nil, nil
 		if err := s.validate(); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return

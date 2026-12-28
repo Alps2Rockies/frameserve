@@ -29,7 +29,7 @@ const (
 )
 
 var deviceKeys = []string{"count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
-	"transition", "order", "shuffle", "refresh", "resize", "border", "outer", "outerwidth",
+	"transition", "order", "shuffle", "refresh", "resize", "border", "outerwidth",
 	"hud", "awake", "fullscreen", "theme"}
 
 type device struct {
@@ -70,6 +70,8 @@ func newDeviceStore(dir string) *deviceStore {
 			delete(ds.devices, id)
 		} else if d.Settings == nil {
 			d.Settings = map[string]string{}
+		} else {
+			dropOuter(d.Settings)
 		}
 	}
 	return ds
@@ -113,8 +115,23 @@ func (ds *deviceStore) findName(name string) string {
 	return ""
 }
 
+// dropOuter replaces the older outside border on/off choice: a width of 0 is off.
+func dropOuter(settings map[string]string) {
+	outer, ok := settings["outer"]
+	if !ok {
+		return
+	}
+	delete(settings, "outer")
+	if outer != "true" && outer != "1" {
+		settings["outerwidth"] = "0"
+	} else if settings["outerwidth"] == "" {
+		settings["outerwidth"] = "20" // the width it used to start with
+	}
+}
+
 // merge copies the recognised settings into d.
 func (d *device) merge(settings map[string]string) {
+	dropOuter(settings)
 	for k, v := range settings {
 		if slices.Contains(deviceKeys, k) && len(v) <= 32 {
 			d.Settings[k] = v

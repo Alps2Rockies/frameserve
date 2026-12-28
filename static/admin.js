@@ -21,6 +21,8 @@
     let text = String(value);
     if (f.name === "changes" && !value) text = "All";
     else if (f.name === "seconds" || f.name === "duration") text = `${value.toFixed(1)} s`;
+    else if (f.name === "border") text = `${value} px`;
+    else if (f.name === "outerwidth") text = value ? `${value} px` : "Off";
     f.parentElement.querySelector("output").textContent = text;
   }
   // The grid is at most 16 by 8 either way.

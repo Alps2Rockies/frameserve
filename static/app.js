@@ -6,7 +6,7 @@
 
   // Each screen keeps its own settings, changed in the on-screen menu or on
   // /admin. /api/config supplies the starting values, and URL options override both:
-  // count (horizontal), rows (vertical), changes, border, outer, outerwidth, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
+  // count (horizontal), rows (vertical), changes, border, outerwidth, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
   // refresh, hud, awake, fullscreen, resize, theme.
 
   // Each effect animates the incoming slide over the outgoing one.
@@ -267,7 +267,9 @@
     stage.style.setProperty("--bg", COLORS[background] || "#000");
     stage.style.setProperty("--frame", COLORS[background] || "#000");
     stage.style.setProperty("--border", border + "px");
-    stage.style.setProperty("--outer", (bool("outer", false) ? clampInt(pick("outerwidth"), 20, 0, 100) : 0) + "px");
+    let outer = clampInt(pick("outerwidth"), 0, 0, 50);
+    if (params.has("outer")) outer = truthy(params.get("outer"), false) ? outer || 20 : 0; // older links
+    stage.style.setProperty("--outer", outer + "px");
     document.getElementById("menuTransition").value = transition;
     document.getElementById("menuFit").value = fit === "cover" ? "cover" : "contain";
 
