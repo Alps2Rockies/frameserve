@@ -161,6 +161,7 @@
   let configText = "";
   let refreshTimer = null;
   let shown = [];      // photos currently on screen
+  let fresh = true;    // draw every photo again: the settings changed
 
   function deviceValue(name) {
     return Object.hasOwn(device.settings, name) ? device.settings[name] : null;
@@ -328,7 +329,7 @@
   let history = [];   // slides already shown (1 to 200 photos each)
   let pos = -1;       // current position in history
   let busy = false;
-  const orientations = new Map(); // url -> "tall", "wide" or "square"
+  const orientations = new Map(); // url -> promise of "tall", "wide" or "square"
   let paused = false;
   let active = "A";
   let timer = null;
@@ -421,14 +422,35 @@
 
   // "tall", "wide" or "square"; null if it cannot be loaded.
   function orientation(photo) {
-    if (orientations.has(photo.url)) return Promise.resolve(orientations.get(photo.url));
-    return new Promise((resolve) => {
-      const i = new Image();
-      const done = (v) => { orientations.set(photo.url, v); resolve(v); };
-      i.onload = () => done(i.naturalHeight > i.naturalWidth ? "tall" : i.naturalWidth > i.naturalHeight ? "wide" : "square");
-      i.onerror = () => resolve(null);
-      i.src = source(photo);
-    });
+    let found = orientations.get(photo.url);
+    if (!found) {
+      found = new Promise((resolve) => {
+        const i = new Image();
+        i.onload = () => resolve(i.naturalHeight > i.naturalWidth ? "tall" : i.naturalWidth > i.naturalHeight ? "wide" : "square");
+        i.onerror = () => { orientations.delete(photo.url); resolve(null); };
+        i.src = source(photo);
+      });
+      orientations.set(photo.url, found);
+    }
+    return found;
+  }
+
+  // A changed setting starts the show over at once. Work begun before that
+  // stops at its next wait, so slow photos can't hold the change up.
+  let run = 0;
+  let hurryUntil = 0; // after a change, don't wait for photos beyond this time
+  const STALE = new Error("the settings changed");
+  async function current(promise) {
+    const mine = run;
+    const value = await promise;
+    if (mine !== run) throw STALE;
+    return value;
+  }
+  // Like current(), but gives undefined for a photo that is late after a change.
+  function soon(promise) {
+    if (!hurryUntil) return current(promise);
+    const late = new Promise(resolve => setTimeout(resolve, Math.max(0, hurryUntil - Date.now())));
+    return current(Promise.race([promise, late]));
   }
 
   // Names shown in the current cycle, oldest first. Saved so reloads don't restart it.
@@ -462,9 +484,10 @@
   // With tall frames a wide photo takes two side by side, and with wide frames
   // a tall photo takes two, one above the other, unless that is turned off.
   async function spanOf(photo) {
-    const shape = await orientation(photo);
+    const shape = await soon(orientation(photo));
     if (shape === null) return null; // broken file
-    return shape === { across: "wide", down: "tall" }[direction] ? 2 : 1;
+    // Not known yet (undefined) counts as one frame.
+    return shape && shape === { across: "wide", down: "tall" }[direction] ? 2 : 1;
   }
 
   // Takes the first upcoming photo of the wanted width, else the one shown longest ago.
@@ -488,6 +511,7 @@
   // frames, so those never leave holes.
   async function buildGrid() {
     if (!queue.length) refill();
+    queue.slice(0, total).forEach(orientation); // load them side by side
     const slide = [];
     const onScreen = new Set();
     const down = direction === "down";
@@ -568,7 +592,7 @@
       if (!queue.length) refill();
       const first = queue.shift();
       if (!first) return null;
-      if (await orientation(first) !== null) return [first]; // else a broken file: skip
+      if (await soon(orientation(first)) !== null) return [first]; // else a broken file: skip
     }
     return null;
   }
@@ -634,7 +658,8 @@
     });
   }
 
-  async function makeLayer(p) {
+  // Returns the photo at once; layer.ready tells when it can be drawn.
+  function makeLayer(p) {
     const layer = document.createElement("div");
     layer.className = "layer";
     const img = document.createElement("img");
@@ -648,7 +673,7 @@
     }
     layer.appendChild(img);
     startKenBurns(img);
-    await img.decode().catch(() => {});
+    layer.ready = img.decode().catch(() => {});
     return layer;
   }
 
@@ -711,28 +736,30 @@
       else if (effect) el.animate(effect, { duration: durationMs, delay, fill: "backwards", easing: "ease-in-out" });
     };
 
-    const current = currentSlide();
-    const live = [...current.children].filter(c => !c.dataset.dead);
+    const onStage = currentSlide();
+    const live = [...onStage.children].filter(c => !c.dataset.dead);
     const onScreen = new Set(live.map(c => c.dataset.key));
     const added = items.filter(item => !onScreen.has(item.key));
-    const partial = single && current.dataset.layout === layout && shown.length > 1 &&
+    const partial = !fresh && single && onStage.dataset.layout === layout && shown.length > 1 &&
       added.length <= 2 * changesAtOnce && added.length < items.length;
 
     if (partial) {
       // Lay the new frames over the old ones, then drop the old ones.
-      const layers = await Promise.all(added.map(item => makeLayer(item.photo)));
+      const layers = added.map(item => makeLayer(item.photo));
+      await soon(Promise.all(layers.map(layer => layer.ready)));
       const keys = new Set(items.map(item => item.key));
       const old = live.filter(c => !keys.has(c.dataset.key));
       const effects = pickEffects(added.length);
       const delays = pickDelays(added.length);
       added.forEach((item, i) => {
-        current.appendChild(makeCell(item, layers[i]));
+        onStage.appendChild(makeCell(item, layers[i]));
         animate(layers[i], effects[i], delays[i]);
       });
       for (const c of old) c.dataset.dead = "1";
       setTimeout(() => old.forEach(c => c.remove()), durationMs + Math.max(0, ...delays) + 50);
     } else {
-      const layers = await Promise.all(items.map(item => makeLayer(item.photo)));
+      const layers = items.map(item => makeLayer(item.photo));
+      await soon(Promise.all(layers.map(layer => layer.ready)));
       const target = nextSlide();
       target.textContent = "";
       clearTimeout(target.clearTimer);
@@ -758,9 +785,10 @@
         animate(target, effects[0]);
       }
       // Unload the old screen once it is covered, or it keeps costing memory and CPU.
-      current.clearTimer = setTimeout(() => { current.textContent = ""; }, settled + 50);
+      onStage.clearTimer = setTimeout(() => { onStage.textContent = ""; }, settled + 50);
     }
     shown = slide;
+    fresh = false;
     updateStatus();
   }
 
@@ -817,6 +845,7 @@
   async function show(step) {
     if (busy || !photos.length) return;
     busy = true;
+    const mine = run;
     const stopWaiting = watchCacheWait();
     try {
       if (step < 0) {
@@ -834,9 +863,14 @@
       }
       await render(history[pos]);
       preloadAhead();
+    } catch (err) {
+      if (err !== STALE) throw err;
     } finally {
       stopWaiting();
-      busy = false;
+      if (mine === run) {
+        busy = false;
+        hurryUntil = 0;
+      }
     }
   }
 
@@ -963,16 +997,28 @@
   // Start over with a fresh slide after a setting changes, without reloading
   // the page (a reload would drop fullscreen).
   async function restart() {
-    while (busy) await new Promise(resolve => setTimeout(resolve, 100));
+    const mine = ++run;
     const awakeBefore = keepAwake;
+    const orderBefore = order;
+    const shuffleBefore = shuffle;
     applyConfig();
+    stopTimer();
+    busy = false;
     history = [];
     pos = -1;
-    shown = [];
-    queue = [];
     if (!keepAwake && wakeLock) wakeLock.release();
     else if (keepAwake && !awakeBefore) requestWakeLock();
-    await fetchPhotos();
+    if (order !== orderBefore || !photos.length) {
+      try { await fetchPhotos(); } catch {} // keep the list there is
+      if (mine !== run) return; // changed again meanwhile
+    }
+    // Photos already on screen come first: they are loaded, so the change shows at once.
+    queue = [];
+    refill();
+    const kept = order !== orderBefore || shuffle !== shuffleBefore ? [] : shown.map(p => photos.find(q => q.url === p.url)).filter(Boolean);
+    queue = kept.concat(queue.filter(p => !kept.includes(p)));
+    fresh = true;
+    hurryUntil = Date.now() + 1000;
     startTimer();
     refreshListPeriodically();
     await show(1);
@@ -1008,7 +1054,6 @@
     window.addEventListener("resize", () => {
       clearTimeout(wait);
       wait = setTimeout(async () => {
-        while (busy) await new Promise(resolve => setTimeout(resolve, 100));
         const before = [count, rows, direction].join();
         applyConfig();
         if ([count, rows, direction].join() !== before) await restart();
