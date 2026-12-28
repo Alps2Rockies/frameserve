@@ -28,6 +28,8 @@ ghcr.io/alps2rockies/frameserve:latest
 
 This fork is published to GitHub Container Registry for 64-bit Intel/AMD (`linux/amd64`). It is rebuilt each time `main` changes, and each build is also tagged `sha-<full commit id>` so you can go back to an earlier one. The `davidhfrankelcodes/frameserve` image does **not** include the changes above.
 
+To try changes before they become `latest`, push them to the `beta` branch and use `ghcr.io/alps2rockies/frameserve:beta`. Switch the tag back to `latest` at any time.
+
 ## Quick start
 
 ```bash
