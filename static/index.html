@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <link rel="stylesheet" href="/static/styles.css?v=32" />
+  <link rel="stylesheet" href="/static/styles.css?v=33" />
 </head>
 <body>
   <div id="stage" class="stage">
@@ -25,47 +25,21 @@
     <div id="slideB" class="slide"></div>
     <button id="menuButton" class="menu-button" type="button" aria-label="Menu">&#9776;</button>
     <div id="menu" class="menu hidden">
-      <div>Photos across</div>
-      <div class="menu-row">
-        <button type="button" data-count="1">1</button>
-        <button type="button" data-count="2">2</button>
-        <button type="button" data-count="3">3</button>
-        <button type="button" data-count="4">4</button>
-        <button type="button" data-count="5">5</button>
-        <button type="button" data-count="6">6</button>
-        <button type="button" data-count="7">7</button>
-        <button type="button" data-count="8">8</button>
-        <button type="button" data-count="9">9</button>
-        <button type="button" data-count="10">10</button>
-        <button type="button" data-count="11">11</button>
-        <button type="button" data-count="12">12</button>
-        <button type="button" data-count="13">13</button>
-        <button type="button" data-count="14">14</button>
-        <button type="button" data-count="15">15</button>
-        <button type="button" data-count="16">16</button>
-      </div>
-      <div>Rows high</div>
-      <div class="menu-row">
-        <button type="button" data-rows="1">1</button>
-        <button type="button" data-rows="2">2</button>
-        <button type="button" data-rows="3">3</button>
-        <button type="button" data-rows="4">4</button>
-        <button type="button" data-rows="5">5</button>
-        <button type="button" data-rows="6">6</button>
-        <button type="button" data-rows="7">7</button>
-        <button type="button" data-rows="8">8</button>
-      </div>
-      <label class="menu-slider"><span>Photos changed at once: <output id="menuChangesValue">1</output></span>
-        <input type="range" id="menuChanges" min="0" max="30" step="1" />
+      <label class="menu-slider"><span>Horizontal photos: <output></output></span>
+        <input type="range" data-key="count" min="1" max="20" step="1" />
       </label>
-      <div class="menu-pair">
-      <label>Seconds between
-        <input type="number" id="menuSeconds" data-key="seconds" min="0.07" max="3600" step="0.01" inputmode="decimal" />
+      <label class="menu-slider"><span>Vertical photos: <output></output></span>
+        <input type="range" data-key="rows" min="1" max="20" step="1" />
       </label>
-      <label>Transition (sec)
-        <input type="number" id="menuDuration" data-key="duration" min="0" max="10" step="0.1" inputmode="decimal" />
+      <label class="menu-slider"><span>Photos changed at once: <output></output></span>
+        <input type="range" data-key="changes" min="0" max="30" step="1" />
       </label>
-      </div>
+      <label class="menu-slider"><span>Image Rotate Time: <output></output></span>
+        <input type="range" data-key="seconds" min="0.1" max="5" step="0.1" />
+      </label>
+      <label class="menu-slider"><span>Image Transition Time: <output></output></span>
+        <input type="range" data-key="duration" min="0" max="5" step="0.1" />
+      </label>
       <div class="menu-pair">
       <label>Ken Burns
         <select id="menuKenBurns" data-key="kenburns">
@@ -94,7 +68,7 @@
       </label>
       <div class="menu-pair">
       <button type="button" id="menuFullscreen">Full screen</button>
-      <button type="button" data-count="">Use default</button>
+      <button type="button" id="menuDefault">Use default</button>
       </div>
       <a href="/admin">All settings</a>
     </div>
@@ -108,6 +82,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=32"></script>
+  <script src="/static/app.js?v=33"></script>
 </body>
 </html>

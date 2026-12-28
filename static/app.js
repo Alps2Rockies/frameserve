@@ -6,8 +6,8 @@
 
   // Settings come from /api/config (edited on /admin). The on-screen menu
   // overrides the photo count for this device, and URL options override both:
-  // count, rows, changes, border, bordercolor, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
-  // refresh, hud, awake, fullscreen, thumbat.
+  // count (horizontal), rows (vertical), changes, border, bordercolor, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
+  // refresh, hud, awake, fullscreen, resize.
 
   // Each effect animates the incoming slide over the outgoing one.
   const EFFECTS = {
@@ -46,27 +46,31 @@
   const params = new URLSearchParams(location.search);
 
   // Defaults come from the server (/api/config); URL params override them.
-  const COUNT_KEY = "frameserve.count";
-  const ROWS_KEY = "frameserve.rows";
-  const CHANGES_KEY = "frameserve.changes";
+  // Choices made in the on-screen menu, remembered on this device.
+  const STORE = Object.fromEntries(["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit"]
+    .map(key => [key, `frameserve.${key}`]));
+  const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 200 }; // longest side in pixels
   const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", lightgrey: "#ccc" };
   let changesAtOnce = 1;
-  const TIME_KEYS = { seconds: "frameserve.seconds", duration: "frameserve.duration" };
-  const CHOICE_KEYS = { kenburns: "frameserve.kenburns", bg: "frameserve.bg", fit: "frameserve.fit" };
   const fullscreenButton = document.getElementById("menuFullscreen");
-  const timeInputs = [...document.getElementById("menu").querySelectorAll("input[data-key]")];
-  const changesInput = document.getElementById("menuChanges");
-  const showChanges = () => {
-    document.getElementById("menuChangesValue").textContent = Number(changesInput.value) || "All";
-  };
   const stage = document.getElementById("stage");
   const menu = document.getElementById("menu");
+  const sliders = [...menu.querySelectorAll('input[type="range"]')];
+
+  function showSlider(input) {
+    const value = Number(input.value);
+    const key = input.dataset.key;
+    let text = String(value);
+    if (key === "changes" && !value) text = "All";
+    else if (key === "seconds" || key === "duration") text = `${value.toFixed(1)} s`;
+    input.parentElement.querySelector("output").textContent = text;
+  }
   const menuButton = document.getElementById("menuButton");
 
   let rows, total, durationMs;
   let seconds, shuffle, count, single, kenBurns, transition, background;
   let fit, order, refreshSeconds, showHud, keepAwake, wantFullscreen;
-  let thumbAt = 6;     // frames on screen before resized copies are used
+  let resizeTo = 800;  // longest side of the photos loaded, 0 = originals
   let serverConfig = {};
   let configText = "";
   let refreshTimer = null;
@@ -80,26 +84,26 @@
     const cfg = serverConfig;
     const pick = (name, key) => params.get(name) ?? cfg[key || name];
     const bool = (name, def) => truthy(params.get(name), cfg[name] ?? def);
-    const every = parseFloat(params.get("seconds") ?? deviceValue(TIME_KEYS.seconds) ?? cfg.seconds);
-    seconds = Number.isFinite(every) ? Math.max(0.07, Math.min(3600, every)) : 10;
-    count = clampInt(params.get("count") ?? deviceValue(COUNT_KEY) ?? cfg.count, 2, 1, 16);
-    rows = clampInt(params.get("rows") ?? deviceValue(ROWS_KEY) ?? cfg.rows, 1, 1, 8);
+    const every = parseFloat(params.get("seconds") ?? deviceValue(STORE.seconds) ?? cfg.seconds);
+    seconds = Number.isFinite(every) ? Math.max(0.1, Math.min(5, every)) : 5;
+    count = clampInt(params.get("count") ?? deviceValue(STORE.count) ?? cfg.count, 2, 1, 20);
+    rows = clampInt(params.get("rows") ?? deviceValue(STORE.rows) ?? cfg.rows, 1, 1, 20);
     if (!truthy(params.get("pair"), true)) count = rows = 1;
     total = count * rows;
-    thumbAt = clampInt(params.get("thumbat") ?? cfg.thumbat, 6, 0, 128);
-    const wanted = parseFloat(params.get("duration") ?? deviceValue(TIME_KEYS.duration) ?? cfg.duration);
+    resizeTo = RESIZE_SIZES[pick("resize")] ?? 800;
+    const wanted = parseFloat(params.get("duration") ?? deviceValue(STORE.duration) ?? cfg.duration);
     // Never longer than the time between changes.
-    durationMs = Math.min(Number.isFinite(wanted) ? Math.max(0, Math.min(10, wanted)) : 0.9, seconds * 0.9) * 1000;
+    durationMs = Math.min(Number.isFinite(wanted) ? Math.max(0, Math.min(5, wanted)) : 0.9, seconds * 0.9) * 1000;
     shuffle = bool("shuffle", true);
     // 0 (or "all") changes the whole screen.
-    const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue(CHANGES_KEY) ?? cfg.changes : 0);
+    const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue(STORE.changes) ?? cfg.changes : 0);
     let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 30);
     single = n > 0;
     changesAtOnce = Math.max(1, n);
-    kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue(CHOICE_KEYS.kenburns) ?? cfg.kenburns);
+    kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue(STORE.kenburns) ?? cfg.kenburns);
     transition = validTransition(pick("transition"));
-    background = String(params.get("bg") ?? deviceValue(CHOICE_KEYS.bg) ?? cfg.background ?? "black").toLowerCase();
-    fit = String(params.get("fit") ?? deviceValue(CHOICE_KEYS.fit) ?? cfg.fit ?? "contain").toLowerCase();
+    background = String(params.get("bg") ?? deviceValue(STORE.bg) ?? cfg.background ?? "black").toLowerCase();
+    fit = String(params.get("fit") ?? deviceValue(STORE.fit) ?? cfg.fit ?? "contain").toLowerCase();
     order = pick("order") || "mtime_desc";
     refreshSeconds = clampInt(pick("refresh"), 60, 5, 3600);
     showHud = bool("hud", false);
@@ -107,8 +111,10 @@
     wantFullscreen = bool("fullscreen", true);
 
     // Show the chosen values; the transition may be capped by the change time.
-    for (const input of timeInputs) {
-      input.value = input.dataset.key === "seconds" ? seconds : (Number.isFinite(wanted) ? wanted : 0.9);
+    const values = { count, rows, changes: single ? changesAtOnce : 0, seconds, duration: Number.isFinite(wanted) ? wanted : 0.9 };
+    for (const input of sliders) {
+      input.value = values[input.dataset.key];
+      showSlider(input);
     }
 
     document.getElementById("menuKenBurns").value = kenBurns;
@@ -119,19 +125,10 @@
     stage.style.setProperty("--border", clampInt(pick("border"), 8, 0, 50) + "px");
     stage.style.setProperty("--outer", (bool("outer", false) ? clampInt(pick("outerwidth"), 20, 0, 100) : 0) + "px");
     stage.style.setProperty("--outer-color", COLORS[pick("outercolor")] || "#000");
-    changesInput.value = single ? changesAtOnce : 0;
-    showChanges();
-
     document.getElementById("menuFit").value = fit === "cover" ? "cover" : "contain";
 
     stage.classList.toggle("fit-cover", fit === "cover");
     hud.classList.toggle("hidden", !showHud);
-    for (const b of menu.querySelectorAll("button[data-count]")) {
-      b.classList.toggle("selected", b.dataset.count === String(count));
-    }
-    for (const b of menu.querySelectorAll("button[data-rows]")) {
-      b.classList.toggle("selected", b.dataset.rows === String(rows));
-    }
   }
 
   let photos = [];
@@ -221,10 +218,10 @@
   }
 
   // Loads the photo and reports its orientation. Browsers apply EXIF rotation.
-  // Many small frames don't need full-size photos.
+  // Smaller copies are much lighter on the screen's device.
   function source(photo) {
-    if (!thumbAt || total < thumbAt) return photo.url;
-    return photo.url.replace(/^\/photos\//, "/thumbs/");
+    if (!resizeTo) return photo.url;
+    return `${photo.url.replace(/^\/photos\//, "/thumbs/")}&size=${resizeTo}`;
   }
 
   function isPortrait(photo) {
@@ -867,65 +864,28 @@
     });
     menu.addEventListener("click", async (e) => {
       e.stopPropagation();
-      const { count: across, rows: high } = e.target.dataset;
-      if (across === undefined && high === undefined) return;
+      if (e.target.id !== "menuDefault") return;
       try {
-        if (high !== undefined) localStorage.setItem(ROWS_KEY, high);
-        else if (across) localStorage.setItem(COUNT_KEY, across);
-        else {
-          localStorage.removeItem(COUNT_KEY);
-          localStorage.removeItem(ROWS_KEY);
-          localStorage.removeItem(CHANGES_KEY);
-          Object.values(TIME_KEYS).forEach(k => localStorage.removeItem(k));
-          Object.values(CHOICE_KEYS).forEach(k => localStorage.removeItem(k));
-        }
+        Object.values(STORE).forEach(k => localStorage.removeItem(k));
       } catch {
-        // storage blocked: the choice cannot be remembered
+        // storage blocked: nothing was remembered
       }
-      params.delete("count");
-      params.delete("rows");
-      params.delete("pair");
-      if (across === "") { params.delete("changes"); params.delete("single"); }
-      if (across === "") { ["seconds", "duration", "kenburns", "bg", "fit"].forEach(k => params.delete(k)); }
+      [...Object.keys(STORE), "pair", "single"].forEach(k => params.delete(k));
       menu.classList.add("hidden");
       await restart();
     });
-    changesInput.addEventListener("input", showChanges); // while dragging
+    for (const input of sliders) input.addEventListener("input", () => showSlider(input)); // while dragging
     menu.addEventListener("change", async (e) => {
-      const input = e.target;
-      if (input === changesInput) {
-        try {
-          localStorage.setItem(CHANGES_KEY, input.value);
-        } catch {
-          // storage blocked: the choice cannot be remembered
-        }
-        params.delete("changes");
-        params.delete("single");
-        await restart();
-        return;
-      }
-      const key = input.dataset.key;
+      const { key } = e.target.dataset;
       if (!key) return;
-      if (CHOICE_KEYS[key]) {
-        try {
-          localStorage.setItem(CHOICE_KEYS[key], input.value);
-        } catch {
-          // storage blocked: the choice cannot be remembered
-        }
-        params.delete(key);
-        await restart();
-        return;
+      try {
+        localStorage.setItem(STORE[key], e.target.value);
+      } catch {
+        // storage blocked: the choice cannot be remembered
       }
-      const value = parseFloat(input.value);
-      if (Number.isFinite(value)) {
-        const clamped = Math.max(Number(input.min), Math.min(Number(input.max), value));
-        try {
-          localStorage.setItem(TIME_KEYS[key], String(clamped));
-        } catch {
-          // storage blocked: the choice cannot be remembered
-        }
-        params.delete(key);
-      }
+      params.delete(key);
+      if (key === "count" || key === "rows") params.delete("pair");
+      if (key === "changes") params.delete("single");
       await restart();
     });
     window.addEventListener("keydown", (e) => {

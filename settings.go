@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"log"
+	"math"
 	"mime"
 	"net/http"
 	"os"
@@ -34,7 +35,8 @@ type Settings struct {
 	KenBurns   string  `json:"kenburns"`
 	Fit        string  `json:"fit"`
 	Refresh    int     `json:"refresh"`
-	ThumbAt    int     `json:"thumbat"` // frames on screen before resized copies are used, 0 = never
+	Resize     string  `json:"resize"`            // off, compressed or ultra
+	ThumbAt    *int    `json:"thumbat,omitempty"` // older setting; 0 now means Resize "off"
 	HUD        bool    `json:"hud"`
 	Awake      bool    `json:"awake"`
 	Fullscreen bool    `json:"fullscreen"`
@@ -43,7 +45,7 @@ type Settings struct {
 // Environment variables still work, as the starting values before anything is saved.
 func defaultSettings() Settings {
 	s := Settings{
-		Count:      envInt("IMAGES_PER_SLIDE", 2, 1, 16),
+		Count:      envInt("IMAGES_PER_SLIDE", 2, 1, maxAcross),
 		Rows:       1,
 		Duration:   0.9,
 		Changes:    1,
@@ -51,7 +53,7 @@ func defaultSettings() Settings {
 		BorderCol:  "black",
 		OuterWidth: 20,
 		OuterCol:   "black",
-		Seconds:    float64(envInt("SLIDE_SECONDS", 10, 1, 3600)),
+		Seconds:    min(float64(envInt("SLIDE_SECONDS", 5, 1, 3600)), maxSeconds),
 		Shuffle:    envBool("SHUFFLE", true),
 		Order:      "mtime_desc",
 		Transition: strings.ToLower(getenv("TRANSITION", "random")),
@@ -59,7 +61,7 @@ func defaultSettings() Settings {
 		KenBurns:   strings.ToLower(getenv("KEN_BURNS", "medium")),
 		Fit:        "contain",
 		Refresh:    60,
-		ThumbAt:    6,
+		Resize:     "compressed",
 		Awake:      true,
 		Fullscreen: true,
 	}
@@ -91,9 +93,23 @@ var (
 	kenBurnsLevels = []string{"off", "subtle", "medium", "strong", "extreme"}
 	fits           = []string{"contain", "cover"}
 	orders         = []string{"mtime_desc", "mtime_asc", "name_asc", "name_desc"}
+	resizeModes    = []string{"off", "compressed", "ultra"}
 )
 
-const maxChanges = 30
+// Limits of the sliders.
+const (
+	maxAcross   = 20
+	maxRows     = 20
+	minSeconds  = 0.1
+	maxSeconds  = 5
+	maxDuration = 5
+	maxChanges  = 30
+)
+
+// tenth rounds to one decimal place and keeps the result in range.
+func tenth(v, lo, hi float64) float64 {
+	return max(lo, min(math.Round(v*10)/10, hi))
+}
 
 // allowedChanges keeps a saved count in range: 0 (All) to maxChanges.
 func allowedChanges(n int) int {
@@ -102,18 +118,16 @@ func allowedChanges(n int) int {
 
 func (s Settings) validate() error {
 	switch {
-	case s.Count < 1 || s.Count > 16:
-		return errors.New("photos across must be 1 to 16")
-	case s.Rows < 1 || s.Rows > 8:
-		return errors.New("rows must be 1 to 8")
-	case s.Duration < 0 || s.Duration > 10:
-		return errors.New("transition time must be 0 to 10 seconds")
-	case s.Seconds < 0.07 || s.Seconds > 3600:
-		return errors.New("seconds must be 0.07 to 3600")
+	case s.Count < 1 || s.Count > maxAcross:
+		return errors.New("horizontal photos must be 1 to 20")
+	case s.Rows < 1 || s.Rows > maxRows:
+		return errors.New("vertical photos must be 1 to 20")
+	case s.Duration < 0 || s.Duration > maxDuration:
+		return errors.New("image transition time must be 0 to 5 seconds")
+	case s.Seconds < minSeconds || s.Seconds > maxSeconds:
+		return errors.New("image rotate time must be 0.1 to 5 seconds")
 	case s.Refresh < 5 || s.Refresh > 3600:
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
-	case s.ThumbAt < 0 || s.ThumbAt > 128:
-		return errors.New("resized photos setting must be 0 to 128")
 	case s.Changes < 0 || s.Changes > maxChanges:
 		return errors.New("photos changed at once must be All (0) to 30")
 	case s.OuterWidth < 0 || s.OuterWidth > 100:
@@ -128,7 +142,8 @@ func (s Settings) validate() error {
 		!slices.Contains(backgrounds, s.Background),
 		!slices.Contains(kenBurnsLevels, s.KenBurns),
 		!slices.Contains(fits, s.Fit),
-		!slices.Contains(orders, s.Order):
+		!slices.Contains(orders, s.Order),
+		!slices.Contains(resizeModes, s.Resize):
 		return errors.New("unknown option value")
 	}
 	return nil
@@ -151,10 +166,17 @@ func newStore(dir string) *store {
 		err = json.Unmarshal(b, &saved)
 	}
 	if err == nil {
-		// Earlier versions allowed faster timing; keep the other settings.
-		if saved.Seconds > 0 && saved.Seconds < 0.07 {
-			saved.Seconds = 0.07
+		// Earlier versions allowed other timing; keep the other settings.
+		if saved.Seconds > 0 {
+			saved.Seconds = tenth(saved.Seconds, minSeconds, maxSeconds)
 		}
+		if saved.Duration >= 0 {
+			saved.Duration = tenth(saved.Duration, 0, maxDuration)
+		}
+		if saved.ThumbAt != nil && *saved.ThumbAt == 0 {
+			saved.Resize = "off"
+		}
+		saved.ThumbAt = nil
 		if saved.Single != nil && !*saved.Single {
 			saved.Changes = 0
 		}
@@ -224,7 +246,7 @@ func registerSettings(mux *http.ServeMux, st *store) {
 			http.Error(w, "invalid settings", http.StatusBadRequest)
 			return
 		}
-		s.Single = nil
+		s.Single, s.ThumbAt = nil, nil
 		if err := s.validate(); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return

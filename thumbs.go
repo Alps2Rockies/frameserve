@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -25,7 +26,8 @@ import (
 // Resized copies of large photos, used when many are on screen at once.
 // Originals are only ever read.
 const (
-	thumbSide      = 600       // longest side of a resized photo, in pixels
+	thumbSide      = 800       // longest side in compressed mode, in pixels
+	ultraSide      = 200       // and in ultra compressed mode
 	thumbQuality   = 85        // JPEG quality
 	thumbMaxPixels = 100 << 20 // bigger originals are served as they are
 	thumbCacheMax  = 1 << 30   // bytes kept on disk; oldest are removed first
@@ -56,7 +58,11 @@ func newThumbnailer(dir string) *thumbnailer {
 
 // serve sends a resized copy of the photo, or the original if it needs none.
 func (t *thumbnailer) serve(w http.ResponseWriter, r *http.Request, full string, fi os.FileInfo) {
-	sum := sha256.Sum256(fmt.Appendf(nil, "%s|%d|%d|%d", full, fi.Size(), fi.ModTime().UnixNano(), thumbSide))
+	side := thumbSide
+	if r.URL.Query().Get("size") == strconv.Itoa(ultraSide) {
+		side = ultraSide
+	}
+	sum := sha256.Sum256(fmt.Appendf(nil, "%s|%d|%d|%d", full, fi.Size(), fi.ModTime().UnixNano(), side))
 	key := hex.EncodeToString(sum[:])
 	cached := filepath.Join(t.dir, key+".jpg")
 
@@ -107,7 +113,7 @@ func (t *thumbnailer) serve(w http.ResponseWriter, r *http.Request, full string,
 		done()
 		return
 	}
-	data, err := makeThumb(full)
+	data, err := makeThumb(full, side)
 	<-t.slots
 
 	if err != nil {
@@ -184,7 +190,7 @@ func (t *thumbnailer) prune(max int64) {
 
 // makeThumb returns a resized JPEG, or nil if the original should be used:
 // it is already small, animated, transparent or in a form we cannot convert.
-func makeThumb(path string) ([]byte, error) {
+func makeThumb(path string, side int) ([]byte, error) {
 	// Go has no built-in WebP reader, and GIFs may be animated.
 	if ext := strings.ToLower(filepath.Ext(path)); ext == ".gif" || ext == ".webp" {
 		return nil, nil
@@ -198,7 +204,7 @@ func makeThumb(path string) ([]byte, error) {
 		return nil, err
 	}
 	long := max(cfg.Width, cfg.Height)
-	if long <= thumbSide || cfg.Width*cfg.Height > thumbMaxPixels {
+	if long <= side || cfg.Width*cfg.Height > thumbMaxPixels {
 		return nil, nil
 	}
 	// Rotation stored in PNG metadata is rare; leave those alone.
@@ -217,8 +223,8 @@ func makeThumb(path string) ([]byte, error) {
 	}
 
 	// Rounding the short side down keeps tall photos tall and wide ones wide.
-	dw := max(1, cfg.Width*thumbSide/long)
-	dh := max(1, cfg.Height*thumbSide/long)
+	dw := max(1, cfg.Width*side/long)
+	dh := max(1, cfg.Height*side/long)
 	small := shrink(img, dw, dh)
 
 	var icc [][]byte

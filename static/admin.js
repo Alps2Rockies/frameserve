@@ -4,11 +4,15 @@
   const save = document.getElementById("save");
   const fields = [...form.elements].filter(e => e.name);
 
-  const changes = form.elements.changes;
-  const showChanges = () => {
-    document.getElementById("changesValue").textContent = Number(changes.value) || "All";
-  };
-  changes.addEventListener("input", showChanges);
+  const sliders = fields.filter(f => f.type === "range");
+  function showSlider(f) {
+    const value = Number(f.value);
+    let text = String(value);
+    if (f.name === "changes" && !value) text = "All";
+    else if (f.name === "seconds" || f.name === "duration") text = `${value.toFixed(1)} s`;
+    f.parentElement.querySelector("output").textContent = text;
+  }
+  for (const f of sliders) f.addEventListener("input", () => showSlider(f));
 
   async function load() {
     try {
@@ -17,10 +21,9 @@
       const cfg = await res.json();
       for (const f of fields) {
         if (f.type === "checkbox") f.checked = cfg[f.name];
-        else if (f.type === "radio") f.checked = String(cfg[f.name]) === f.value;
         else f.value = cfg[f.name];
       }
-      showChanges();
+      sliders.forEach(showSlider);
       save.disabled = false;
       result.textContent = "";
     } catch {
@@ -32,9 +35,8 @@
     e.preventDefault();
     const body = {};
     for (const f of fields) {
-      if (f.type === "radio" && !f.checked) continue;
       if (f.type === "checkbox") body[f.name] = f.checked;
-      else body[f.name] = (f.type === "number" || f.type === "range" || f.name === "count" || f.name === "rows" || f.name === "changes") ? Number(f.value) : f.value;
+      else body[f.name] = (f.type === "number" || f.type === "range") ? Number(f.value) : f.value;
     }
     result.textContent = "Saving…";
     try {

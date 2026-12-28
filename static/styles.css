@@ -133,8 +133,6 @@ html, body {
 
 .menu.hidden { display: none; }
 
-.menu-row { display: grid; grid-template-columns: repeat(5, 44px); gap: 8px; }
-
 .menu button {
   min-width: 44px;
   height: 44px;
@@ -145,8 +143,6 @@ html, body {
   border-radius: 8px;
   cursor: pointer;
 }
-
-.menu button.selected { background: #1769aa; border-color: #9ad1ff; }
 
 .menu a { color: #9ad1ff; text-align: center; padding: 6px; }
 
@@ -195,9 +191,8 @@ html, body {
 /* Lets the outgoing screen show through while new photos animate in. */
 .stage .slide.entering { background: transparent; border-color: transparent; }
 
-/* Compact menu: 8 buttons per row, related fields side by side. */
+/* Compact menu: related fields side by side. */
 .menu { gap: 8px; padding: 12px; }
-.menu-row { grid-template-columns: repeat(8, 36px); gap: 5px; }
 .menu button { min-width: 0; height: 36px; padding: 0 4px; }
 .menu select, .menu input { box-sizing: border-box; width: 100%; min-width: 0; height: 36px; }
 .menu-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 323px; align-items: end; }

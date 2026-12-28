@@ -8,8 +8,8 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 
 ## What's changed in this fork
 
-- **Photo grids:** up to 16 across and 8 high.
-- **Transition time:** adjustable from 0 to 10 seconds.
+- **Photo grids:** up to 20 horizontal and 20 vertical.
+- **Transition time:** adjustable from 0 to 5 seconds.
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
 - **Better shuffle:** photos already shown are remembered in the browser, even across reloads, to cut down on repeats.
@@ -90,7 +90,7 @@ To update, wait for the build to finish (see the **Actions** tab on GitHub), the
 
 Open `/admin`, or tap or move the mouse to show the **☰** button and choose **All settings**. Saved changes reach every screen within a few seconds.
 
-The **☰** menu (or the **M** key) also sets 1 to 16 photos across and 1 to 8 rows for that screen only, along with seconds between changes, transition time, Ken Burns, background and photo fit. It also has a full screen button (not available on iPhone). **Use default** goes back to the server settings. URL options override both.
+The **☰** menu (or the **M** key) also has sliders for horizontal photos (1 to 20), vertical photos (1 to 20), photos changed at once, Image Rotate Time and Image Transition Time, all for that screen only, along with Ken Burns, background and photo fit. It also has a full screen button (not available on iPhone). **Use default** goes back to the server settings. URL options override both.
 
 Settings are stored in `/config/settings.json`, so keep `/config` on a volume.
 
@@ -106,20 +106,20 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Outside border** is a separate, optional frame around the screen, with its own width and color.
 
-**Resize photos from** sets how many frames (across × rows) a screen must show before it loads resized copies. The default is 6; 1 always resizes and 0 never does. Copies are JPEGs with a longest side of 600 pixels, made when first needed and kept in `/config/cache` (up to 1 GB). Your originals are never changed. GIFs, WebP files, transparent images and photos already 600 pixels or smaller are used as they are.
+**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (200 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache` (up to 1 GB). Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
 **Background** can be black, white, dark grey, light grey or blur.
 
 ## Per-screen URL options
 
-These override the server settings for one device, for example `/?count=3&seconds=20&bg=blur`.
+These override the server settings for one device, for example `/?count=3&seconds=4&bg=blur`.
 
 | Option | Values |
 |---|---|
-| `count` (across) | `1` to `16` |
-| `rows` | `1` to `8` |
-| `duration` | transition seconds, `0` to `10` |
-| `seconds` | `0.07` to `3600` |
+| `count` (horizontal) | `1` to `20` |
+| `rows` (vertical) | `1` to `20` |
+| `duration` | transition seconds, `0` to `5` |
+| `seconds` (rotate time) | `0.1` to `5` |
 | `shuffle` | `1` or `0` |
 | `kenburns` | same values as `KEN_BURNS` |
 | `transition` | same values as `TRANSITION` |
@@ -134,7 +134,7 @@ These override the server settings for one device, for example `/?count=3&second
 | `order` | `mtime_desc` (default), `mtime_asc`, `name_asc`, `name_desc` |
 | `refresh` | seconds between folder re-scans (default `60`) |
 | `hud` | `1` shows the status overlay |
-| `thumbat` | `0` to `128` frames (see Resize photos from) |
+| `resize` | `off`, `compressed`, `ultra` |
 | `awake` | `0` stops requesting that the screen stay on |
 
 ## Controls
