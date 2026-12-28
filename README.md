@@ -100,13 +100,13 @@ Settings are stored in `/config/settings.json`, so keep `/config` on a volume.
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
 
-**Photos changed at once** is **All**, 1, 3, 5, 7, 9, 11 or 13. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
+**Photos changed at once** is a slider from **All** to 30. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
 **Border between photos** applies when photo fit is **Fill the space**, and never goes around the outside. Set the width to 0 for none.
 
 **Outside border** is a separate, optional frame around the screen, with its own width and color.
 
-**Resize photos from** sets how many frames (across × rows) a screen must show before it loads resized copies. The default is 6; 1 always resizes and 0 never does. Copies are JPEGs with a longest side of 800 pixels, made when first needed and kept in `/config/cache` (up to 1 GB). Your originals are never changed. GIFs, WebP files, transparent images and photos already 800 pixels or smaller are used as they are.
+**Resize photos from** sets how many frames (across × rows) a screen must show before it loads resized copies. The default is 6; 1 always resizes and 0 never does. Copies are JPEGs with a longest side of 600 pixels, made when first needed and kept in `/config/cache` (up to 1 GB). Your originals are never changed. GIFs, WebP files, transparent images and photos already 600 pixels or smaller are used as they are.
 
 **Background** can be black, white, dark grey, light grey or blur.
 
@@ -124,7 +124,7 @@ These override the server settings for one device, for example `/?count=3&second
 | `kenburns` | same values as `KEN_BURNS` |
 | `transition` | same values as `TRANSITION` |
 | `bg` | `black`, `white`, `darkgrey`, `lightgrey`, `blur` |
-| `changes` | `all`, `1`, `3`, `5`, `7`, `9`, `11`, `13` |
+| `changes` | `all`, or `1` to `30` |
 | `outer` | `1` or `0` (outside border) |
 | `outerwidth` | `0` to `100` pixels |
 | `outercolor` | `black`, `white`, `darkgrey`, `lightgrey` |

@@ -55,6 +55,10 @@
   const CHOICE_KEYS = { kenburns: "frameserve.kenburns", bg: "frameserve.bg", fit: "frameserve.fit" };
   const fullscreenButton = document.getElementById("menuFullscreen");
   const timeInputs = [...document.getElementById("menu").querySelectorAll("input[data-key]")];
+  const changesInput = document.getElementById("menuChanges");
+  const showChanges = () => {
+    document.getElementById("menuChangesValue").textContent = Number(changesInput.value) || "All";
+  };
   const stage = document.getElementById("stage");
   const menu = document.getElementById("menu");
   const menuButton = document.getElementById("menuButton");
@@ -89,8 +93,7 @@
     shuffle = bool("shuffle", true);
     // 0 (or "all") changes the whole screen.
     const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue(CHANGES_KEY) ?? cfg.changes : 0);
-    let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 13);
-    if (n > 0 && n % 2 === 0) n--; // only odd numbers are offered
+    let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 30);
     single = n > 0;
     changesAtOnce = Math.max(1, n);
     kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue(CHOICE_KEYS.kenburns) ?? cfg.kenburns);
@@ -116,9 +119,8 @@
     stage.style.setProperty("--border", clampInt(pick("border"), 8, 0, 50) + "px");
     stage.style.setProperty("--outer", (bool("outer", false) ? clampInt(pick("outerwidth"), 20, 0, 100) : 0) + "px");
     stage.style.setProperty("--outer-color", COLORS[pick("outercolor")] || "#000");
-    for (const b of menu.querySelectorAll("button[data-changes]")) {
-      b.classList.toggle("selected", b.dataset.changes === (single ? String(changesAtOnce) : "all"));
-    }
+    changesInput.value = single ? changesAtOnce : 0;
+    showChanges();
 
     document.getElementById("menuFit").value = fit === "cover" ? "cover" : "contain";
 
@@ -626,7 +628,7 @@
   const ahead = new Map(); // url -> Image, kept so it stays in memory
   function preloadAhead() {
     if (seconds >= 1) return ahead.clear();
-    const next = queue.slice(0, 12);
+    const next = queue.slice(0, 32);
     const keep = new Set(next.map(source));
     for (const url of [...ahead.keys()]) if (!keep.has(url)) ahead.delete(url);
     for (const p of next) {
@@ -866,11 +868,9 @@
     menu.addEventListener("click", async (e) => {
       e.stopPropagation();
       const { count: across, rows: high } = e.target.dataset;
-      const swaps = e.target.dataset.changes;
-      if (across === undefined && high === undefined && swaps === undefined) return;
+      if (across === undefined && high === undefined) return;
       try {
-        if (swaps !== undefined) localStorage.setItem(CHANGES_KEY, swaps);
-        else if (high !== undefined) localStorage.setItem(ROWS_KEY, high);
+        if (high !== undefined) localStorage.setItem(ROWS_KEY, high);
         else if (across) localStorage.setItem(COUNT_KEY, across);
         else {
           localStorage.removeItem(COUNT_KEY);
@@ -885,13 +885,25 @@
       params.delete("count");
       params.delete("rows");
       params.delete("pair");
-      if (swaps !== undefined || across === "") { params.delete("changes"); params.delete("single"); }
+      if (across === "") { params.delete("changes"); params.delete("single"); }
       if (across === "") { ["seconds", "duration", "kenburns", "bg", "fit"].forEach(k => params.delete(k)); }
       menu.classList.add("hidden");
       await restart();
     });
+    changesInput.addEventListener("input", showChanges); // while dragging
     menu.addEventListener("change", async (e) => {
       const input = e.target;
+      if (input === changesInput) {
+        try {
+          localStorage.setItem(CHANGES_KEY, input.value);
+        } catch {
+          // storage blocked: the choice cannot be remembered
+        }
+        params.delete("changes");
+        params.delete("single");
+        await restart();
+        return;
+      }
       const key = input.dataset.key;
       if (!key) return;
       if (CHOICE_KEYS[key]) {

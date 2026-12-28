@@ -202,3 +202,6 @@ html, body {
 .menu select, .menu input { box-sizing: border-box; width: 100%; min-width: 0; height: 36px; }
 .menu-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 323px; align-items: end; }
 .menu-pair > :only-child { grid-column: 1 / -1; }
+
+.menu-slider { width: 323px; }
+.menu input[type="range"] { padding: 0; border: 0; background: transparent; accent-color: #9ad1ff; cursor: pointer; }

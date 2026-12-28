@@ -93,16 +93,11 @@ var (
 	orders         = []string{"mtime_desc", "mtime_asc", "name_asc", "name_desc"}
 )
 
-// allowedChanges maps any count to All (0) or an odd number up to 13.
+const maxChanges = 30
+
+// allowedChanges keeps a saved count in range: 0 (All) to maxChanges.
 func allowedChanges(n int) int {
-	if n <= 0 {
-		return 0
-	}
-	n = min(n, 13)
-	if n%2 == 0 {
-		n--
-	}
-	return n
+	return max(0, min(n, maxChanges))
 }
 
 func (s Settings) validate() error {
@@ -119,8 +114,8 @@ func (s Settings) validate() error {
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
 	case s.ThumbAt < 0 || s.ThumbAt > 128:
 		return errors.New("resized photos setting must be 0 to 128")
-	case s.Changes < 0 || s.Changes > 13 || (s.Changes > 0 && s.Changes%2 == 0):
-		return errors.New("photos changed at once must be All, 1, 3, 5, 7, 9, 11 or 13")
+	case s.Changes < 0 || s.Changes > maxChanges:
+		return errors.New("photos changed at once must be All (0) to 30")
 	case s.OuterWidth < 0 || s.OuterWidth > 100:
 		return errors.New("outside border width must be 0 to 100")
 	case !slices.Contains(borderColors, s.OuterCol):

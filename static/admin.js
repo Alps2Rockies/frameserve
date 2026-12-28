@@ -4,6 +4,12 @@
   const save = document.getElementById("save");
   const fields = [...form.elements].filter(e => e.name);
 
+  const changes = form.elements.changes;
+  const showChanges = () => {
+    document.getElementById("changesValue").textContent = Number(changes.value) || "All";
+  };
+  changes.addEventListener("input", showChanges);
+
   async function load() {
     try {
       const res = await fetch("/api/config", { cache: "no-store" });
@@ -14,6 +20,7 @@
         else if (f.type === "radio") f.checked = String(cfg[f.name]) === f.value;
         else f.value = cfg[f.name];
       }
+      showChanges();
       save.disabled = false;
       result.textContent = "";
     } catch {
@@ -27,7 +34,7 @@
     for (const f of fields) {
       if (f.type === "radio" && !f.checked) continue;
       if (f.type === "checkbox") body[f.name] = f.checked;
-      else body[f.name] = (f.type === "number" || f.name === "count" || f.name === "rows" || f.name === "changes") ? Number(f.value) : f.value;
+      else body[f.name] = (f.type === "number" || f.type === "range" || f.name === "count" || f.name === "rows" || f.name === "changes") ? Number(f.value) : f.value;
     }
     result.textContent = "Saving…";
     try {

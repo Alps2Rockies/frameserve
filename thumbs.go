@@ -25,7 +25,7 @@ import (
 // Resized copies of large photos, used when many are on screen at once.
 // Originals are only ever read.
 const (
-	thumbSide      = 800       // longest side of a resized photo, in pixels
+	thumbSide      = 600       // longest side of a resized photo, in pixels
 	thumbQuality   = 85        // JPEG quality
 	thumbMaxPixels = 100 << 20 // bigger originals are served as they are
 	thumbCacheMax  = 1 << 30   // bytes kept on disk; oldest are removed first
