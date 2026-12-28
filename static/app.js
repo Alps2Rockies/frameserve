@@ -4,10 +4,10 @@
   const hud = document.getElementById("hud");
   const statusEl = document.getElementById("status");
 
-  // Settings come from /api/config (edited on /admin). The on-screen menu
-  // overrides the photo count for this device, and URL options override both:
-  // count, rows, changes, border, bordercolor, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
-  // refresh, hud, awake, fullscreen, thumbat.
+  // Each screen keeps its own settings, changed in the on-screen menu or on
+  // /admin. /api/config supplies the starting values, and URL options override both:
+  // count (horizontal), rows (vertical), changes, border, bordercolor, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
+  // refresh, hud, awake, fullscreen, resize.
 
   // Each effect animates the incoming slide over the outgoing one.
   const EFFECTS = {
@@ -46,23 +46,33 @@
   const params = new URLSearchParams(location.search);
 
   // Defaults come from the server (/api/config); URL params override them.
-  const COUNT_KEY = "frameserve.count";
-  const ROWS_KEY = "frameserve.rows";
-  const CHANGES_KEY = "frameserve.changes";
+  // Choices made for this screen, in the on-screen menu or on /admin.
+  const STORE = Object.fromEntries(["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
+    "transition", "order", "shuffle", "refresh", "resize", "border", "bordercolor", "outer", "outerwidth",
+    "outercolor", "hud", "awake", "fullscreen"].map(key => [key, `frameserve.${key}`]));
+  const KEN_BURNS_MAX_PHOTOS = 20; // larger grids turn Ken Burns off, to stay smooth
+  const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
   const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", lightgrey: "#ccc" };
   let changesAtOnce = 1;
-  const TIME_KEYS = { seconds: "frameserve.seconds", duration: "frameserve.duration" };
-  const CHOICE_KEYS = { kenburns: "frameserve.kenburns", bg: "frameserve.bg", fit: "frameserve.fit" };
   const fullscreenButton = document.getElementById("menuFullscreen");
-  const timeInputs = [...document.getElementById("menu").querySelectorAll("input[data-key]")];
   const stage = document.getElementById("stage");
   const menu = document.getElementById("menu");
+  const sliders = [...menu.querySelectorAll('input[type="range"]')];
+
+  function showSlider(input) {
+    const value = Number(input.value);
+    const key = input.dataset.key;
+    let text = String(value);
+    if (key === "changes" && !value) text = "All";
+    else if (key === "seconds" || key === "duration") text = `${value.toFixed(1)} s`;
+    input.parentElement.querySelector("output").textContent = text;
+  }
   const menuButton = document.getElementById("menuButton");
 
   let rows, total, durationMs;
   let seconds, shuffle, count, single, kenBurns, transition, background;
   let fit, order, refreshSeconds, showHud, keepAwake, wantFullscreen;
-  let thumbAt = 6;     // frames on screen before resized copies are used
+  let resizeTo = 800;  // longest side of the photos loaded, 0 = originals
   let serverConfig = {};
   let configText = "";
   let refreshTimer = null;
@@ -74,29 +84,40 @@
 
   function applyConfig() {
     const cfg = serverConfig;
-    const pick = (name, key) => params.get(name) ?? cfg[key || name];
-    const bool = (name, def) => truthy(params.get(name), cfg[name] ?? def);
-    const every = parseFloat(params.get("seconds") ?? deviceValue(TIME_KEYS.seconds) ?? cfg.seconds);
-    seconds = Number.isFinite(every) ? Math.max(0.07, Math.min(3600, every)) : 10;
-    count = clampInt(params.get("count") ?? deviceValue(COUNT_KEY) ?? cfg.count, 2, 1, 16);
-    rows = clampInt(params.get("rows") ?? deviceValue(ROWS_KEY) ?? cfg.rows, 1, 1, 8);
+    const own = (name) => params.get(name) ?? deviceValue(STORE[name]);
+    const pick = (name) => own(name) ?? cfg[name];
+    const bool = (name, def) => truthy(own(name), cfg[name] ?? def);
+    const every = parseFloat(params.get("seconds") ?? deviceValue(STORE.seconds) ?? cfg.seconds);
+    seconds = Number.isFinite(every) ? Math.max(0.1, Math.min(5, every)) : 5;
+    count = clampInt(params.get("count") ?? deviceValue(STORE.count) ?? cfg.count, 2, 1, 16);
+    rows = clampInt(params.get("rows") ?? deviceValue(STORE.rows) ?? cfg.rows, 1, 1, 16);
+    if (count > 8 && rows > 8) {
+      // Only one direction may exceed 8. A choice made for this screen wins.
+      const chosenHere = (key) => (params.get(key) ?? deviceValue(STORE[key])) != null;
+      if (chosenHere("rows") && !chosenHere("count")) count = 8;
+      else rows = 8;
+    }
     if (!truthy(params.get("pair"), true)) count = rows = 1;
     total = count * rows;
-    thumbAt = clampInt(params.get("thumbat") ?? cfg.thumbat, 6, 0, 128);
-    const wanted = parseFloat(params.get("duration") ?? deviceValue(TIME_KEYS.duration) ?? cfg.duration);
+    const size = pick("resize") in RESIZE_SIZES ? pick("resize") : "compressed";
+    resizeTo = RESIZE_SIZES[size];
+    document.getElementById("menuResize").value = size;
+    const wanted = parseFloat(params.get("duration") ?? deviceValue(STORE.duration) ?? cfg.duration);
     // Never longer than the time between changes.
-    durationMs = Math.min(Number.isFinite(wanted) ? Math.max(0, Math.min(10, wanted)) : 0.9, seconds * 0.9) * 1000;
+    durationMs = Math.min(Number.isFinite(wanted) ? Math.max(0, Math.min(5, wanted)) : 0.9, seconds * 0.9) * 1000;
     shuffle = bool("shuffle", true);
     // 0 (or "all") changes the whole screen.
-    const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue(CHANGES_KEY) ?? cfg.changes : 0);
-    let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 13);
-    if (n > 0 && n % 2 === 0) n--; // only odd numbers are offered
+    const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue(STORE.changes) ?? cfg.changes : 0);
+    let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 30);
+    n = Math.min(n, total); // never more than the frames on screen
     single = n > 0;
     changesAtOnce = Math.max(1, n);
-    kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue(CHOICE_KEYS.kenburns) ?? cfg.kenburns);
+    kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue(STORE.kenburns) ?? cfg.kenburns);
+    const tooMany = total > KEN_BURNS_MAX_PHOTOS;
+    if (tooMany) kenBurns = "off"; // the saved choice returns with a smaller grid
     transition = validTransition(pick("transition"));
-    background = String(params.get("bg") ?? deviceValue(CHOICE_KEYS.bg) ?? cfg.background ?? "black").toLowerCase();
-    fit = String(params.get("fit") ?? deviceValue(CHOICE_KEYS.fit) ?? cfg.fit ?? "contain").toLowerCase();
+    background = String(params.get("bg") ?? deviceValue(STORE.bg) ?? cfg.background ?? "black").toLowerCase();
+    fit = String(params.get("fit") ?? deviceValue(STORE.fit) ?? cfg.fit ?? "contain").toLowerCase();
     order = pick("order") || "mtime_desc";
     refreshSeconds = clampInt(pick("refresh"), 60, 5, 3600);
     showHud = bool("hud", false);
@@ -104,11 +125,16 @@
     wantFullscreen = bool("fullscreen", true);
 
     // Show the chosen values; the transition may be capped by the change time.
-    for (const input of timeInputs) {
-      input.value = input.dataset.key === "seconds" ? seconds : (Number.isFinite(wanted) ? wanted : 0.9);
+    const values = { count, rows, changes: single ? changesAtOnce : 0, seconds, duration: Number.isFinite(wanted) ? wanted : 0.9 };
+    for (const input of sliders) {
+      input.value = values[input.dataset.key];
+      showSlider(input);
     }
 
-    document.getElementById("menuKenBurns").value = kenBurns;
+    const kenBurnsMenu = document.getElementById("menuKenBurns");
+    kenBurnsMenu.value = kenBurns;
+    kenBurnsMenu.disabled = tooMany;
+    kenBurnsMenu.title = tooMany ? `Off with more than ${KEN_BURNS_MAX_PHOTOS} photos on screen` : "";
     if (background !== "blur" && !COLORS[background]) background = "black";
     document.getElementById("menuBackground").value = background;
     stage.style.setProperty("--bg", COLORS[background] || "#000");
@@ -116,20 +142,10 @@
     stage.style.setProperty("--border", clampInt(pick("border"), 8, 0, 50) + "px");
     stage.style.setProperty("--outer", (bool("outer", false) ? clampInt(pick("outerwidth"), 20, 0, 100) : 0) + "px");
     stage.style.setProperty("--outer-color", COLORS[pick("outercolor")] || "#000");
-    for (const b of menu.querySelectorAll("button[data-changes]")) {
-      b.classList.toggle("selected", b.dataset.changes === (single ? String(changesAtOnce) : "all"));
-    }
-
     document.getElementById("menuFit").value = fit === "cover" ? "cover" : "contain";
 
     stage.classList.toggle("fit-cover", fit === "cover");
     hud.classList.toggle("hidden", !showHud);
-    for (const b of menu.querySelectorAll("button[data-count]")) {
-      b.classList.toggle("selected", b.dataset.count === String(count));
-    }
-    for (const b of menu.querySelectorAll("button[data-rows]")) {
-      b.classList.toggle("selected", b.dataset.rows === String(rows));
-    }
   }
 
   let photos = [];
@@ -219,10 +235,10 @@
   }
 
   // Loads the photo and reports its orientation. Browsers apply EXIF rotation.
-  // Many small frames don't need full-size photos.
+  // Smaller copies are much lighter on the screen's device.
   function source(photo) {
-    if (!thumbAt || total < thumbAt) return photo.url;
-    return photo.url.replace(/^\/photos\//, "/thumbs/");
+    if (!resizeTo) return photo.url;
+    return `${photo.url.replace(/^\/photos\//, "/thumbs/")}&size=${resizeTo}`;
   }
 
   function isPortrait(photo) {
@@ -626,7 +642,7 @@
   const ahead = new Map(); // url -> Image, kept so it stays in memory
   function preloadAhead() {
     if (seconds >= 1) return ahead.clear();
-    const next = queue.slice(0, 12);
+    const next = queue.slice(0, 32);
     const keep = new Set(next.map(source));
     for (const url of [...ahead.keys()]) if (!keep.has(url)) ahead.delete(url);
     for (const p of next) {
@@ -863,57 +879,70 @@
       e.stopPropagation();
       menu.classList.toggle("hidden");
     });
+    // Saved on the settings page in another tab, or before coming back to this one.
+    let storageTimer = null;
+    window.addEventListener("storage", (e) => {
+      if (e.key === SEEN_KEY) return;
+      clearTimeout(storageTimer);
+      storageTimer = setTimeout(restart, 300);
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) restart(); });
     menu.addEventListener("click", async (e) => {
       e.stopPropagation();
-      const { count: across, rows: high } = e.target.dataset;
-      const swaps = e.target.dataset.changes;
-      if (across === undefined && high === undefined && swaps === undefined) return;
+      if (e.target.id !== "menuDefault") return;
       try {
-        if (swaps !== undefined) localStorage.setItem(CHANGES_KEY, swaps);
-        else if (high !== undefined) localStorage.setItem(ROWS_KEY, high);
-        else if (across) localStorage.setItem(COUNT_KEY, across);
-        else {
-          localStorage.removeItem(COUNT_KEY);
-          localStorage.removeItem(ROWS_KEY);
-          localStorage.removeItem(CHANGES_KEY);
-          Object.values(TIME_KEYS).forEach(k => localStorage.removeItem(k));
-          Object.values(CHOICE_KEYS).forEach(k => localStorage.removeItem(k));
+        Object.values(STORE).forEach(k => localStorage.removeItem(k));
+      } catch {
+        // storage blocked: nothing was remembered
+      }
+      [...Object.keys(STORE), "pair", "single"].forEach(k => params.delete(k));
+      menu.classList.add("hidden");
+      await restart();
+    });
+    // The grid is at most 16 by 8 either way: moving one slider past 8 pulls the other back.
+    const partner = (input) => {
+      const name = { count: "rows", rows: "count" }[input.dataset.key];
+      const other = name && sliders.find(s => s.dataset.key === name);
+      return other && Number(input.value) > 8 && Number(other.value) > 8 ? other : null;
+    };
+    const pulled = new Set();
+    // Photos changed at once can't exceed the frames on screen (across × down).
+    const pullChanges = () => {
+      const [across, down, changes] = ["count", "rows", "changes"].map(k => sliders.find(s => s.dataset.key === k));
+      const frames = Number(across.value) * Number(down.value);
+      if (Number(changes.value) <= frames) return false;
+      changes.value = frames;
+      showSlider(changes);
+      return true;
+    };
+    for (const input of sliders) {
+      input.addEventListener("input", () => { // while dragging
+        showSlider(input);
+        if (input.dataset.key === "changes") pullChanges();
+        const other = partner(input);
+        if (!other) return;
+        other.value = 8;
+        pulled.add(other.dataset.key);
+        showSlider(other);
+      });
+    }
+    menu.addEventListener("change", async (e) => {
+      const { key } = e.target.dataset;
+      if (!key) return;
+      if ((key === "count" || key === "rows") && pullChanges()) pulled.add("changes");
+      try {
+        localStorage.setItem(STORE[key], e.target.value);
+        for (const name of pulled) {
+          localStorage.setItem(STORE[name], sliders.find(s => s.dataset.key === name).value);
+          params.delete(name);
         }
       } catch {
         // storage blocked: the choice cannot be remembered
       }
-      params.delete("count");
-      params.delete("rows");
-      params.delete("pair");
-      if (swaps !== undefined || across === "") { params.delete("changes"); params.delete("single"); }
-      if (across === "") { ["seconds", "duration", "kenburns", "bg", "fit"].forEach(k => params.delete(k)); }
-      menu.classList.add("hidden");
-      await restart();
-    });
-    menu.addEventListener("change", async (e) => {
-      const input = e.target;
-      const key = input.dataset.key;
-      if (!key) return;
-      if (CHOICE_KEYS[key]) {
-        try {
-          localStorage.setItem(CHOICE_KEYS[key], input.value);
-        } catch {
-          // storage blocked: the choice cannot be remembered
-        }
-        params.delete(key);
-        await restart();
-        return;
-      }
-      const value = parseFloat(input.value);
-      if (Number.isFinite(value)) {
-        const clamped = Math.max(Number(input.min), Math.min(Number(input.max), value));
-        try {
-          localStorage.setItem(TIME_KEYS[key], String(clamped));
-        } catch {
-          // storage blocked: the choice cannot be remembered
-        }
-        params.delete(key);
-      }
+      pulled.clear();
+      params.delete(key);
+      if (key === "count" || key === "rows") params.delete("pair");
+      if (key === "changes") params.delete("single");
       await restart();
     });
     window.addEventListener("keydown", (e) => {

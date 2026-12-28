@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"log"
+	"math"
 	"mime"
 	"net/http"
 	"os"
@@ -34,7 +35,9 @@ type Settings struct {
 	KenBurns   string  `json:"kenburns"`
 	Fit        string  `json:"fit"`
 	Refresh    int     `json:"refresh"`
-	ThumbAt    int     `json:"thumbat"` // frames on screen before resized copies are used, 0 = never
+	Resize     string  `json:"resize"`            // off, compressed or ultra
+	CacheMB    int     `json:"cachemb"`           // most disk space for resized copies
+	ThumbAt    *int    `json:"thumbat,omitempty"` // older setting; 0 now means Resize "off"
 	HUD        bool    `json:"hud"`
 	Awake      bool    `json:"awake"`
 	Fullscreen bool    `json:"fullscreen"`
@@ -43,7 +46,7 @@ type Settings struct {
 // Environment variables still work, as the starting values before anything is saved.
 func defaultSettings() Settings {
 	s := Settings{
-		Count:      envInt("IMAGES_PER_SLIDE", 2, 1, 16),
+		Count:      envInt("IMAGES_PER_SLIDE", 2, 1, maxSide),
 		Rows:       1,
 		Duration:   0.9,
 		Changes:    1,
@@ -51,7 +54,7 @@ func defaultSettings() Settings {
 		BorderCol:  "black",
 		OuterWidth: 20,
 		OuterCol:   "black",
-		Seconds:    float64(envInt("SLIDE_SECONDS", 10, 1, 3600)),
+		Seconds:    min(float64(envInt("SLIDE_SECONDS", 5, 1, 3600)), maxSeconds),
 		Shuffle:    envBool("SHUFFLE", true),
 		Order:      "mtime_desc",
 		Transition: strings.ToLower(getenv("TRANSITION", "random")),
@@ -59,7 +62,8 @@ func defaultSettings() Settings {
 		KenBurns:   strings.ToLower(getenv("KEN_BURNS", "medium")),
 		Fit:        "contain",
 		Refresh:    60,
-		ThumbAt:    6,
+		Resize:     "compressed",
+		CacheMB:    1024,
 		Awake:      true,
 		Fullscreen: true,
 	}
@@ -91,36 +95,49 @@ var (
 	kenBurnsLevels = []string{"off", "subtle", "medium", "strong", "extreme"}
 	fits           = []string{"contain", "cover"}
 	orders         = []string{"mtime_desc", "mtime_asc", "name_asc", "name_desc"}
+	resizeModes    = []string{"off", "compressed", "ultra"}
 )
 
-// allowedChanges maps any count to All (0) or an odd number up to 13.
+// Limits of the sliders.
+const (
+	maxSide     = 16 // photos across or down
+	maxShort    = 8  // ...but only one direction may exceed this
+	minCacheMB  = 50
+	maxCacheMB  = 100000
+	minSeconds  = 0.1
+	maxSeconds  = 5
+	maxDuration = 5
+	maxChanges  = 30
+)
+
+// tenth rounds to one decimal place and keeps the result in range.
+func tenth(v, lo, hi float64) float64 {
+	return max(lo, min(math.Round(v*10)/10, hi))
+}
+
+// allowedChanges keeps a saved count in range: 0 (All) to maxChanges.
 func allowedChanges(n int) int {
-	if n <= 0 {
-		return 0
-	}
-	n = min(n, 13)
-	if n%2 == 0 {
-		n--
-	}
-	return n
+	return max(0, min(n, maxChanges))
 }
 
 func (s Settings) validate() error {
 	switch {
-	case s.Count < 1 || s.Count > 16:
-		return errors.New("photos across must be 1 to 16")
-	case s.Rows < 1 || s.Rows > 8:
-		return errors.New("rows must be 1 to 8")
-	case s.Duration < 0 || s.Duration > 10:
-		return errors.New("transition time must be 0 to 10 seconds")
-	case s.Seconds < 0.07 || s.Seconds > 3600:
-		return errors.New("seconds must be 0.07 to 3600")
+	case s.Count < 1 || s.Count > maxSide:
+		return errors.New("horizontal photos must be 1 to 16")
+	case s.Rows < 1 || s.Rows > maxSide:
+		return errors.New("vertical photos must be 1 to 16")
+	case s.Count > maxShort && s.Rows > maxShort:
+		return errors.New("the largest grid is 16 by 8 or 8 by 16")
+	case s.CacheMB < minCacheMB || s.CacheMB > maxCacheMB:
+		return errors.New("cache size must be 50 to 100000 MB")
+	case s.Duration < 0 || s.Duration > maxDuration:
+		return errors.New("image transition time must be 0 to 5 seconds")
+	case s.Seconds < minSeconds || s.Seconds > maxSeconds:
+		return errors.New("image rotate time must be 0.1 to 5 seconds")
 	case s.Refresh < 5 || s.Refresh > 3600:
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
-	case s.ThumbAt < 0 || s.ThumbAt > 128:
-		return errors.New("resized photos setting must be 0 to 128")
-	case s.Changes < 0 || s.Changes > 13 || (s.Changes > 0 && s.Changes%2 == 0):
-		return errors.New("photos changed at once must be All, 1, 3, 5, 7, 9, 11 or 13")
+	case s.Changes < 0 || s.Changes > maxChanges:
+		return errors.New("photos changed at once must be All (0) to 30")
 	case s.OuterWidth < 0 || s.OuterWidth > 100:
 		return errors.New("outside border width must be 0 to 100")
 	case !slices.Contains(borderColors, s.OuterCol):
@@ -133,7 +150,8 @@ func (s Settings) validate() error {
 		!slices.Contains(backgrounds, s.Background),
 		!slices.Contains(kenBurnsLevels, s.KenBurns),
 		!slices.Contains(fits, s.Fit),
-		!slices.Contains(orders, s.Order):
+		!slices.Contains(orders, s.Order),
+		!slices.Contains(resizeModes, s.Resize):
 		return errors.New("unknown option value")
 	}
 	return nil
@@ -143,6 +161,8 @@ type store struct {
 	mu   sync.Mutex
 	path string
 	cur  Settings
+
+	saved func() // called after settings are saved, if set
 }
 
 func newStore(dir string) *store {
@@ -156,9 +176,21 @@ func newStore(dir string) *store {
 		err = json.Unmarshal(b, &saved)
 	}
 	if err == nil {
-		// Earlier versions allowed faster timing; keep the other settings.
-		if saved.Seconds > 0 && saved.Seconds < 0.07 {
-			saved.Seconds = 0.07
+		// Earlier versions allowed other timing; keep the other settings.
+		if saved.Seconds > 0 {
+			saved.Seconds = tenth(saved.Seconds, minSeconds, maxSeconds)
+		}
+		if saved.Duration >= 0 {
+			saved.Duration = tenth(saved.Duration, 0, maxDuration)
+		}
+		if saved.ThumbAt != nil && *saved.ThumbAt == 0 {
+			saved.Resize = "off"
+		}
+		saved.ThumbAt = nil
+		// Earlier versions allowed larger grids.
+		saved.Count, saved.Rows = min(saved.Count, maxSide), min(saved.Rows, maxSide)
+		if saved.Count > maxShort && saved.Rows > maxShort {
+			saved.Rows = maxShort
 		}
 		if saved.Single != nil && !*saved.Single {
 			saved.Changes = 0
@@ -229,7 +261,7 @@ func registerSettings(mux *http.ServeMux, st *store) {
 			http.Error(w, "invalid settings", http.StatusBadRequest)
 			return
 		}
-		s.Single = nil
+		s.Single, s.ThumbAt = nil, nil
 		if err := s.validate(); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -238,6 +270,9 @@ func registerSettings(mux *http.ServeMux, st *store) {
 			log.Printf("save settings: %v", err)
 			http.Error(w, "could not save: the /config folder is missing or not writable", http.StatusInternalServerError)
 			return
+		}
+		if st.saved != nil {
+			st.saved()
 		}
 		w.WriteHeader(http.StatusNoContent)
 	})

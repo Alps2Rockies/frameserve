@@ -8,8 +8,8 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 
 ## What's changed in this fork
 
-- **Photo grids:** up to 16 across and 8 high.
-- **Transition time:** adjustable from 0 to 10 seconds.
+- **Photo grids:** up to 16 × 8 or 8 × 16.
+- **Transition time:** adjustable from 0 to 5 seconds.
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
 - **Better shuffle:** photos already shown are remembered in the browser, even across reloads, to cut down on repeats.
@@ -88,11 +88,11 @@ To update, wait for the build to finish (see the **Actions** tab on GitHub), the
 
 ## Settings
 
-Open `/admin`, or tap or move the mouse to show the **☰** button and choose **All settings**. Saved changes reach every screen within a few seconds.
+Each screen keeps its own settings. Open `/admin`, or tap or move the mouse to show the **☰** button and choose **All settings**. The settings page and the menu show the same values, and changes apply only to the browser you make them in.
 
-The **☰** menu (or the **M** key) also sets 1 to 16 photos across and 1 to 8 rows for that screen only, along with seconds between changes, transition time, Ken Burns, background and photo fit. It also has a full screen button (not available on iPhone). **Use default** goes back to the server settings. URL options override both.
+The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off by itself when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this screen's choices. URL options override them.
 
-Settings are stored in `/config/settings.json`, so keep `/config` on a volume.
+Screen settings are saved in the browser, so clearing its site data resets them, and reaching Frameserve by a different address counts as a different screen. The cache size is saved on the server in `/config/settings.json`, so keep `/config` on a volume.
 
 | Container variable | What it does |
 |---|---|
@@ -100,31 +100,31 @@ Settings are stored in `/config/settings.json`, so keep `/config` on a volume.
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
 
-**Photos changed at once** is **All**, 1, 3, 5, 7, 9, 11 or 13. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
+**Photos changed at once** is a slider from **All** to 30. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
 **Border between photos** applies when photo fit is **Fill the space**, and never goes around the outside. Set the width to 0 for none.
 
 **Outside border** is a separate, optional frame around the screen, with its own width and color.
 
-**Resize photos from** sets how many frames (across × rows) a screen must show before it loads resized copies. The default is 6; 1 always resizes and 0 never does. Copies are JPEGs with a longest side of 800 pixels, made when first needed and kept in `/config/cache` (up to 1 GB). Your originals are never changed. GIFs, WebP files, transparent images and photos already 800 pixels or smaller are used as they are.
+**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 1024 MB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
 **Background** can be black, white, dark grey, light grey or blur.
 
 ## Per-screen URL options
 
-These override the server settings for one device, for example `/?count=3&seconds=20&bg=blur`.
+These override a screen's settings, for example `/?count=3&seconds=4&bg=blur`.
 
 | Option | Values |
 |---|---|
-| `count` (across) | `1` to `16` |
-| `rows` | `1` to `8` |
-| `duration` | transition seconds, `0` to `10` |
-| `seconds` | `0.07` to `3600` |
+| `count` (horizontal) | `1` to `16` |
+| `rows` (vertical) | `1` to `16`; only one of `count` and `rows` may exceed 8 |
+| `duration` | transition seconds, `0` to `5` |
+| `seconds` (rotate time) | `0.1` to `5` |
 | `shuffle` | `1` or `0` |
 | `kenburns` | same values as `KEN_BURNS` |
 | `transition` | same values as `TRANSITION` |
 | `bg` | `black`, `white`, `darkgrey`, `lightgrey`, `blur` |
-| `changes` | `all`, `1`, `3`, `5`, `7`, `9`, `11`, `13` |
+| `changes` | `all`, or `1` to `30` |
 | `outer` | `1` or `0` (outside border) |
 | `outerwidth` | `0` to `100` pixels |
 | `outercolor` | `black`, `white`, `darkgrey`, `lightgrey` |
@@ -134,7 +134,7 @@ These override the server settings for one device, for example `/?count=3&second
 | `order` | `mtime_desc` (default), `mtime_asc`, `name_asc`, `name_desc` |
 | `refresh` | seconds between folder re-scans (default `60`) |
 | `hud` | `1` shows the status overlay |
-| `thumbat` | `0` to `128` frames (see Resize photos from) |
+| `resize` | `off`, `compressed`, `ultra` |
 | `awake` | `0` stops requesting that the screen stay on |
 
 ## Controls
@@ -172,8 +172,8 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 
 ## Troubleshooting
 
-- **Settings will not save:** `/config` must be writable by user `65532`.
-- **Settings have no effect:** check for URL options or a menu choice on that screen.
+- **Cache size will not save:** `/config` must be writable by user `65532`.
+- **Settings have no effect:** check for URL options on that screen.
 - **No pictures:** add `?hud=1` to see the status message, and check the container logs.
 - **Choppy animation on older devices:** use a smaller grid, or turn off Ken Burns or blur.
 
@@ -185,6 +185,7 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 | `/info` | Usage help |
 | `/api/photos` | List of photos |
 | `/admin` | Settings page |
+| `/api/cache` | Cache size (GET), clear it (POST) |
 | `/api/config` | Current settings |
 | `/api/settings` | Save settings (POST) |
 | `/photos/<path>` | Image files |

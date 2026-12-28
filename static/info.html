@@ -88,14 +88,14 @@
         <tbody>
           <tr>
             <td><code>count</code></td>
-            <td><code>1</code> to <code>16</code> (also <code>rows</code> 1 to 8, <code>duration</code> 0 to 10)</td>
+            <td><code>1</code> to <code>16</code> (also <code>rows</code> 1 to 16, at most 16×8 or 8×16, <code>duration</code> 0 to 5)</td>
             <td><code>IMAGES_PER_SLIDE</code></td>
             <td>Vertical photos side by side on landscape screens. <code>seconds</code> and <code>shuffle</code> also default to the server settings.</td>
           </tr>
           <tr>
             <td><code>seconds</code></td>
-            <td>number (0.07..3600)</td>
-            <td><code>10</code></td>
+            <td>number (0.1..5)</td>
+            <td><code>5</code></td>
             <td>Time each photo stays on screen before advancing.</td>
           </tr>
           <tr>
@@ -135,10 +135,10 @@
             <td>How often (in seconds) the slideshow re-fetches the directory listing to detect added/removed photos.</td>
           </tr>
           <tr>
-            <td><code>thumbat</code></td>
-            <td>integer (0..128)</td>
-            <td><code>6</code></td>
-            <td>Screens showing this many frames or more load resized copies (longest side 800px). <code>0</code> turns this off.</td>
+            <td><code>resize</code></td>
+            <td><code>off</code>, <code>compressed</code>, <code>ultra</code></td>
+            <td><code>compressed</code></td>
+            <td>Loads copies with a longest side of 800px (compressed) or 400px (ultra).</td>
           </tr>
           <tr>
             <td><code>awake</code></td>

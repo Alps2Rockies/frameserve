@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"image"
 	"image/draw"
@@ -17,6 +18,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -25,10 +27,10 @@ import (
 // Resized copies of large photos, used when many are on screen at once.
 // Originals are only ever read.
 const (
-	thumbSide      = 800       // longest side of a resized photo, in pixels
+	thumbSide      = 800       // longest side in compressed mode, in pixels
+	ultraSide      = 400       // and in ultra compressed mode
 	thumbQuality   = 85        // JPEG quality
 	thumbMaxPixels = 100 << 20 // bigger originals are served as they are
-	thumbCacheMax  = 1 << 30   // bytes kept on disk; oldest are removed first
 	thumbWorkers   = 2         // photos resized at the same time
 )
 
@@ -39,24 +41,32 @@ type thumbnailer struct {
 	mu       sync.Mutex
 	inflight map[string]chan struct{} // closed when that photo is done
 	original map[string]bool          // photos that need no resized copy
-	written  int
 	warned   bool
+
+	limit   func() int64 // most bytes to keep on disk
+	cacheMu sync.Mutex   // guards used and changes to the files
+	used    int64        // bytes on disk
 }
 
-func newThumbnailer(dir string) *thumbnailer {
+func newThumbnailer(dir string, limit func() int64) *thumbnailer {
 	t := &thumbnailer{
 		dir:      dir,
+		limit:    limit,
 		slots:    make(chan struct{}, thumbWorkers),
 		inflight: map[string]chan struct{}{},
 		original: map[string]bool{},
 	}
-	go t.prune(thumbCacheMax)
+	t.prune()
 	return t
 }
 
 // serve sends a resized copy of the photo, or the original if it needs none.
 func (t *thumbnailer) serve(w http.ResponseWriter, r *http.Request, full string, fi os.FileInfo) {
-	sum := sha256.Sum256(fmt.Appendf(nil, "%s|%d|%d|%d", full, fi.Size(), fi.ModTime().UnixNano(), thumbSide))
+	side := thumbSide
+	if r.URL.Query().Get("size") == strconv.Itoa(ultraSide) {
+		side = ultraSide
+	}
+	sum := sha256.Sum256(fmt.Appendf(nil, "%s|%d|%d|%d", full, fi.Size(), fi.ModTime().UnixNano(), side))
 	key := hex.EncodeToString(sum[:])
 	cached := filepath.Join(t.dir, key+".jpg")
 
@@ -68,9 +78,11 @@ func (t *thumbnailer) serve(w http.ResponseWriter, r *http.Request, full string,
 	}
 
 	for {
-		if _, err := os.Stat(cached); err == nil {
+		// Once open, the copy can be sent even if the cache is cleared meanwhile.
+		if f, err := os.Open(cached); err == nil {
+			defer f.Close()
 			w.Header().Set("Content-Type", "image/jpeg")
-			http.ServeFile(w, r, cached)
+			http.ServeContent(w, r, "", fi.ModTime(), f)
 			return
 		}
 		t.mu.Lock()
@@ -107,7 +119,7 @@ func (t *thumbnailer) serve(w http.ResponseWriter, r *http.Request, full string,
 		done()
 		return
 	}
-	data, err := makeThumb(full)
+	data, err := makeThumb(full, side)
 	<-t.slots
 
 	if err != nil {
@@ -128,6 +140,7 @@ func (t *thumbnailer) serve(w http.ResponseWriter, r *http.Request, full string,
 }
 
 func (t *thumbnailer) store(path string, data []byte) {
+	t.cacheMu.Lock()
 	err := os.MkdirAll(t.dir, 0o755)
 	if err == nil {
 		err = os.WriteFile(path+".tmp", data, 0o644)
@@ -135,56 +148,115 @@ func (t *thumbnailer) store(path string, data []byte) {
 	if err == nil {
 		err = os.Rename(path+".tmp", path)
 	}
-	t.mu.Lock()
-	defer t.mu.Unlock()
 	if err != nil {
 		os.Remove(path + ".tmp")
 		if !t.warned {
 			log.Printf("cannot cache resized photos in %s: %v", t.dir, err)
 			t.warned = true
 		}
-		return
+	} else {
+		t.used += int64(len(data))
 	}
-	if t.written++; t.written%200 == 0 {
-		go t.prune(thumbCacheMax)
+	full := t.used > t.limit()
+	t.cacheMu.Unlock()
+	if full {
+		t.prune()
 	}
 }
 
-// prune removes the oldest copies until the cache is under max bytes.
-func (t *thumbnailer) prune(max int64) {
-	type file struct {
-		path string
-		size int64
-		mod  time.Time
-	}
-	var files []file
-	var total int64
+type cacheFile struct {
+	path string
+	size int64
+	mod  time.Time
+}
+
+// files lists the cached copies. The caller holds cacheMu.
+func (t *thumbnailer) files() (files []cacheFile, total int64) {
 	entries, err := os.ReadDir(t.dir)
 	if err != nil {
-		return
+		return nil, 0
 	}
 	for _, e := range entries {
 		info, err := e.Info()
 		if err != nil || info.Mode()&fs.ModeType != 0 || !strings.HasSuffix(e.Name(), ".jpg") {
 			continue
 		}
-		files = append(files, file{filepath.Join(t.dir, e.Name()), info.Size(), info.ModTime()})
+		files = append(files, cacheFile{filepath.Join(t.dir, e.Name()), info.Size(), info.ModTime()})
 		total += info.Size()
 	}
-	sort.Slice(files, func(i, j int) bool { return files[i].mod.Before(files[j].mod) })
-	for _, f := range files {
-		if total <= max {
-			return
-		}
-		if os.Remove(f.path) == nil {
-			total -= f.size
+	return files, total
+}
+
+// prune removes the oldest copies if the cache is over its limit, leaving a
+// tenth free so this does not run again for every new photo.
+func (t *thumbnailer) prune() {
+	t.cacheMu.Lock()
+	defer t.cacheMu.Unlock()
+	files, total := t.files()
+	if limit := t.limit(); total > limit {
+		sort.Slice(files, func(i, j int) bool { return files[i].mod.Before(files[j].mod) })
+		for _, f := range files {
+			if total <= limit*9/10 {
+				break
+			}
+			if os.Remove(f.path) == nil {
+				total -= f.size
+			}
 		}
 	}
+	t.used = total
+}
+
+// clear removes every cached copy.
+func (t *thumbnailer) clear() error {
+	t.cacheMu.Lock()
+	defer t.cacheMu.Unlock()
+	files, total := t.files()
+	var failed error
+	for _, f := range files {
+		if err := os.Remove(f.path); err != nil {
+			failed = err
+			continue
+		}
+		total -= f.size
+	}
+	t.used = total
+	return failed
+}
+
+// registerCache adds the cache status and clear endpoints.
+func registerCache(mux *http.ServeMux, t *thumbnailer) {
+	mux.HandleFunc("/api/cache", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+		case http.MethodPost: // clear
+			// Requiring JSON stops other websites from doing this.
+			if ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); ct != "application/json" {
+				http.Error(w, "expected JSON", http.StatusUnsupportedMediaType)
+				return
+			}
+			if err := t.clear(); err != nil {
+				log.Printf("clear cache: %v", err)
+				http.Error(w, "could not remove every file", http.StatusInternalServerError)
+				return
+			}
+		default:
+			w.Header().Set("Allow", "GET, POST")
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		t.cacheMu.Lock()
+		files, total := t.files()
+		t.cacheMu.Unlock()
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(map[string]int64{"files": int64(len(files)), "bytes": total})
+	})
 }
 
 // makeThumb returns a resized JPEG, or nil if the original should be used:
 // it is already small, animated, transparent or in a form we cannot convert.
-func makeThumb(path string) ([]byte, error) {
+func makeThumb(path string, side int) ([]byte, error) {
 	// Go has no built-in WebP reader, and GIFs may be animated.
 	if ext := strings.ToLower(filepath.Ext(path)); ext == ".gif" || ext == ".webp" {
 		return nil, nil
@@ -198,7 +270,7 @@ func makeThumb(path string) ([]byte, error) {
 		return nil, err
 	}
 	long := max(cfg.Width, cfg.Height)
-	if long <= thumbSide || cfg.Width*cfg.Height > thumbMaxPixels {
+	if long <= side || cfg.Width*cfg.Height > thumbMaxPixels {
 		return nil, nil
 	}
 	// Rotation stored in PNG metadata is rare; leave those alone.
@@ -217,8 +289,8 @@ func makeThumb(path string) ([]byte, error) {
 	}
 
 	// Rounding the short side down keeps tall photos tall and wide ones wide.
-	dw := max(1, cfg.Width*thumbSide/long)
-	dh := max(1, cfg.Height*thumbSide/long)
+	dw := max(1, cfg.Width*side/long)
+	dh := max(1, cfg.Height*side/long)
 	small := shrink(img, dw, dh)
 
 	var icc [][]byte
