@@ -36,6 +36,7 @@ type Settings struct {
 	Fit        string  `json:"fit"`
 	Refresh    int     `json:"refresh"`
 	Resize     string  `json:"resize"`            // off, compressed or ultra
+	CacheMB    int     `json:"cachemb"`           // most disk space for resized copies
 	ThumbAt    *int    `json:"thumbat,omitempty"` // older setting; 0 now means Resize "off"
 	HUD        bool    `json:"hud"`
 	Awake      bool    `json:"awake"`
@@ -45,7 +46,7 @@ type Settings struct {
 // Environment variables still work, as the starting values before anything is saved.
 func defaultSettings() Settings {
 	s := Settings{
-		Count:      envInt("IMAGES_PER_SLIDE", 2, 1, maxAcross),
+		Count:      envInt("IMAGES_PER_SLIDE", 2, 1, maxSide),
 		Rows:       1,
 		Duration:   0.9,
 		Changes:    1,
@@ -62,6 +63,7 @@ func defaultSettings() Settings {
 		Fit:        "contain",
 		Refresh:    60,
 		Resize:     "compressed",
+		CacheMB:    1024,
 		Awake:      true,
 		Fullscreen: true,
 	}
@@ -98,8 +100,10 @@ var (
 
 // Limits of the sliders.
 const (
-	maxAcross   = 20
-	maxRows     = 20
+	maxSide     = 16 // photos across or down
+	maxShort    = 8  // ...but only one direction may exceed this
+	minCacheMB  = 50
+	maxCacheMB  = 100000
 	minSeconds  = 0.1
 	maxSeconds  = 5
 	maxDuration = 5
@@ -118,10 +122,14 @@ func allowedChanges(n int) int {
 
 func (s Settings) validate() error {
 	switch {
-	case s.Count < 1 || s.Count > maxAcross:
-		return errors.New("horizontal photos must be 1 to 20")
-	case s.Rows < 1 || s.Rows > maxRows:
-		return errors.New("vertical photos must be 1 to 20")
+	case s.Count < 1 || s.Count > maxSide:
+		return errors.New("horizontal photos must be 1 to 16")
+	case s.Rows < 1 || s.Rows > maxSide:
+		return errors.New("vertical photos must be 1 to 16")
+	case s.Count > maxShort && s.Rows > maxShort:
+		return errors.New("the largest grid is 16 by 8 or 8 by 16")
+	case s.CacheMB < minCacheMB || s.CacheMB > maxCacheMB:
+		return errors.New("cache size must be 50 to 100000 MB")
 	case s.Duration < 0 || s.Duration > maxDuration:
 		return errors.New("image transition time must be 0 to 5 seconds")
 	case s.Seconds < minSeconds || s.Seconds > maxSeconds:
@@ -153,6 +161,8 @@ type store struct {
 	mu   sync.Mutex
 	path string
 	cur  Settings
+
+	saved func() // called after settings are saved, if set
 }
 
 func newStore(dir string) *store {
@@ -177,6 +187,11 @@ func newStore(dir string) *store {
 			saved.Resize = "off"
 		}
 		saved.ThumbAt = nil
+		// Earlier versions allowed larger grids.
+		saved.Count, saved.Rows = min(saved.Count, maxSide), min(saved.Rows, maxSide)
+		if saved.Count > maxShort && saved.Rows > maxShort {
+			saved.Rows = maxShort
+		}
 		if saved.Single != nil && !*saved.Single {
 			saved.Changes = 0
 		}
@@ -255,6 +270,9 @@ func registerSettings(mux *http.ServeMux, st *store) {
 			log.Printf("save settings: %v", err)
 			http.Error(w, "could not save: the /config folder is missing or not writable", http.StatusInternalServerError)
 			return
+		}
+		if st.saved != nil {
+			st.saved()
 		}
 		w.WriteHeader(http.StatusNoContent)
 	})

@@ -103,7 +103,8 @@ func main() {
 
 	// Settings page and API
 	configDir := getenv("CONFIG_DIR", "/config")
-	registerSettings(mux, newStore(configDir))
+	st := newStore(configDir)
+	registerSettings(mux, st)
 
 	// API: list photos
 	mux.HandleFunc("/api/photos", func(w http.ResponseWriter, r *http.Request) {
@@ -136,7 +137,11 @@ func main() {
 	})
 
 	// Serve individual photos safely. /thumbs/ is the same, resized when large.
-	thumbs := newThumbnailer(filepath.Join(configDir, "cache"))
+	thumbs := newThumbnailer(filepath.Join(configDir, "cache"), func() int64 {
+		return int64(st.get().CacheMB) << 20
+	})
+	st.saved = func() { go thumbs.prune() } // the size limit may have shrunk
+	registerCache(mux, thumbs)
 	photo := func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")

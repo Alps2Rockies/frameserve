@@ -49,7 +49,7 @@
   // Choices made in the on-screen menu, remembered on this device.
   const STORE = Object.fromEntries(["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit"]
     .map(key => [key, `frameserve.${key}`]));
-  const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 200 }; // longest side in pixels
+  const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
   const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", lightgrey: "#ccc" };
   let changesAtOnce = 1;
   const fullscreenButton = document.getElementById("menuFullscreen");
@@ -86,8 +86,14 @@
     const bool = (name, def) => truthy(params.get(name), cfg[name] ?? def);
     const every = parseFloat(params.get("seconds") ?? deviceValue(STORE.seconds) ?? cfg.seconds);
     seconds = Number.isFinite(every) ? Math.max(0.1, Math.min(5, every)) : 5;
-    count = clampInt(params.get("count") ?? deviceValue(STORE.count) ?? cfg.count, 2, 1, 20);
-    rows = clampInt(params.get("rows") ?? deviceValue(STORE.rows) ?? cfg.rows, 1, 1, 20);
+    count = clampInt(params.get("count") ?? deviceValue(STORE.count) ?? cfg.count, 2, 1, 16);
+    rows = clampInt(params.get("rows") ?? deviceValue(STORE.rows) ?? cfg.rows, 1, 1, 16);
+    if (count > 8 && rows > 8) {
+      // Only one direction may exceed 8. A choice made for this screen wins.
+      const chosenHere = (key) => (params.get(key) ?? deviceValue(STORE[key])) != null;
+      if (chosenHere("rows") && !chosenHere("count")) count = 8;
+      else rows = 8;
+    }
     if (!truthy(params.get("pair"), true)) count = rows = 1;
     total = count * rows;
     resizeTo = RESIZE_SIZES[pick("resize")] ?? 800;
@@ -874,15 +880,36 @@
       menu.classList.add("hidden");
       await restart();
     });
-    for (const input of sliders) input.addEventListener("input", () => showSlider(input)); // while dragging
+    // The grid is at most 16 by 8 either way: moving one slider past 8 pulls the other back.
+    const partner = (input) => {
+      const name = { count: "rows", rows: "count" }[input.dataset.key];
+      const other = name && sliders.find(s => s.dataset.key === name);
+      return other && Number(input.value) > 8 && Number(other.value) > 8 ? other : null;
+    };
+    const pulled = new Set();
+    for (const input of sliders) {
+      input.addEventListener("input", () => { // while dragging
+        showSlider(input);
+        const other = partner(input);
+        if (!other) return;
+        other.value = 8;
+        pulled.add(other.dataset.key);
+        showSlider(other);
+      });
+    }
     menu.addEventListener("change", async (e) => {
       const { key } = e.target.dataset;
       if (!key) return;
       try {
         localStorage.setItem(STORE[key], e.target.value);
+        for (const name of pulled) {
+          localStorage.setItem(STORE[name], "8");
+          params.delete(name);
+        }
       } catch {
         // storage blocked: the choice cannot be remembered
       }
+      pulled.clear();
       params.delete(key);
       if (key === "count" || key === "rows") params.delete("pair");
       if (key === "changes") params.delete("single");

@@ -8,7 +8,7 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 
 ## What's changed in this fork
 
-- **Photo grids:** up to 20 horizontal and 20 vertical.
+- **Photo grids:** up to 16 × 8 or 8 × 16.
 - **Transition time:** adjustable from 0 to 5 seconds.
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
@@ -90,7 +90,7 @@ To update, wait for the build to finish (see the **Actions** tab on GitHub), the
 
 Open `/admin`, or tap or move the mouse to show the **☰** button and choose **All settings**. Saved changes reach every screen within a few seconds.
 
-The **☰** menu (or the **M** key) also has sliders for horizontal photos (1 to 20), vertical photos (1 to 20), photos changed at once, Image Rotate Time and Image Transition Time, all for that screen only, along with Ken Burns, background and photo fit. It also has a full screen button (not available on iPhone). **Use default** goes back to the server settings. URL options override both.
+The **☰** menu (or the **M** key) also has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, all for that screen only, along with Ken Burns, background and photo fit. It also has a full screen button (not available on iPhone). **Use default** goes back to the server settings. URL options override both.
 
 Settings are stored in `/config/settings.json`, so keep `/config` on a volume.
 
@@ -106,7 +106,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Outside border** is a separate, optional frame around the screen, with its own width and color.
 
-**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (200 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache` (up to 1 GB). Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
+**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 1024 MB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
 **Background** can be black, white, dark grey, light grey or blur.
 
@@ -116,8 +116,8 @@ These override the server settings for one device, for example `/?count=3&second
 
 | Option | Values |
 |---|---|
-| `count` (horizontal) | `1` to `20` |
-| `rows` (vertical) | `1` to `20` |
+| `count` (horizontal) | `1` to `16` |
+| `rows` (vertical) | `1` to `16`; only one of `count` and `rows` may exceed 8 |
 | `duration` | transition seconds, `0` to `5` |
 | `seconds` (rotate time) | `0.1` to `5` |
 | `shuffle` | `1` or `0` |
@@ -185,6 +185,7 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 | `/info` | Usage help |
 | `/api/photos` | List of photos |
 | `/admin` | Settings page |
+| `/api/cache` | Cache size (GET), clear it (POST) |
 | `/api/config` | Current settings |
 | `/api/settings` | Save settings (POST) |
 | `/photos/<path>` | Image files |
