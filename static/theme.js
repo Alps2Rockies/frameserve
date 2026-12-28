@@ -32,50 +32,29 @@ const Theme = (() => {
     return svg;
   }
 
-  function button(name, label) {
+  // One icon showing the current mode; each tap moves to the next.
+  const ORDER = ["auto", "day", "night"];
+
+  function picker(box, onPick) {
+    let current = "auto";
     const b = document.createElement("button");
     b.type = "button";
     b.className = "theme-button";
-    b.title = label;
-    b.setAttribute("aria-label", label);
-    b.append(icon(name));
-    return b;
-  }
-
-  // One icon showing the current mode; tapping it reveals all three.
-  function picker(box, onPick) {
-    let current = "auto";
-    const toggle = button(current, "Day / Night");
-    const choices = document.createElement("span");
-    choices.className = "theme-choices";
-    choices.hidden = true;
-    const buttons = Object.entries(MODES).map(([name, [label]]) => {
-      const b = button(name, label);
-      b.dataset.mode = name;
-      b.addEventListener("click", () => {
-        open(false);
-        show(name);
-        onPick(name);
-      });
-      choices.append(b);
-      return b;
-    });
-    // The three choices take the icon's place; picking one puts it back.
-    function open(yes) {
-      choices.hidden = !yes;
-      toggle.hidden = yes;
-    }
-    toggle.addEventListener("click", () => open(true));
 
     function show(value) {
       current = MODES[value] ? value : "auto";
-      toggle.replaceChildren(icon(current));
-      toggle.title = `Day / Night: ${MODES[current][0]}`;
-      for (const b of buttons) b.classList.toggle("selected", b.dataset.mode === current);
+      const label = `Day / Night: ${MODES[current][0]}`;
+      b.replaceChildren(icon(current));
+      b.dataset.mode = current;
+      b.title = label;
+      b.setAttribute("aria-label", label);
     }
 
-    box.classList.add("theme-picker");
-    box.append(toggle, choices);
+    b.addEventListener("click", () => {
+      show(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]);
+      onPick(current);
+    });
+    box.append(b);
     show(current);
     return { show };
   }

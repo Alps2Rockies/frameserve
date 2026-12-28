@@ -157,14 +157,19 @@
   });
 
   // The look changes as soon as it is picked, without pressing Save.
-  const themePicker = Theme.picker(document.getElementById("themePicker"), (theme) => act(async () => {
+  let themeSaving = Promise.resolve(); // quick taps are saved in order
+  const themePicker = Theme.picker(document.getElementById("themePicker"), (theme) => {
     form.elements.theme.value = theme;
     if (!device) return Theme.set(theme);
-    const reply = await Devices.change({ id: device.id, settings: { theme } });
-    device = reply;
-    shownText = JSON.stringify(reply);
-    if (device.id === Devices.myId()) Theme.set(theme);
-  }, "Day / Night saved."));
+    const { id } = device;
+    if (id === Devices.myId()) Theme.set(theme);
+    themeSaving = themeSaving.then(() => act(async () => {
+      const reply = await Devices.change({ id, settings: { theme } });
+      if (device?.id !== id) return;
+      device = reply;
+      shownText = JSON.stringify(reply);
+    }, "Day / Night saved."));
+  });
 
   const cacheStatus = document.getElementById("cacheStatus");
   const clearButton = document.getElementById("clearCache");

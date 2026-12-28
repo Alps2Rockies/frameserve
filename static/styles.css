@@ -220,13 +220,10 @@ html, body {
 [data-theme="day"] .menu input[type="range"] { accent-color: #1769aa; }
 [data-theme="day"] .menu a { color: #0a5c99; }
 
-/* Day / Night icon, with its three modes tucked behind it. */
+/* Day / Night button. */
 .menu-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 323px; }
-.theme-picker, .theme-choices { display: flex; align-items: center; gap: 5px; }
-.theme-choices[hidden] { display: none; }
 .menu .theme-button { display: flex; align-items: center; justify-content: center; width: 36px; padding: 0; }
-.menu .theme-choices .theme-button.selected { background: #1769aa; border-color: #9ad1ff; color: #fff; }
-.menu .theme-button[hidden] { display: none; }
+
 /* Flash the notice while it is showing: about once every 1.2 seconds. */
 .cache-banner.show { animation: banner-flash 1.2s ease-in-out infinite; }
 @keyframes banner-flash { 50% { opacity: 0.2; } }

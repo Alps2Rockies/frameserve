@@ -116,7 +116,7 @@ If pictures are held up while resized copies are being made, a **Creating image 
 
 **Background** can be black, white, dark grey, light grey, purple, off black or blur.
 
-The **Day / Night** icon, at the bottom of the menu and the top of the settings page, opens three choices. It sets a light or dark look for the menu and settings pages and applies at once. **Auto** follows the device's own setting. The photos and background colour are not affected.
+The **Day / Night** icon, at the bottom of the menu and the top of the settings page, switches between Auto, Day and Night each time you tap it. It sets a light or dark look for the menu and settings pages and applies at once. **Auto** follows the device's own setting. The photos and background colour are not affected.
 
 ## Per-screen URL options
 
