@@ -170,3 +170,5 @@ li { margin: 6px 0; }
   #settings { max-width: 1280px; grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas: "head head head" "device photos look" "phones photos look" "cache photos look" ". photos look" "save save save"; }
 }
+#settings label.off { opacity: 0.45; }
+#settings label.off input { cursor: default; }

@@ -115,6 +115,11 @@
     return exactGrid || Grid.layout(slider("grid").value, slider("shape").value, screenSize());
   }
 
+  function setOff(input, off) {
+    input.disabled = off;
+    input.parentElement.classList.toggle("off", off);
+  }
+
   // What a menu control saves. Some sliders stand for named choices.
   function choice(input) {
     if (input.type === "checkbox") return String(input.checked);
@@ -135,6 +140,8 @@
     else if (key === "border") text = `${value} px`;
     else if (key === "seconds" || key === "duration") text = `${value.toFixed(1)} s`;
     input.parentElement.querySelector("output").textContent = text;
+    // One image fills the screen, so its frame has no shape to choose.
+    if (key === "grid") setOff(slider("shape"), value === 1);
   }
   const menuButton = document.getElementById("menuButton");
   // Changes only the look, so the slideshow carries on without restarting.
@@ -296,7 +303,7 @@
     Theme.set(theme);
     themePicker.show(theme);
     const kenBurnsMenu = slider("kenburns");
-    kenBurnsMenu.disabled = tooMany;
+    setOff(kenBurnsMenu, tooMany);
     kenBurnsMenu.title = tooMany ? `Off with more than ${KEN_BURNS_MAX_PHOTOS} photos on screen` : "";
     if (background !== "blur" && !COLORS[background]) background = "black";
     const swatches = document.getElementById("menuBackground");

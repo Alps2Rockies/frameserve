@@ -104,7 +104,7 @@ Device settings are saved in `/config/devices.json` and the cache size in `/conf
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
 
-**Grid size** sets how many photos are on screen, and shows how many. It says "up to" when some photos may take two frames. **Frame shape** runs from tall through square to wide. The grid is worked out from both and the shape of the screen, and adjusts by itself when a device is turned or its window is resized. The largest grid is 20 × 10 or 10 × 20, so some shapes stop sooner. The frame shape does not affect which photos are shown.
+**Grid size** sets how many photos are on screen, and shows how many. It says "up to" when some photos may take two frames. **Frame shape** runs from tall through square to wide. The grid is worked out from both and the shape of the screen, and adjusts by itself when a device is turned or its window is resized. The largest grid is 20 × 10 or 10 × 20, so some shapes stop sooner. The frame shape does not affect which photos are shown, and does nothing with a single image.
 
 **Let photos take two frames** is on to start with. With tall frames, a wide photo takes two side by side. With wide frames, a tall photo takes two, one above the other. With square frames, or when this is off, every photo takes one.
 

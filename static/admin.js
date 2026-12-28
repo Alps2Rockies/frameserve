@@ -28,6 +28,12 @@
     else if (f.name === "border") text = `${value} px`;
     else if (f.name === "outerwidth") text = value ? `${value} px` : "Off";
     f.parentElement.querySelector("output").textContent = text;
+    if (f.name === "grid") {
+      // One image fills the screen, so its frame has no shape to choose.
+      const { shape } = form.elements;
+      shape.disabled = value === 1;
+      shape.parentElement.classList.toggle("off", shape.disabled);
+    }
   }
   // The grid as it is on the chosen device, going by the size it last reported.
   const shownGrid = () => Grid.layout(form.elements.grid.value, form.elements.shape.value, Grid.parse(device?.screen));
