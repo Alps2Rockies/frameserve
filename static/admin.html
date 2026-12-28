@@ -5,14 +5,18 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Frameserve · Settings</title>
   <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="stylesheet" href="/static/info.css?v=40" />
+  <link rel="stylesheet" href="/static/info.css?v=41" />
 </head>
 <body>
   <form id="settings" class="wrap">
     <div class="card">
       <h1>Frameserve settings</h1>
       <p class="muted">Each device keeps its own settings on the server. Pick one below; a change reaches it within a few seconds.</p>
-      <a class="btn" href="/">Back to slideshow</a>
+      <div class="title-row">
+        <a class="btn" href="/">Back to slideshow</a>
+        <div id="themePicker"></div>
+      </div>
+      <input type="hidden" name="theme">
     </div>
     <div class="card">
       <h2>Device</h2>
@@ -35,7 +39,6 @@
     </div>
     <div class="card">
       <h2>Appearance</h2>
-      <label>Day / Night<select name="theme"><option value="auto">Auto (follow the device)</option><option value="day">Day</option><option value="night">Night</option></select></label>
       <p class="muted">Ken Burns turns off when more than 20 photos are on screen.</p>
       <div class="pair"><label>Ken Burns<select name="kenburns"><option value="off">Off</option><option value="subtle">Subtle</option><option value="medium">Medium</option><option value="strong">Strong</option><option value="extreme">Extreme</option></select></label><label>Background<select name="background"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option><option value="purple">Purple</option><option value="offblack">Off Black</option><option value="blur">Blur</option></select></label></div>
       <div class="pair"><label>Photo fit<select name="fit"><option value="contain">Full Photo</option><option value="cover">Crop/Fill Space</option></select></label><label class="check"><input type="checkbox" name="hud">Show status overlay</label></div>
@@ -58,8 +61,8 @@
       <span id="result" role="status">Loading…</span>
     </div>
   </form>
-  <script src="/static/theme.js?v=40"></script>
+  <script src="/static/theme.js?v=41"></script>
   <script src="/static/device.js?v=40"></script>
-  <script src="/static/admin.js?v=40"></script>
+  <script src="/static/admin.js?v=41"></script>
 </body>
 </html>

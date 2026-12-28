@@ -72,6 +72,12 @@
     input.parentElement.querySelector("output").textContent = text;
   }
   const menuButton = document.getElementById("menuButton");
+  // Changes only the look, so the slideshow carries on without restarting.
+  const themePicker = Theme.picker(document.getElementById("menuTheme"), (theme) => {
+    params.delete("theme");
+    Theme.set(theme);
+    saveDevice({ theme });
+  });
 
   let rows, total, durationMs;
   let seconds, shuffle, count, single, kenBurns, transition, background;
@@ -201,7 +207,7 @@
 
     const theme = ["day", "night"].includes(pick("theme")) ? pick("theme") : "auto";
     Theme.set(theme);
-    document.getElementById("menuTheme").value = theme;
+    themePicker.show(theme);
     const kenBurnsMenu = document.getElementById("menuKenBurns");
     kenBurnsMenu.value = kenBurns;
     kenBurnsMenu.disabled = tooMany;
