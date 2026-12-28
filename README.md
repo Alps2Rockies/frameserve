@@ -42,22 +42,16 @@ HOST_PORT=8080
 
 ## Unraid
 
-1. In the Unraid terminal, download and build the image:
-   ```bash
-   mkdir -p /mnt/user/appdata/frameserve-src
-   cd /mnt/user/appdata/frameserve-src
-   wget -qO- https://github.com/YOURNAME/frameserve/archive/refs/heads/main.tar.gz | tar xz --strip-components=1
-   docker build -t frameserve-pairs .
-   ```
+1. The image is built and published automatically each time `main` changes, as `ghcr.io/alps2rockies/frameserve:latest` (64-bit Intel/AMD).
 2. On the **Docker** tab, add or edit the container:
-   - **Repository:** `frameserve-pairs`
+   - **Repository:** `ghcr.io/alps2rockies/frameserve:latest`
    - **Port:** container `80` to host `8080`
    - **Path:** container `/photos` to your picture share, read-only
    - **Path:** container `/config` to `/mnt/user/appdata/frameserve`, read/write. First run `mkdir -p /mnt/user/appdata/frameserve && chown 65532:65532 /mnt/user/appdata/frameserve`
    - **Variables:** `AUTH_TOKEN`
 3. Click **Apply**.
 
-To update, repeat step 1, then apply the container again.
+To update, wait for the build to finish (see the **Actions** tab on GitHub), then on the **Docker** tab click **Check for Updates** and **apply update**.
 
 ## Settings
 
