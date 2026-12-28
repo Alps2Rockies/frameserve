@@ -142,7 +142,10 @@ func main() {
 		return int64(st.get().CacheMB) << 20
 	})
 	st.saved = func() { go thumbs.prune() } // the size limit may have shrunk
-	registerCache(mux, thumbs)
+	registerCache(mux, thumbs, func() int {
+		photos, _ := scanPhotos(absPhotosDir)
+		return len(photos)
+	})
 	photo := func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")

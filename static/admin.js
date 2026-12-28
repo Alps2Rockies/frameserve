@@ -176,8 +176,8 @@
   async function cache(options) {
     const res = await fetch("/api/cache", { cache: "no-store", ...options });
     if (!res.ok) throw new Error();
-    const { files, bytes } = await res.json();
-    return `${(bytes / 1048576).toFixed(1)} MB used by ${files} resized photos.`;
+    const { files, bytes, photos } = await res.json();
+    return `${photos} photos in total. ${files} resized copies, using ${(bytes / 1048576).toFixed(1)} MB.`;
   }
   const showCache = async () => {
     try {

@@ -19,7 +19,7 @@ import (
 type Settings struct {
 	Count      int     `json:"count"` // columns
 	Rows       int     `json:"rows"`
-	Duration   float64 `json:"duration"` // change animation in seconds ("Image Rotate Time")
+	Duration   float64 `json:"duration"` // change animation in seconds ("Image Transition Time")
 	Changes    int     `json:"changes"`  // photos replaced at once, 0 = all
 	Border     int     `json:"border"`   // pixels, crop mode only
 	BorderCol  string  `json:"bordercolor"`
@@ -134,9 +134,9 @@ func (s Settings) validate() error {
 	case s.CacheMB < minCacheMB || s.CacheMB > maxCacheMB:
 		return errors.New("cache size must be 50 to 100000 MB")
 	case s.Duration < 0 || s.Duration > maxDuration:
-		return errors.New("image rotate time must be 0 to 5 seconds")
+		return errors.New("image transition time must be 0 to 5 seconds")
 	case s.Seconds < minSeconds || s.Seconds > maxSeconds:
-		return errors.New("image transition time must be 0.1 to 5 seconds")
+		return errors.New("image rotate time must be 0.1 to 5 seconds")
 	case s.Refresh < 5 || s.Refresh > 3600:
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
 	case s.Changes < 0 || s.Changes > maxChanges:
