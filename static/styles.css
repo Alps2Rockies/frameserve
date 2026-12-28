@@ -237,3 +237,7 @@ html, body {
 .menu .theme-button { display: flex; align-items: center; justify-content: center; width: 36px; padding: 0; }
 .menu .theme-choices .theme-button.selected { background: #1769aa; border-color: #9ad1ff; color: #fff; }
 .menu .theme-button[hidden] { display: none; }
+/* Flash the notice while it is showing: about once every 1.2 seconds. */
+.cache-banner.show { animation: banner-flash 1.2s ease-in-out infinite; }
+@keyframes banner-flash { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .cache-banner.show { animation: none; } }
