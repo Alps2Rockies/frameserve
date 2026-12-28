@@ -94,7 +94,7 @@ Each device that opens the slideshow gets its own settings, saved on the server.
 - **Use on this screen:** makes the current browser the chosen device.
 - **Delete device:** removes it and its settings. If it is still open it carries on with the defaults, and it is added again when reloaded.
 
-The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off by itself when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
+The **☰** menu (or the **M** key) has sliders for horizontal photos (1 to 16), vertical photos (1 to 16), photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
 
 Device settings are saved in `/config/devices.json` and the cache size in `/config/settings.json`, so keep `/config` on a volume and writable.
 
@@ -106,7 +106,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Photos changed at once** is a slider from **All** to 30. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
-**Border between photos** applies when photo fit is **Fill the space**, and never goes around the outside. Set the width to 0 for none.
+**Border between photos** applies when photo fit is **Crop/Fill Space**, and never goes around the outside. Set the width to 0 for none.
 
 **Outside border** is a separate, optional frame around the screen, with its own width and color.
 
@@ -114,7 +114,9 @@ If pictures are held up while resized copies are being made, a **Waiting on imag
 
 **Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 1024 MB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
-**Background** can be black, white, dark grey, light grey or blur.
+**Background** can be black, white, dark grey, light grey, purple, off black or blur.
+
+**Day / Night** sets a light or dark look for the menu and settings pages. **Auto** follows the device's own setting. The photos and background colour are not affected.
 
 ## Per-screen URL options
 
@@ -129,7 +131,8 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `shuffle` | `1` or `0` |
 | `kenburns` | same values as `KEN_BURNS` |
 | `transition` | same values as `TRANSITION` |
-| `bg` | `black`, `white`, `darkgrey`, `lightgrey`, `blur` |
+| `bg` | `black`, `white`, `darkgrey`, `lightgrey`, `purple`, `offblack`, `blur` |
+| `theme` | `auto`, `day`, `night` |
 | `changes` | `all`, or `1` to `30` |
 | `outer` | `1` or `0` (outside border) |
 | `outerwidth` | `0` to `100` pixels |
@@ -172,7 +175,7 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 - Hidden files and folders, and Synology `@eaDir` folders, are skipped.
 - Symlinked folders are not followed.
 - With 1 row, only vertical photos sit side by side, on landscape screens. Horizontal photos show on their own.
-- With 2 or more rows, all photos fill the grid. When the frames are taller than wide, a wide photo takes two of them. Set photo fit to **Fill the space** to remove gaps (this crops).
+- With 2 or more rows, all photos fill the grid. When the frames are taller than wide, a wide photo takes two of them. Set photo fit to **Crop/Fill Space** to remove gaps (this crops).
 - A transition is never longer than 90% of the time between changes.
 - A vertical photo may be reused to fill an empty spot.
 

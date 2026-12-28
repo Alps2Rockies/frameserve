@@ -126,3 +126,18 @@ li { margin: 6px 0; }
 #settings .card > .pair { margin-bottom: 8px; }
 #settings .pair > .btn:first-child { margin: 0; }
 #settings .btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Day look. */
+[data-theme="day"] { color-scheme: light; }
+[data-theme="day"] body { background: #f2f2f4; color: #151515; }
+[data-theme="day"] a { color: #0a5c99; }
+[data-theme="day"] .card { background: #fff; border-color: #d8d8de; }
+[data-theme="day"] .btn { background: #e8e8ec; border-color: #c4c4cc; }
+[data-theme="day"] .btn:hover { background: #dcdce2; }
+[data-theme="day"] th, [data-theme="day"] pre { background: rgba(0, 0, 0, 0.05); }
+[data-theme="day"] th, [data-theme="day"] td { border-bottom-color: rgba(0, 0, 0, 0.1); }
+[data-theme="day"] #settings .btn { color: #151515; }
+[data-theme="day"] #settings select,
+[data-theme="day"] #settings input[type="text"],
+[data-theme="day"] #settings input[type="number"] { color: #151515; background: #fff; border-color: #aaa; }
+[data-theme="day"] #settings input[type="range"] { accent-color: #1769aa; }

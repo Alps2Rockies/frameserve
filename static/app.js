@@ -7,7 +7,7 @@
   // Each screen keeps its own settings, changed in the on-screen menu or on
   // /admin. /api/config supplies the starting values, and URL options override both:
   // count (horizontal), rows (vertical), changes, border, bordercolor, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
-  // refresh, hud, awake, fullscreen, resize.
+  // refresh, hud, awake, fullscreen, resize, theme.
 
   // Each effect animates the incoming slide over the outgoing one.
   const EFFECTS = {
@@ -49,14 +49,14 @@
   // This device's choices, made in the on-screen menu or on /admin.
   const SETTING_KEYS = ["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
     "transition", "order", "shuffle", "refresh", "resize", "border", "bordercolor", "outer", "outerwidth",
-    "outercolor", "hud", "awake", "fullscreen"];
+    "outercolor", "hud", "awake", "fullscreen", "theme"];
   let device = { id: "", settings: {} };
   let deviceText = "";
   let saves = 0;                     // lets a slow poll notice it is out of date
   let saving = Promise.resolve();    // changes are sent one at a time
   const KEN_BURNS_MAX_PHOTOS = 20; // larger grids turn Ken Burns off, to stay smooth
   const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
-  const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", lightgrey: "#ccc" };
+  const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", lightgrey: "#ccc", purple: "#3b1e5f", offblack: "#141414" };
   let changesAtOnce = 1;
   const fullscreenButton = document.getElementById("menuFullscreen");
   const stage = document.getElementById("stage");
@@ -199,6 +199,9 @@
       showSlider(input);
     }
 
+    const theme = ["day", "night"].includes(pick("theme")) ? pick("theme") : "auto";
+    Theme.set(theme);
+    document.getElementById("menuTheme").value = theme;
     const kenBurnsMenu = document.getElementById("menuKenBurns");
     kenBurnsMenu.value = kenBurns;
     kenBurnsMenu.disabled = tooMany;

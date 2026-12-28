@@ -32,6 +32,7 @@ type Settings struct {
 	Order      string  `json:"order"`
 	Transition string  `json:"transition"`
 	Background string  `json:"background"`
+	Theme      string  `json:"theme"` // day, night or auto
 	KenBurns   string  `json:"kenburns"`
 	Fit        string  `json:"fit"`
 	Refresh    int     `json:"refresh"`
@@ -61,6 +62,7 @@ func defaultSettings() Settings {
 		Background: strings.ToLower(getenv("BACKGROUND", "black")),
 		KenBurns:   strings.ToLower(getenv("KEN_BURNS", "medium")),
 		Fit:        "contain",
+		Theme:      "auto",
 		Refresh:    60,
 		Resize:     "compressed",
 		CacheMB:    1024,
@@ -90,7 +92,8 @@ func defaultSettings() Settings {
 
 var (
 	transitions    = []string{"random", "fade", "slide", "slide-right", "slide-up", "zoom", "wipe", "none"}
-	backgrounds    = []string{"black", "white", "darkgrey", "lightgrey", "blur"}
+	backgrounds    = []string{"black", "white", "darkgrey", "lightgrey", "purple", "offblack", "blur"}
+	themes         = []string{"auto", "day", "night"}
 	borderColors   = []string{"black", "white", "darkgrey", "lightgrey"}
 	kenBurnsLevels = []string{"off", "subtle", "medium", "strong", "extreme"}
 	fits           = []string{"contain", "cover"}
@@ -148,6 +151,7 @@ func (s Settings) validate() error {
 		return errors.New("unknown border color")
 	case !slices.Contains(transitions, s.Transition),
 		!slices.Contains(backgrounds, s.Background),
+		!slices.Contains(themes, s.Theme),
 		!slices.Contains(kenBurnsLevels, s.KenBurns),
 		!slices.Contains(fits, s.Fit),
 		!slices.Contains(orders, s.Order),

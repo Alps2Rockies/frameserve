@@ -89,6 +89,8 @@
       if (document.activeElement !== nameInput || switched) nameInput.value = device?.name ?? "";
       fill();
     }
+    // This page follows the look of the screen it is open on.
+    if (id && id === mine) Theme.set(device.settings.theme ?? serverConfig.theme);
     const entry = list.find(d => d.id === id);
     deviceStatus.textContent = entry
       ? `Last used ${new Date(entry.lastseen * 1000).toLocaleString()}.`
@@ -190,6 +192,7 @@
         device = reply;
         shownText = JSON.stringify(reply);
         dirty = false;
+        if (device.id === Devices.myId()) Theme.set(settings.theme);
       } catch (err) {
         result.textContent = "Not saved: " + (err.message || "could not reach the server.");
         return;

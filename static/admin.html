@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Frameserve · Settings</title>
   <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="stylesheet" href="/static/info.css?v=39" />
+  <link rel="stylesheet" href="/static/info.css?v=40" />
 </head>
 <body>
   <form id="settings" class="wrap">
@@ -25,7 +25,6 @@
       <h2>Photos</h2>
       <label class="slider"><span>Horizontal photos: <output></output></span><input type="range" name="count" min="1" max="16" step="1"></label>
       <label class="slider"><span>Vertical photos: <output></output></span><input type="range" name="rows" min="1" max="16" step="1"></label>
-      <p class="muted">The largest grid is 16 × 8 or 8 × 16. With 1 vertical photo, only upright photos sit side by side. With 2 or more, all photos fill the grid.</p>
       <label class="slider"><span>Photos changed at once: <output></output></span><input type="range" name="changes" min="0" max="30" step="1"></label>
       <label class="slider"><span>Image Rotate Time: <output></output></span><input type="range" name="seconds" min="0.1" max="5" step="0.1"></label>
       <label class="slider"><span>Image Transition Time: <output></output></span><input type="range" name="duration" min="0" max="5" step="0.1"></label>
@@ -36,9 +35,10 @@
     </div>
     <div class="card">
       <h2>Appearance</h2>
-      <p class="muted">Ken Burns turns off by itself when more than 20 photos are on screen.</p>
-      <div class="pair"><label>Ken Burns<select name="kenburns"><option value="off">Off</option><option value="subtle">Subtle</option><option value="medium">Medium</option><option value="strong">Strong</option><option value="extreme">Extreme</option></select></label><label>Background<select name="background"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option><option value="blur">Blur</option></select></label></div>
-      <div class="pair"><label>Photo fit<select name="fit"><option value="contain">Show whole photo</option><option value="cover">Fill the space (crops)</option></select></label><label class="check"><input type="checkbox" name="hud">Show status overlay</label></div>
+      <label>Day / Night<select name="theme"><option value="auto">Auto (follow the device)</option><option value="day">Day</option><option value="night">Night</option></select></label>
+      <p class="muted">Ken Burns turns off when more than 20 photos are on screen.</p>
+      <div class="pair"><label>Ken Burns<select name="kenburns"><option value="off">Off</option><option value="subtle">Subtle</option><option value="medium">Medium</option><option value="strong">Strong</option><option value="extreme">Extreme</option></select></label><label>Background<select name="background"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option><option value="purple">Purple</option><option value="offblack">Off Black</option><option value="blur">Blur</option></select></label></div>
+      <div class="pair"><label>Photo fit<select name="fit"><option value="contain">Full Photo</option><option value="cover">Crop/Fill Space</option></select></label><label class="check"><input type="checkbox" name="hud">Show status overlay</label></div>
       <div class="pair"><label>Crop border (px)<input type="number" name="border" min="0" max="50" step="1" required></label><label>Crop border color<select name="bordercolor"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option></select></label></div>
       <label class="check"><input type="checkbox" name="outer">Outside border around the screen</label>
       <div class="pair"><label>Outside width (px)<input type="number" name="outerwidth" min="0" max="100" step="1" required></label><label>Outside color<select name="outercolor"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option></select></label></div>
@@ -58,7 +58,8 @@
       <span id="result" role="status">Loading…</span>
     </div>
   </form>
-  <script src="/static/device.js?v=39"></script>
-  <script src="/static/admin.js?v=39"></script>
+  <script src="/static/theme.js?v=40"></script>
+  <script src="/static/device.js?v=40"></script>
+  <script src="/static/admin.js?v=40"></script>
 </body>
 </html>

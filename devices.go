@@ -30,7 +30,7 @@ const (
 
 var deviceKeys = []string{"count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
 	"transition", "order", "shuffle", "refresh", "resize", "border", "bordercolor", "outer", "outerwidth",
-	"outercolor", "hud", "awake", "fullscreen"}
+	"outercolor", "hud", "awake", "fullscreen", "theme"}
 
 type device struct {
 	Name     string            `json:"name"`

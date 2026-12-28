@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <link rel="stylesheet" href="/static/styles.css?v=38" />
+  <link rel="stylesheet" href="/static/styles.css?v=40" />
 </head>
 <body>
   <div id="stage" class="stage">
@@ -56,6 +56,8 @@
           <option value="white">White</option>
           <option value="darkgrey">Dark grey</option>
           <option value="lightgrey">Light grey</option>
+          <option value="purple">Purple</option>
+          <option value="offblack">Off Black</option>
           <option value="blur">Blur</option>
         </select>
       </label>
@@ -63,8 +65,8 @@
       <div class="menu-pair">
       <label>Photo fit
         <select id="menuFit" data-key="fit">
-          <option value="contain">Show whole photo</option>
-          <option value="cover">Fill the space (crops)</option>
+          <option value="contain">Full Photo</option>
+          <option value="cover">Crop/Fill Space</option>
         </select>
       </label>
       <label>Image size
@@ -75,6 +77,13 @@
         </select>
       </label>
       </div>
+      <label>Day / Night
+        <select id="menuTheme" data-key="theme">
+          <option value="auto">Auto</option>
+          <option value="day">Day</option>
+          <option value="night">Night</option>
+        </select>
+      </label>
       <div class="menu-pair">
       <button type="button" id="menuFullscreen">Full screen</button>
       <button type="button" id="menuDefault">Use default</button>
@@ -92,7 +101,8 @@
     </div>
   </div>
 
-  <script src="/static/device.js?v=39"></script>
-  <script src="/static/app.js?v=39"></script>
+  <script src="/static/theme.js?v=40"></script>
+  <script src="/static/device.js?v=40"></script>
+  <script src="/static/app.js?v=40"></script>
 </body>
 </html>

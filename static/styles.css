@@ -218,3 +218,14 @@ html, body {
   transition: opacity 600ms, visibility 600ms;
 }
 .cache-banner.show { opacity: 1; visibility: visible; }
+
+/* Day look for the menu and notices. The photos and background are unchanged. */
+[data-theme="day"] .menu,
+[data-theme="day"] .menu-button,
+[data-theme="day"] .hud,
+[data-theme="day"] .cache-banner { color: #151515; background: rgba(245, 245, 247, 0.92); }
+[data-theme="day"] .menu button { color: #151515; background: #e4e4e9; border-color: #aaa; }
+[data-theme="day"] .menu select,
+[data-theme="day"] .menu input:not([type="range"]) { color: #151515; background: #fff; border-color: #aaa; }
+[data-theme="day"] .menu input[type="range"] { accent-color: #1769aa; }
+[data-theme="day"] .menu a { color: #0a5c99; }
