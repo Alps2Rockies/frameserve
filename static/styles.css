@@ -200,3 +200,21 @@ html, body {
 
 .menu-slider { width: 323px; }
 .menu input[type="range"] { padding: 0; border: 0; background: transparent; accent-color: #9ad1ff; cursor: pointer; }
+
+/* Gentle notice while resized copies are being made. */
+.cache-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  padding: 8px 12px;
+  text-align: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms, visibility 600ms;
+}
+.cache-banner.show { opacity: 1; visibility: visible; }

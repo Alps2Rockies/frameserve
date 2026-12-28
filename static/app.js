@@ -655,10 +655,43 @@
     }
   }
 
+  // Shows a banner while the next pictures are held up by the server making
+  // resized copies. Returns a function to call once they are on screen.
+  const banner = document.getElementById("cacheBanner");
+  let bannerHide = null;
+
+  function watchCacheWait() {
+    if (!resizeTo) return () => {};
+    let done = false;
+    let poll = null;
+    const check = async () => {
+      try {
+        const res = await fetch("/api/cache/status", { cache: "no-store" });
+        const { creating } = await res.json();
+        if (!done && creating > 0) {
+          clearTimeout(bannerHide);
+          banner.classList.add("show");
+        }
+      } catch {
+        // no banner if the server can't say
+      }
+      if (!done) poll = setTimeout(check, 1000);
+    };
+    poll = setTimeout(check, 1000); // short waits need no banner
+    return () => {
+      done = true;
+      clearTimeout(poll);
+      clearTimeout(bannerHide);
+      // Linger briefly so it doesn't flicker between slow changes.
+      bannerHide = setTimeout(() => banner.classList.remove("show"), 1500);
+    };
+  }
+
   // step: +1 for next, -1 for previous
   async function show(step) {
     if (busy || !photos.length) return;
     busy = true;
+    const stopWaiting = watchCacheWait();
     try {
       if (step < 0) {
         if (pos <= 0) return;
@@ -676,6 +709,7 @@
       await render(history[pos]);
       preloadAhead();
     } finally {
+      stopWaiting();
       busy = false;
     }
   }

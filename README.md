@@ -106,6 +106,8 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Outside border** is a separate, optional frame around the screen, with its own width and color.
 
+If pictures are held up while resized copies are being made, a **Waiting on image cache creation** banner appears across the top of the screen.
+
 **Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 1024 MB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
 **Background** can be black, white, dark grey, light grey or blur.
@@ -186,6 +188,7 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 | `/api/photos` | List of photos |
 | `/admin` | Settings page |
 | `/api/cache` | Cache size (GET), clear it (POST) |
+| `/api/cache/status` | Number of resized copies being made |
 | `/api/config` | Current settings |
 | `/api/settings` | Save settings (POST) |
 | `/photos/<path>` | Image files |
