@@ -24,7 +24,6 @@ type Settings struct {
 	Border     int     `json:"border"`   // pixels between photos
 	Outer      bool    `json:"outer"`    // border around the screen edge
 	OuterWidth int     `json:"outerwidth"`
-	OuterCol   string  `json:"outercolor"`
 	Seconds    float64 `json:"seconds"`
 	Shuffle    bool    `json:"shuffle"`
 	Single     *bool   `json:"single,omitempty"` // older setting; false now means Changes 0
@@ -52,7 +51,6 @@ func defaultSettings() Settings {
 		Changes:    1,
 		Border:     8,
 		OuterWidth: 20,
-		OuterCol:   "black",
 		Seconds:    min(float64(envInt("SLIDE_SECONDS", 5, 1, 3600)), maxSeconds),
 		Shuffle:    envBool("SHUFFLE", true),
 		Order:      "mtime_desc",
@@ -92,7 +90,6 @@ var (
 	transitions    = []string{"random", "standard", "fade-zoom", "zoom", "slide", "wipe", "fade", "color-reveal", "none"}
 	backgrounds    = []string{"blur", "black", "offblack", "darkgrey", "grey", "lightgrey", "white"}
 	themes         = []string{"auto", "day", "night"}
-	borderColors   = []string{"black", "white", "darkgrey", "lightgrey"}
 	kenBurnsLevels = []string{"off", "subtle", "medium", "strong", "extreme"}
 	fits           = []string{"contain", "cover"}
 	orders         = []string{"mtime_desc", "mtime_asc", "name_asc", "name_desc"}
@@ -141,8 +138,6 @@ func (s Settings) validate() error {
 		return errors.New("photos changed at once must be All (0) to 20")
 	case s.OuterWidth < 0 || s.OuterWidth > 100:
 		return errors.New("outside border width must be 0 to 100")
-	case !slices.Contains(borderColors, s.OuterCol):
-		return errors.New("unknown outside border color")
 	case s.Border < 0 || s.Border > 50:
 		return errors.New("border width must be 0 to 50")
 	case !slices.Contains(transitions, s.Transition),

@@ -175,7 +175,7 @@ html, body {
 /* Optional border around the screen edge. */
 .slide {
   box-sizing: border-box;
-  border: var(--outer, 0px) solid var(--outer-color, #000);
+  border: var(--outer, 0px) solid var(--frame, #000);
 }
 
 /* Lets the outgoing screen show through while new photos animate in. */

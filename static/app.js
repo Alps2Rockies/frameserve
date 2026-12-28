@@ -6,7 +6,7 @@
 
   // Each screen keeps its own settings, changed in the on-screen menu or on
   // /admin. /api/config supplies the starting values, and URL options override both:
-  // count (horizontal), rows (vertical), changes, border, outer, outerwidth, outercolor, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
+  // count (horizontal), rows (vertical), changes, border, outer, outerwidth, duration, seconds, shuffle, single, order, transition, bg, kenburns, fit,
   // refresh, hud, awake, fullscreen, resize, theme.
 
   // Each effect animates the incoming slide over the outgoing one.
@@ -92,7 +92,7 @@
   // This device's choices, made in the on-screen menu or on /admin.
   const SETTING_KEYS = ["count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
     "transition", "order", "shuffle", "refresh", "resize", "border", "outer", "outerwidth",
-    "outercolor", "hud", "awake", "fullscreen", "theme"];
+    "hud", "awake", "fullscreen", "theme"];
   let device = { id: "", settings: {} };
   let deviceText = "";
   let saves = 0;                     // lets a slow poll notice it is out of date
@@ -268,7 +268,6 @@
     stage.style.setProperty("--frame", COLORS[background] || "#000");
     stage.style.setProperty("--border", border + "px");
     stage.style.setProperty("--outer", (bool("outer", false) ? clampInt(pick("outerwidth"), 20, 0, 100) : 0) + "px");
-    stage.style.setProperty("--outer-color", COLORS[pick("outercolor")] || "#000");
     document.getElementById("menuTransition").value = transition;
     document.getElementById("menuFit").value = fit === "cover" ? "cover" : "contain";
 
