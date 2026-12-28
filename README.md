@@ -13,7 +13,7 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
 - **Better shuffle:** photos already shown are remembered in the browser, even across reloads, to cut down on repeats.
-- **Random transitions:** fades, slides, wipes, flips, spins and more. When several photos change together, each gets a different one.
+- **Transitions:** choose a group on the settings page. **Random All** uses all 33 effects, **Random Standard** the original 23, and there are **Fade & Zoom**, **Zoom**, **Slide**, **Wipe**, **Fade**, **Color reveal** and **None**. When several photos change together, each gets a different effect if the group has enough.
 - **Blurred background:** optional, instead of black.
 - **Ken Burns effect:** a slow zoom and pan on each photo.
 - **Click or tap to navigate:** right half for forward, left half for back.
@@ -130,7 +130,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `seconds` (rotate time) | `0.1` to `5` |
 | `shuffle` | `1` or `0` |
 | `kenburns` | same values as `KEN_BURNS` |
-| `transition` | same values as `TRANSITION` |
+| `transition` | `random` (all), `standard`, `fade-zoom`, `zoom`, `slide`, `wipe`, `fade`, `color-reveal`, `none`, or one effect such as `spin` |
 | `bg` | `black`, `white`, `darkgrey`, `lightgrey`, `purple`, `offblack`, `blur` |
 | `theme` | `auto`, `day`, `night` |
 | `changes` | `all`, or `1` to `20` |

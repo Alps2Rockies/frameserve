@@ -91,7 +91,7 @@ func defaultSettings() Settings {
 }
 
 var (
-	transitions    = []string{"random", "fade", "slide", "slide-right", "slide-up", "zoom", "wipe", "none"}
+	transitions    = []string{"random", "standard", "fade-zoom", "zoom", "slide", "wipe", "fade", "color-reveal", "none"}
 	backgrounds    = []string{"black", "white", "darkgrey", "lightgrey", "purple", "offblack", "blur"}
 	themes         = []string{"auto", "day", "night"}
 	borderColors   = []string{"black", "white", "darkgrey", "lightgrey"}
@@ -191,6 +191,9 @@ func newStore(dir string) *store {
 			saved.Resize = "off"
 		}
 		saved.ThumbAt = nil
+		if saved.Transition == "slide-right" || saved.Transition == "slide-up" {
+			saved.Transition = "slide"
+		}
 		// Earlier versions allowed larger grids.
 		saved.Count, saved.Rows = min(saved.Count, maxSide), min(saved.Rows, maxSide)
 		if saved.Count > maxShort && saved.Rows > maxShort {

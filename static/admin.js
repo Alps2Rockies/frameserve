@@ -56,6 +56,7 @@
       const own = f.name === "cachemb" ? null : stored(f.name);
       const value = own ?? serverConfig[f.name];
       if (f.type === "checkbox") f.checked = String(value) === "true" || value === "1";
+      else if (f.name === "transition" && (value === "slide-right" || value === "slide-up")) f.value = "slide";
       else f.value = value === "all" ? 0 : value;
     }
     const { count, rows } = form.elements;

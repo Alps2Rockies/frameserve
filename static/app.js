@@ -41,6 +41,49 @@
     grow: appear("scale(0.1)"),
     "blur-in": appear("none", { filter: "blur(24px)" }),
   });
+  // The effects above are "Random Standard". These were added later.
+  const STANDARD = Object.keys(EFFECTS);
+  const at = (offset, frame) => ({ ...frame, offset });
+  const hinge = (start, transformOrigin) => from(
+    { opacity: 0, transform: start, transformOrigin },
+    { opacity: 1, transform: "perspective(900px) rotate(0deg)", transformOrigin });
+  // Six horizontal strips that open downwards, drawn as one shape.
+  const blinds = (open) => `polygon(${[0, 1, 2, 3, 4, 5].map((i) => {
+    const top = (i * 100) / 6;
+    const bottom = top + (open ? 100 / 6 + 0.2 : 0); // a little overlap hides seams
+    return `0% ${top}%, 100% ${top}%, 100% ${bottom}%, 0% ${bottom}%`;
+  }).join(", ")})`;
+  Object.assign(EFFECTS, {
+    "bounce-in": [{ opacity: 0, transform: "scale(0.3)" }, at(0.6, { opacity: 1, transform: "scale(1.08)" }),
+      at(0.8, { transform: "scale(0.96)" }), { opacity: 1, transform: "scale(1)" }],
+    "drop-in": [{ transform: "translateY(-100%)" }, at(0.65, { transform: "translateY(0)" }),
+      at(0.82, { transform: "translateY(-7%)" }), { transform: "translateY(0)" }],
+    "door-swing": hinge("perspective(900px) rotateY(-90deg)", "0% 50%"),
+    "page-turn": hinge("perspective(900px) rotateY(75deg) rotate(20deg)", "100% 100%"),
+    "diagonal-wipe": clip("polygon(0% 0%, 0% 0%, 0% 0%)", "polygon(0% 0%, 200% 0%, 0% 200%)"),
+    "iris-corner": clip("circle(0% at 0% 0%)", "circle(150% at 0% 0%)"),
+    flash: [{ opacity: 0, filter: "brightness(6)" }, at(0.3, { opacity: 1, filter: "brightness(4)" }),
+      { opacity: 1, filter: "brightness(1)" }],
+    "color-reveal": [{ opacity: 0, filter: "grayscale(1)" }, at(0.35, { opacity: 1, filter: "grayscale(1)" }),
+      { opacity: 1, filter: "grayscale(0)" }],
+    twirl: appear("rotate(-90deg) scale(0.6)"),
+    blinds: clip(blinds(false), blinds(true)),
+  });
+
+  // What each choice on the settings page draws from.
+  const ZOOMS = ["zoom", "zoom-out", "grow", "blur-in"];
+  const GROUPS = {
+    random: Object.keys(EFFECTS), // "Random All"
+    standard: STANDARD,
+    "fade-zoom": ["fade", ...ZOOMS],
+    zoom: ZOOMS,
+    slide: ["slide", "slide-right", "slide-up", "slide-down", "slide-corner", "slide-corner-up"],
+    wipe: ["wipe", "wipe-left", "wipe-up", "wipe-down", "split-wide", "split-tall", "circle", "diamond"],
+    fade: ["fade"],
+    "color-reveal": ["color-reveal"],
+  };
+  // Single choices from earlier versions that are now part of a group.
+  const OLD_CHOICES = { "slide-right": "slide", "slide-up": "slide" };
   let lastEffect = "";
 
   const params = new URLSearchParams(location.search);
@@ -294,8 +337,11 @@
   }
 
   function validTransition(v) {
-    const s = (v || "").toLowerCase().trim();
-    return (s === "none" || s === "random" || Object.prototype.hasOwnProperty.call(EFFECTS, s)) ? s : "random";
+    let s = (v || "").toLowerCase().trim();
+    s = OLD_CHOICES[s] || s;
+    // A single effect can still be named in the URL, e.g. ?transition=spin.
+    const known = s === "none" || Object.hasOwn(GROUPS, s) || Object.hasOwn(EFFECTS, s);
+    return known ? s : "random";
   }
 
   const currentSlide = () => (active === "A" ? slideA : slideB);
@@ -608,10 +654,12 @@
   // One effect per changing photo. In random mode they are all different
   // until every effect has been used.
   function pickEffects(n) {
-    if (transition !== "random") return Array(n).fill(EFFECTS[transition]);
+    if (transition === "none") return Array(n).fill(undefined);
+    const group = GROUPS[transition] || [transition];
     const names = [];
     while (names.length < n) {
-      const pool = Object.keys(EFFECTS).filter(name => name !== lastEffect);
+      let pool = group.filter(name => name !== lastEffect);
+      if (!pool.length) pool = [...group]; // a group of one
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
