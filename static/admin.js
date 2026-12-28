@@ -19,15 +19,25 @@
   }
   // The grid is at most 16 by 8 either way.
   const PARTNER = { count: "rows", rows: "count" };
+  // Photos changed at once can't exceed the frames on screen (across × down).
+  function pullChanges() {
+    const { count, rows, changes } = form.elements;
+    const frames = Number(count.value) * Number(rows.value);
+    if (Number(changes.value) > frames) changes.value = frames;
+    showSlider(changes);
+  }
   for (const f of sliders) {
     f.addEventListener("input", () => {
       showSlider(f);
+      if (f.name === "changes") pullChanges();
       const other = form.elements[PARTNER[f.name]];
       if (other && Number(f.value) > 8 && Number(other.value) > 8) {
         other.value = 8;
         showSlider(other);
       }
     });
+    // On release, so dragging past a small number doesn't pull it down.
+    if (PARTNER[f.name]) f.addEventListener("change", pullChanges);
   }
 
   function stored(name) {
@@ -48,6 +58,7 @@
       else rows.value = 8;
     }
     sliders.forEach(showSlider);
+    pullChanges();
   }
 
   async function load() {

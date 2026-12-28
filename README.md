@@ -100,7 +100,7 @@ Screen settings are saved in the browser, so clearing its site data resets them,
 
 Older variables such as `IMAGES_PER_SLIDE` still set the starting values until you first save.
 
-**Photos changed at once** is a slider from **All** to 30. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
+**Photos changed at once** is a slider from **All** to 30. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
 **Border between photos** applies when photo fit is **Fill the space**, and never goes around the outside. Set the width to 0 for none.
 

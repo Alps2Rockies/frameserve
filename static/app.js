@@ -109,6 +109,7 @@
     // 0 (or "all") changes the whole screen.
     const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue(STORE.changes) ?? cfg.changes : 0);
     let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 30);
+    n = Math.min(n, total); // never more than the frames on screen
     single = n > 0;
     changesAtOnce = Math.max(1, n);
     kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue(STORE.kenburns) ?? cfg.kenburns);
@@ -905,9 +906,19 @@
       return other && Number(input.value) > 8 && Number(other.value) > 8 ? other : null;
     };
     const pulled = new Set();
+    // Photos changed at once can't exceed the frames on screen (across × down).
+    const pullChanges = () => {
+      const [across, down, changes] = ["count", "rows", "changes"].map(k => sliders.find(s => s.dataset.key === k));
+      const frames = Number(across.value) * Number(down.value);
+      if (Number(changes.value) <= frames) return false;
+      changes.value = frames;
+      showSlider(changes);
+      return true;
+    };
     for (const input of sliders) {
       input.addEventListener("input", () => { // while dragging
         showSlider(input);
+        if (input.dataset.key === "changes") pullChanges();
         const other = partner(input);
         if (!other) return;
         other.value = 8;
@@ -918,10 +929,11 @@
     menu.addEventListener("change", async (e) => {
       const { key } = e.target.dataset;
       if (!key) return;
+      if ((key === "count" || key === "rows") && pullChanges()) pulled.add("changes");
       try {
         localStorage.setItem(STORE[key], e.target.value);
         for (const name of pulled) {
-          localStorage.setItem(STORE[name], "8");
+          localStorage.setItem(STORE[name], sliders.find(s => s.dataset.key === name).value);
           params.delete(name);
         }
       } catch {
