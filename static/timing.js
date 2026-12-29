@@ -2,7 +2,7 @@
 // photos from how long each one stays and how many change at once.
 const Timing = (() => {
   // The steps of the "Time each photo stays" slider, in seconds.
-  const STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 90, 120, 180, 240, 300];
+  const STEPS = Array.from({ length: 60 }, (_, i) => i + 1);
   const FASTEST = 0.2; // shortest time between changes
 
   // The closest step, by ratio.
@@ -29,7 +29,7 @@ const Timing = (() => {
   }
 
   function time(seconds) {
-    if (seconds >= 60) return `${Number((seconds / 60).toFixed(1))} min`;
+    if (seconds > 90) return `${Number((seconds / 60).toFixed(1))} min`;
     return `${Number(seconds.toFixed(seconds < 10 ? 1 : 0))} s`;
   }
 

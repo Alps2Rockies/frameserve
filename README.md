@@ -9,7 +9,7 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 ## What's changed in this fork
 
 - **Photo grids:** up to 20 × 10 or 10 × 20.
-- **Simple timing:** choose how long each photo stays, from 1 second to 5 minutes.
+- **Simple timing:** choose how long each photo stays, from 1 to 60 seconds.
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
 - **Better shuffle:** photos already shown are remembered in the browser, even across reloads, to cut down on repeats.
@@ -108,7 +108,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Let photos take two frames** is on to start with. With tall frames, a wide photo takes two side by side. With wide frames, a tall photo takes two, one above the other. With square frames, or when this is off, every photo takes one.
 
-**Time each photo stays** runs from 1 second to 5 minutes. How often photos change is worked out from it: with 20 photos on screen, 2 changed at once and 30 seconds each, 2 photos change every 3 seconds. The shortest time between changes is 0.2 seconds, so a large grid may say "at least". Raise **Photos changed at once** to go faster.
+**Time each photo stays** runs from 1 to 60 seconds. How often photos change is worked out from it: with 20 photos on screen, 2 changed at once and 30 seconds each, 2 photos change every 3 seconds. The shortest time between changes is 0.2 seconds, so a large grid may say "at least". Raise **Photos changed at once** to go faster.
 
 **Animation length** is how long a change takes, 0 to 5 seconds, and at most 90% of the time between changes.
 
@@ -136,7 +136,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `shape` (frame shape) | `1:2`, `9:16`, `2:3`, `3:4`, `4:5`, `1:1`, `5:4`, `4:3`, `3:2`, `16:9` or `2:1` (width:height) |
 | `count` (across) | `1` to `20`; `count` and `rows` set an exact grid that does not adjust to the screen, and one left out is 1 |
 | `rows` (down) | `1` to `20`; only one of `count` and `rows` may exceed 10 |
-| `stay` | seconds each photo stays, `1` to `300`, rounded to the nearest slider step |
+| `stay` | seconds each photo stays, `1` to `60` |
 | `duration` | animation length in seconds, `0` to `5` |
 | `seconds` | an exact time between changes, `0.1` to `300`, used instead of `stay` |
 | `shuffle` | `1` or `0` |
