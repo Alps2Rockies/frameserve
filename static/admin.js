@@ -67,7 +67,7 @@
       if (["grid", "shape", "pace"].includes(f.name)) continue; // set together below
       const own = f.name === "cachemb" ? null : stored(f.name);
       let value = own ?? serverConfig[f.name];
-      if (f.name === "resize" && value === "ultra") value = "400"; // the older name
+      if (f.name === "resize" && (value === "ultra" || value === "200")) value = "400"; // earlier choices
       if (f.type === "checkbox") f.checked = String(value) === "true" || value === "1";
       else if (f.name === "transition" && (value === "slide-right" || value === "slide-up")) f.value = "slide";
       else if (f.name === "kenburns") f.value = Math.max(0, KEN_BURNS.indexOf(value));

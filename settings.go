@@ -34,7 +34,7 @@ type Settings struct {
 	KenBurns   string  `json:"kenburns"`
 	Fit        string  `json:"fit"`
 	Refresh    int     `json:"refresh"`
-	Resize     string  `json:"resize"`            // off, compressed, 400 or 200 (ultra is an older name for 400)
+	Resize     string  `json:"resize"`            // off, compressed or 400 (200 and ultra are earlier choices, now 400)
 	CacheMB    int     `json:"cachemb"`           // most disk space for resized copies
 	ThumbAt    *int    `json:"thumbat,omitempty"` // older setting; 0 now means Resize "off"
 	HUD        bool    `json:"hud"`

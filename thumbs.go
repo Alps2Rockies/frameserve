@@ -28,8 +28,7 @@ import (
 // Originals are only ever read.
 const (
 	thumbSide      = 800       // longest side in compressed mode, in pixels
-	xtraSide       = 400       // and in Xtra Compressed
-	ultraSide      = 200       // and in Ultra Compressed
+	ultraSide      = 400       // and in Ultra Compressed
 	thumbQuality   = 85        // JPEG quality
 	thumbMaxPixels = 100 << 20 // bigger originals are served as they are
 	thumbWorkers   = 2         // photos resized at the same time
@@ -64,10 +63,7 @@ func newThumbnailer(dir string, limit func() int64) *thumbnailer {
 // serve sends a resized copy of the photo, or the original if it needs none.
 func (t *thumbnailer) serve(w http.ResponseWriter, r *http.Request, full string, fi os.FileInfo) {
 	side := thumbSide
-	switch r.URL.Query().Get("size") {
-	case strconv.Itoa(xtraSide):
-		side = xtraSide
-	case strconv.Itoa(ultraSide):
+	if r.URL.Query().Get("size") == strconv.Itoa(ultraSide) {
 		side = ultraSide
 	}
 	sum := sha256.Sum256(fmt.Appendf(nil, "%s|%d|%d|%d", full, fi.Size(), fi.ModTime().UnixNano(), side))
