@@ -1,7 +1,7 @@
 // Shared by the slideshow and the settings page. Works out how often photos
 // change, and how long a change takes, from how many should change in 10 seconds.
 const Timing = (() => {
-  const MOST = 150;
+  const MOST = 250;
   const START = 2; // used if a value can't be read
   function limit(pace) {
     const n = pace === "" ? NaN : Number(pace);
@@ -12,7 +12,7 @@ const Timing = (() => {
   const between = (pace, photos) => 10 * photos / limit(pace);
 
   // Seconds a change takes: 2 at 1 photo in 10 seconds, shrinking gradually to 0.5
-  // at 50 and 0.3 at 150. Changes in different frames overlap, but a frame always
+  // at 50, 0.3 at 150 and 0.18 at 250. Changes in different frames overlap, but a frame always
   // settles before its own turn comes again.
   function transition(every, onScreen, photos) {
     const rate = Math.max(1, Math.min(MOST, 10 / every));

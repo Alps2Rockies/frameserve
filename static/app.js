@@ -826,7 +826,7 @@
   const ahead = new Map(); // url -> Image, kept so it stays in memory
   function preloadAhead() {
     if (seconds >= 1) return ahead.clear();
-    const next = queue.slice(0, 32);
+    const next = queue.slice(0, Math.max(32, Math.ceil(2 / seconds))); // at least two seconds ahead
     const keep = new Set(next.map(source));
     for (const url of [...ahead.keys()]) if (!keep.has(url)) ahead.delete(url);
     for (const p of next) {
