@@ -99,7 +99,7 @@ var (
 
 // Limits of the sliders.
 const (
-	maxSide     = 24 // photos across or down
+	maxSide     = 22 // photos across or down
 	maxShort    = 12 // ...but only one direction may exceed this
 	minCacheMB  = 50
 	maxCacheMB  = 100000
@@ -123,11 +123,11 @@ func allowedChanges(n int) int {
 func (s Settings) validate() error {
 	switch {
 	case s.Count < 1 || s.Count > maxSide:
-		return errors.New("horizontal photos must be 1 to 24")
+		return errors.New("horizontal photos must be 1 to 22")
 	case s.Rows < 1 || s.Rows > maxSide:
-		return errors.New("vertical photos must be 1 to 24")
+		return errors.New("vertical photos must be 1 to 22")
 	case s.Count > maxShort && s.Rows > maxShort:
-		return errors.New("the largest grid is 24 by 12 or 12 by 24")
+		return errors.New("the largest grid is 22 by 12 or 12 by 22")
 	case s.CacheMB < minCacheMB || s.CacheMB > maxCacheMB:
 		return errors.New("cache size must be 50 to 100000 MB")
 	case s.Duration < 0 || s.Duration > maxDuration:

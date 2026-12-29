@@ -1,7 +1,7 @@
 // Shared by the slideshow and the settings page. Works out how many photos fit
 // across and down from the grid size, the frame shape and the screen.
 const Grid = (() => {
-  const MAX = 24;   // photos across or down...
+  const MAX = 22;   // photos across or down...
   const SHORT = 12; // ...but only one direction may exceed this
   // Width divided by height, from tall to wide. The slider counts from the middle.
   const SHAPES = [["1:2", 1 / 2], ["9:16", 9 / 16], ["2:3", 2 / 3], ["3:4", 3 / 4], ["4:5", 4 / 5],
