@@ -346,7 +346,7 @@
 
   let photos = [];
   let queue = [];     // photos still to show in this cycle
-  let history = [];   // slides already shown (1 to 200 photos each)
+  let history = [];   // slides already shown (1 to 288 photos each)
   let pos = -1;       // current position in history
   let busy = false;
   const orientations = new Map(); // url -> promise of "tall", "wide" or "square"

@@ -8,7 +8,7 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 
 ## What's changed in this fork
 
-- **Photo grids:** up to 20 × 10 or 10 × 20.
+- **Photo grids:** up to 24 × 12 or 12 × 24.
 - **Simple timing:** one slider for how many photos change in 10 seconds, from 1 to 400.
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
@@ -130,10 +130,10 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 
 | Option | Values |
 |---|---|
-| `grid` (grid size) | `1` to `20`, photos along the longer side of the grid |
+| `grid` (grid size) | `1` to `24`, photos along the longer side of the grid |
 | `shape` (frame shape) | `1:2`, `9:16`, `2:3`, `3:4`, `4:5`, `1:1`, `5:4`, `4:3`, `3:2`, `16:9` or `2:1` (width:height) |
-| `count` (across) | `1` to `20`; `count` and `rows` set an exact grid that does not adjust to the screen, and one left out is 1 |
-| `rows` (down) | `1` to `20`; only one of `count` and `rows` may exceed 10 |
+| `count` (across) | `1` to `24`; `count` and `rows` set an exact grid that does not adjust to the screen, and one left out is 1 |
+| `rows` (down) | `1` to `24`; only one of `count` and `rows` may exceed 12 |
 | `pace` | photos changed in 10 seconds, `1` to `400` |
 | `duration` | an exact length for each change in seconds, `0` to `5` |
 | `seconds` | an exact time between changes, `0.1` to `300`, used instead of `pace` |
