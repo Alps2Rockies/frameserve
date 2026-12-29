@@ -9,7 +9,7 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 ## What's changed in this fork
 
 - **Photo grids:** up to 20 × 10 or 10 × 20.
-- **Simple timing:** one slider for how many photos change in 10 seconds, from 1 to 50.
+- **Simple timing:** one slider for how many photos change in 10 seconds, from 1 to 150.
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
 - **Better shuffle:** photos already shown are remembered in the browser, even across reloads, to cut down on repeats.
@@ -110,7 +110,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Let photos take two frames** is on to start with. With tall frames, a wide photo takes two side by side. With wide frames, a tall photo takes two, one above the other. With square frames, or when this is off, every photo takes one.
 
-**Photos changed in 10 seconds** runs from 1 to 50, with one slower step at the start, **½**: one photo every 20 seconds. Photos change one at a time, evenly spaced. Each change takes 3 seconds at the slowest step and 2 seconds at 1, shortening gradually to 0.5 seconds at 50, so changes in different frames overlap at faster settings. With only a few photos on screen, changes are shorter, so each photo settles before it is replaced.
+**Photos changed in 10 seconds** runs from 1 to 150. Photos change one at a time, evenly spaced. Each change takes 2 seconds at 1, shortening gradually to 0.5 seconds at 50 and 0.3 seconds at 150, so changes in different frames overlap at faster settings. With only a few photos on screen, changes are shorter, so each photo settles before it is replaced.
 
 **Border between photos** applies in both photo fit modes, takes the background color (black with Blur), and never goes around the outside. Set the width to 0 for none.
 
@@ -134,7 +134,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `shape` (frame shape) | `1:2`, `9:16`, `2:3`, `3:4`, `4:5`, `1:1`, `5:4`, `4:3`, `3:2`, `16:9` or `2:1` (width:height) |
 | `count` (across) | `1` to `20`; `count` and `rows` set an exact grid that does not adjust to the screen, and one left out is 1 |
 | `rows` (down) | `1` to `20`; only one of `count` and `rows` may exceed 10 |
-| `pace` | photos changed in 10 seconds, `1` to `50`, or `0` for one every 20 seconds |
+| `pace` | photos changed in 10 seconds, `1` to `150` |
 | `duration` | an exact length for each change in seconds, `0` to `5` |
 | `seconds` | an exact time between changes, `0.1` to `300`, used instead of `pace` |
 | `shuffle` | `1` or `0` |

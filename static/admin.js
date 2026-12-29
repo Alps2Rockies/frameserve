@@ -23,7 +23,6 @@
       text = Grid.images(shownGrid(), Grid.doubling(shownGrid(), Number(form.elements.shape.value), Grid.parse(device?.screen), form.elements.twoframes.checked));
     } else if (f.name === "shape") text = Grid.shapeName(value);
     else if (f.name === "kenburns") text = kenBurnsName(value);
-    else if (f.name === "pace") text = Timing.text(value);
     else if (f.name === "border") text = `${value} px`;
     else if (f.name === "outerwidth") text = value ? `${value} px` : "Off";
     f.parentElement.querySelector("output").textContent = text;

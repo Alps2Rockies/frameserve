@@ -138,7 +138,6 @@
     } else if (key === "shape") text = Grid.shapeName(value);
     else if (key === "kenburns") text = kenBurnsName(value);
     else if (key === "border") text = `${value} px`;
-    else if (key === "pace") text = Timing.text(value);
     input.parentElement.querySelector("output").textContent = text;
     // One image fills the screen, so its frame has no shape to choose.
     if (key === "grid") setOff(slider("shape"), value === 1);
@@ -481,8 +480,17 @@
   function markSeen(slide) {
     for (const p of slide) { seen.delete(p.name); seen.add(p.name); }
     queue = queue.filter(p => !slide.some(s => s.name === p.name));
+    seenTimer ??= setTimeout(saveSeen, 2000);
+  }
+
+  // Not on every change: a large library makes a long list, and photos can change many times a second.
+  let seenTimer = null;
+  function saveSeen() {
+    clearTimeout(seenTimer);
+    seenTimer = null;
     try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch {}
   }
+  window.addEventListener("pagehide", () => { if (seenTimer !== null) saveSeen(); });
 
   function refill() {
     queue = photos.slice();
@@ -898,10 +906,16 @@
 
   function startTimer() {
     stopTimer();
+    let due = performance.now() + seconds * 1000;
     const tick = () => {
+      // Still drawing the last change: go as soon as it is done, not a whole turn later.
+      if (busy && !paused) { timer = setTimeout(tick, 5); return; }
       // A change can bring in two photos, or one: keep the total in 10 seconds right.
-      const due = single && justChanged ? justChanged / changesAtOnce : 1;
-      timer = setTimeout(tick, seconds * due * 1000);
+      const share = single && justChanged ? justChanged / changesAtOnce : 1;
+      // Timed from when this change was due, so small delays don't add up. A long one is not made up for.
+      const now = performance.now();
+      due = Math.max(due, now - 100) + seconds * share * 1000;
+      timer = setTimeout(tick, due - now);
       if (!paused) show(1);
     };
     timer = setTimeout(tick, seconds * 1000);
