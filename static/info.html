@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Frameserve · Info</title>
+  <title>Frame-Serve · Info</title>
 
-  <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="apple-touch-icon" href="/static/camera.svg" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg?v=3" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=2" />
   <meta name="theme-color" content="#000000" />
 
-  <link rel="stylesheet" href="/static/info.css" />
+  <link rel="stylesheet" href="/static/info.css?v=40" />
+  <script src="/static/theme.js?v=46"></script>
 </head>
 <body>
   <div class="wrap">
 
     <div class="card">
-      <h1>Frameserve · Info</h1>
+      <h1>Frame-Serve · Info</h1>
       <p class="muted">
-        Frameserve is a “digital photo frame” slideshow served over the web. It reads images from the server’s mounted
+        Frame-Serve is a “digital photo frame” slideshow served over the web. It reads images from the server’s mounted
         <code>/photos</code> directory and displays them one at a time. No gallery. No uploads.
       </p>
 
@@ -31,7 +32,7 @@
     <div class="card">
       <h2>Authentication (optional, long-lived)</h2>
       <p class="muted">
-        If the server is configured with <code>AUTH_TOKEN</code>, you must authenticate to use Frameserve.
+        If the server is configured with <code>AUTH_TOKEN</code>, you must authenticate to use Frame-Serve.
         This is designed for “set it and forget it” devices.
       </p>
       <ol>
@@ -40,7 +41,7 @@
           <code>/?token=YOURTOKEN</code>
         </li>
         <li>
-          Frameserve stores a long-lived cookie (1 year) and redirects you to the same URL without the token.
+          Frame-Serve stores a long-lived cookie (1 year) and redirects you to the same URL without the token.
         </li>
         <li>
           After that, the device stays logged in until cookies are cleared.
@@ -73,7 +74,7 @@
     <div class="card">
       <h2>Querystring parameters</h2>
       <p class="muted">
-        Add these to the slideshow URL, like <code>/?seconds=15&amp;shuffle=1&amp;fit=cover&amp;hud=1</code>.
+        Add these to the slideshow URL, like <code>/?stay=15&amp;shuffle=1&amp;fit=cover&amp;hud=1</code>.
       </p>
 
       <table>
@@ -88,15 +89,15 @@
         <tbody>
           <tr>
             <td><code>count</code></td>
-            <td><code>1</code> to <code>16</code> (also <code>rows</code> 1 to 16, at most 16×8 or 8×16, <code>duration</code> 0 to 5)</td>
+            <td><code>1</code> to <code>20</code> across (also <code>rows</code> 1 to 20 down, at most 20×10 or 10×20; or <code>grid</code> 1 to 20 and <code>shape</code> such as 4:5 to fit the screen, <code>duration</code> 0 to 5)</td>
             <td><code>IMAGES_PER_SLIDE</code></td>
-            <td>Vertical photos side by side on landscape screens. <code>seconds</code> and <code>shuffle</code> also default to the server settings.</td>
+            <td>Vertical photos side by side on landscape screens. <code>stay</code> and <code>shuffle</code> also default to the server settings.</td>
           </tr>
           <tr>
-            <td><code>seconds</code></td>
-            <td>number (0.1..5)</td>
-            <td><code>5</code></td>
-            <td>Time each photo stays on screen before advancing.</td>
+            <td><code>stay</code></td>
+            <td>number (1..60)</td>
+            <td><code>10</code></td>
+            <td>Seconds each photo stays on screen. <code>seconds</code> (0.1..300) sets an exact time between changes instead.</td>
           </tr>
           <tr>
             <td><code>shuffle</code></td>
@@ -152,7 +153,7 @@
           </tr>
           <tr>
             <td><code>transition</code></td>
-            <td><code>random</code>, <code>fade</code>, <code>slide</code>, <code>slide-right</code>, <code>slide-up</code>, <code>zoom</code>, <code>wipe</code>, <code>none</code></td>
+            <td><code>random</code> (all), <code>standard</code>, <code>fade-zoom</code>, <code>zoom</code>, <code>slide</code>, <code>wipe</code>, <code>fade</code>, <code>color-reveal</code>, <code>none</code></td>
             <td><code>TRANSITION</code></td>
             <td>Animation between photos.</td>
           </tr>
@@ -178,8 +179,8 @@
       </table>
 
       <pre><code>/?hud=1
-/?seconds=15&amp;shuffle=1&amp;fit=cover&amp;hud=1
-/?seconds=30&amp;shuffle=0&amp;order=name_asc&amp;refresh=120
+/?stay=15&amp;shuffle=1&amp;fit=cover&amp;hud=1
+/?stay=30&amp;shuffle=0&amp;order=name_asc&amp;refresh=120
 /?awake=0
 /?transition=slide
 /?transition=none</code></pre>
@@ -196,7 +197,7 @@
       </ul>
 
       <p class="muted">
-        Tip: bookmark your favorite slideshow URL with params (e.g. <code>/?seconds=15&amp;shuffle=1&amp;fit=cover</code>).
+        Tip: bookmark your favorite slideshow URL with params (e.g. <code>/?stay=15&amp;shuffle=1&amp;fit=cover</code>).
       </p>
     </div>
 

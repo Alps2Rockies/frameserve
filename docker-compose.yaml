@@ -1,13 +1,13 @@
 services:
-  frameserve:
+  frame-serve:
     build: .
-    image: frameserve-pairs
-    container_name: ${CONTAINER_NAME:-frameserve}
+    image: frame-serve
+    container_name: ${CONTAINER_NAME:-frame-serve}
     ports:
       - "${HOST_PORT:-8080}:80"
     volumes:
       - ./photos:/photos:ro
-      - frameserve-config:/config # saved settings
+      - frameserve-config:/config # saved settings; the old name keeps them after an update
     environment:
       - PORT=${PORT:-80}
       - PHOTOS_DIR=/photos

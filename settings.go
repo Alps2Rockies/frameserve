@@ -19,19 +19,18 @@ import (
 type Settings struct {
 	Count      int     `json:"count"` // columns
 	Rows       int     `json:"rows"`
-	Duration   float64 `json:"duration"` // transition time in seconds
-	Changes    int     `json:"changes"`  // photos replaced at once, 0 = all
-	Border     int     `json:"border"`   // pixels, crop mode only
-	BorderCol  string  `json:"bordercolor"`
-	Outer      bool    `json:"outer"` // border around the screen edge
-	OuterWidth int     `json:"outerwidth"`
-	OuterCol   string  `json:"outercolor"`
+	Duration   float64 `json:"duration"`        // change animation in seconds ("Image Transition Time")
+	Changes    int     `json:"changes"`         // photos replaced at once, 0 = all
+	Border     int     `json:"border"`          // pixels between photos
+	OuterWidth int     `json:"outerwidth"`      // pixels around the screen edge, 0 = off
+	Outer      *bool   `json:"outer,omitempty"` // older setting; false now means OuterWidth 0
 	Seconds    float64 `json:"seconds"`
 	Shuffle    bool    `json:"shuffle"`
 	Single     *bool   `json:"single,omitempty"` // older setting; false now means Changes 0
 	Order      string  `json:"order"`
 	Transition string  `json:"transition"`
 	Background string  `json:"background"`
+	Theme      string  `json:"theme"` // day, night or auto
 	KenBurns   string  `json:"kenburns"`
 	Fit        string  `json:"fit"`
 	Refresh    int     `json:"refresh"`
@@ -41,6 +40,7 @@ type Settings struct {
 	HUD        bool    `json:"hud"`
 	Awake      bool    `json:"awake"`
 	Fullscreen bool    `json:"fullscreen"`
+	TwoFrames  bool    `json:"twoframes"` // whether a photo may take two frames
 }
 
 // Environment variables still work, as the starting values before anything is saved.
@@ -51,9 +51,6 @@ func defaultSettings() Settings {
 		Duration:   0.9,
 		Changes:    1,
 		Border:     8,
-		BorderCol:  "black",
-		OuterWidth: 20,
-		OuterCol:   "black",
 		Seconds:    min(float64(envInt("SLIDE_SECONDS", 5, 1, 3600)), maxSeconds),
 		Shuffle:    envBool("SHUFFLE", true),
 		Order:      "mtime_desc",
@@ -61,11 +58,13 @@ func defaultSettings() Settings {
 		Background: strings.ToLower(getenv("BACKGROUND", "black")),
 		KenBurns:   strings.ToLower(getenv("KEN_BURNS", "medium")),
 		Fit:        "contain",
+		Theme:      "auto",
 		Refresh:    60,
 		Resize:     "compressed",
-		CacheMB:    1024,
+		CacheMB:    4096,
 		Awake:      true,
 		Fullscreen: true,
+		TwoFrames:  true,
 	}
 	if !envBool("ONE_AT_A_TIME", true) {
 		s.Changes = 0
@@ -89,9 +88,9 @@ func defaultSettings() Settings {
 }
 
 var (
-	transitions    = []string{"random", "fade", "slide", "slide-right", "slide-up", "zoom", "wipe", "none"}
-	backgrounds    = []string{"black", "white", "darkgrey", "lightgrey", "blur"}
-	borderColors   = []string{"black", "white", "darkgrey", "lightgrey"}
+	transitions    = []string{"random", "standard", "fade-zoom", "zoom", "slide", "wipe", "fade", "color-reveal", "none"}
+	backgrounds    = []string{"blur", "black", "offblack", "darkgrey", "grey", "lightgrey", "white"}
+	themes         = []string{"auto", "day", "night"}
 	kenBurnsLevels = []string{"off", "subtle", "medium", "strong", "extreme"}
 	fits           = []string{"contain", "cover"}
 	orders         = []string{"mtime_desc", "mtime_asc", "name_asc", "name_desc"}
@@ -100,14 +99,15 @@ var (
 
 // Limits of the sliders.
 const (
-	maxSide     = 16 // photos across or down
-	maxShort    = 8  // ...but only one direction may exceed this
+	maxSide     = 20 // photos across or down
+	maxShort    = 10 // ...but only one direction may exceed this
 	minCacheMB  = 50
 	maxCacheMB  = 100000
 	minSeconds  = 0.1
 	maxSeconds  = 5
 	maxDuration = 5
 	maxChanges  = 30
+	maxBorder   = 20 // pixels, between photos and around the screen
 )
 
 // tenth rounds to one decimal place and keeps the result in range.
@@ -123,11 +123,11 @@ func allowedChanges(n int) int {
 func (s Settings) validate() error {
 	switch {
 	case s.Count < 1 || s.Count > maxSide:
-		return errors.New("horizontal photos must be 1 to 16")
+		return errors.New("horizontal photos must be 1 to 20")
 	case s.Rows < 1 || s.Rows > maxSide:
-		return errors.New("vertical photos must be 1 to 16")
+		return errors.New("vertical photos must be 1 to 20")
 	case s.Count > maxShort && s.Rows > maxShort:
-		return errors.New("the largest grid is 16 by 8 or 8 by 16")
+		return errors.New("the largest grid is 20 by 10 or 10 by 20")
 	case s.CacheMB < minCacheMB || s.CacheMB > maxCacheMB:
 		return errors.New("cache size must be 50 to 100000 MB")
 	case s.Duration < 0 || s.Duration > maxDuration:
@@ -138,16 +138,13 @@ func (s Settings) validate() error {
 		return errors.New("folder re-scan must be 5 to 3600 seconds")
 	case s.Changes < 0 || s.Changes > maxChanges:
 		return errors.New("photos changed at once must be All (0) to 30")
-	case s.OuterWidth < 0 || s.OuterWidth > 100:
-		return errors.New("outside border width must be 0 to 100")
-	case !slices.Contains(borderColors, s.OuterCol):
-		return errors.New("unknown outside border color")
-	case s.Border < 0 || s.Border > 50:
-		return errors.New("border width must be 0 to 50")
-	case !slices.Contains(borderColors, s.BorderCol):
-		return errors.New("unknown border color")
+	case s.OuterWidth < 0 || s.OuterWidth > maxBorder:
+		return errors.New("outside border width must be 0 to 20")
+	case s.Border < 0 || s.Border > maxBorder:
+		return errors.New("border width must be 0 to 20")
 	case !slices.Contains(transitions, s.Transition),
 		!slices.Contains(backgrounds, s.Background),
+		!slices.Contains(themes, s.Theme),
 		!slices.Contains(kenBurnsLevels, s.KenBurns),
 		!slices.Contains(fits, s.Fit),
 		!slices.Contains(orders, s.Order),
@@ -187,6 +184,15 @@ func newStore(dir string) *store {
 			saved.Resize = "off"
 		}
 		saved.ThumbAt = nil
+		if saved.Outer != nil && !*saved.Outer {
+			saved.OuterWidth = 0
+		}
+		saved.Outer = nil
+		// Earlier versions allowed wider borders.
+		saved.Border, saved.OuterWidth = min(saved.Border, maxBorder), min(saved.OuterWidth, maxBorder)
+		if saved.Transition == "slide-right" || saved.Transition == "slide-up" {
+			saved.Transition = "slide"
+		}
 		// Earlier versions allowed larger grids.
 		saved.Count, saved.Rows = min(saved.Count, maxSide), min(saved.Rows, maxSide)
 		if saved.Count > maxShort && saved.Rows > maxShort {
@@ -261,7 +267,7 @@ func registerSettings(mux *http.ServeMux, st *store) {
 			http.Error(w, "invalid settings", http.StatusBadRequest)
 			return
 		}
-		s.Single, s.ThumbAt = nil, nil
+		s.Single, s.ThumbAt, s.Outer = nil, nil, nil
 		if err := s.validate(); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return

@@ -3,54 +3,81 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Frameserve · Settings</title>
-  <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="stylesheet" href="/static/info.css?v=34" />
+  <title>Frame-Serve · Settings</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg?v=3" />
+  <link rel="stylesheet" href="/static/info.css?v=48" />
+  <link rel="stylesheet" href="/static/swatches.css?v=1" />
 </head>
 <body>
   <form id="settings" class="wrap">
-    <div class="card">
-      <h1>Frameserve settings</h1>
-      <p class="muted">These apply only to this screen and match its ☰ menu. URL options still override them.</p>
-      <a class="btn" href="/">Back to slideshow</a>
+    <div class="card card-head">
+      <h1>Frame-Serve settings</h1>
+      <p class="muted">Each device keeps its own settings on the server. Pick one below; a change reaches it within a few seconds.</p>
+      <input type="hidden" name="theme">
     </div>
-    <div class="card">
+    <div class="card card-device">
+      <h2>Device</h2>
+      <label>Settings for<select id="device"></select></label>
+      <div class="pair"><label>Name<input type="text" id="deviceName" maxlength="40" autocomplete="off"></label><button class="btn" type="button" id="rename">Rename</button></div>
+      <div class="pair"><button class="btn" type="button" id="adopt">Use on this screen</button><button class="btn" type="button" id="deleteDevice">Delete device</button></div>
+      <p class="muted" id="deviceStatus" role="status"></p>
+    </div>
+    <div class="card card-photos">
       <h2>Photos</h2>
-      <label class="slider"><span>Horizontal photos: <output></output></span><input type="range" name="count" min="1" max="16" step="1"></label>
-      <label class="slider"><span>Vertical photos: <output></output></span><input type="range" name="rows" min="1" max="16" step="1"></label>
-      <p class="muted">The largest grid is 16 × 8 or 8 × 16. With 1 vertical photo, only upright photos sit side by side. With 2 or more, all photos fill the grid.</p>
+      <label class="slider"><span>Grid size: <output></output></span><input type="range" name="grid" min="1" max="20" step="1"></label>
+      <label class="slider"><span>Frame shape: <output></output></span><input type="range" name="shape" min="-5" max="5" step="1"></label>
+      <label class="check"><input type="checkbox" name="twoframes">Let photos take two frames</label>
+      <p class="muted">Tall frames: wide photos take two side by side. Wide frames: tall photos take two, one above the other. Square frames: every photo takes one.</p>
+      <label class="slider"><span>Time each photo stays: <output></output></span><input type="range" name="stay" min="0" max="59" step="1"></label>
       <label class="slider"><span>Photos changed at once: <output></output></span><input type="range" name="changes" min="0" max="30" step="1"></label>
-      <label class="slider"><span>Image Rotate Time: <output></output></span><input type="range" name="seconds" min="0.1" max="5" step="0.1"></label>
-      <label class="slider"><span>Image Transition Time: <output></output></span><input type="range" name="duration" min="0" max="5" step="0.1"></label>
-      <div class="pair"><label>Transition<select name="transition"><option value="random">Random</option><option value="fade">Fade</option><option value="slide">Slide</option><option value="slide-right">Slide-right</option><option value="slide-up">Slide-up</option><option value="zoom">Zoom</option><option value="wipe">Wipe</option><option value="none">None</option></select></label><label>Folder re-scan (sec)<input type="number" name="refresh" min="5" max="3600" required></label></div>
+      <label class="slider"><span>Animation length: <output></output></span><input type="range" name="duration" min="0" max="5" step="0.1"></label>
+      <div class="pair"><label>Transition<select name="transition"><option value="random">Random All</option><option value="standard">Random Standard</option><option value="fade-zoom">Fade &amp; Zoom</option><option value="zoom">Zoom</option><option value="slide">Slide</option><option value="wipe">Wipe</option><option value="fade">Fade</option><option value="color-reveal">Color reveal</option><option value="none">None</option></select></label><label>Folder re-scan (sec)<input type="number" name="refresh" min="5" max="3600" required></label></div>
       <label>Image size<select name="resize"><option value="off">Original</option><option value="compressed">Compressed (800 px)</option><option value="ultra">Ultra compressed (400 px)</option></select></label>
       <p class="muted">Compressed modes load smaller copies, which is easier on the screen's device. Original photos are never changed.</p>
       <div class="pair"><label class="check"><input type="checkbox" name="shuffle">Shuffle</label><label>Order if not shuffled<select name="order"><option value="mtime_desc">Newest first</option><option value="mtime_asc">Oldest first</option><option value="name_asc">Name A to Z</option><option value="name_desc">Name Z to A</option></select></label></div>
     </div>
-    <div class="card">
+    <div class="card card-look">
       <h2>Appearance</h2>
-      <p class="muted">Ken Burns turns off by itself when more than 20 photos are on screen.</p>
-      <div class="pair"><label>Ken Burns<select name="kenburns"><option value="off">Off</option><option value="subtle">Subtle</option><option value="medium">Medium</option><option value="strong">Strong</option><option value="extreme">Extreme</option></select></label><label>Background<select name="background"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option><option value="blur">Blur</option></select></label></div>
-      <div class="pair"><label>Photo fit<select name="fit"><option value="contain">Show whole photo</option><option value="cover">Fill the space (crops)</option></select></label><label class="check"><input type="checkbox" name="hud">Show status overlay</label></div>
-      <div class="pair"><label>Crop border (px)<input type="number" name="border" min="0" max="50" step="1" required></label><label>Crop border color<select name="bordercolor"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option></select></label></div>
-      <label class="check"><input type="checkbox" name="outer">Outside border around the screen</label>
-      <div class="pair"><label>Outside width (px)<input type="number" name="outerwidth" min="0" max="100" step="1" required></label><label>Outside color<select name="outercolor"><option value="black">Black</option><option value="white">White</option><option value="darkgrey">Dark grey</option><option value="lightgrey">Light grey</option></select></label></div>
+      <p class="muted">Ken Burns turns off when more than 20 photos are on screen.</p>
+      <label class="slider"><span>Ken Burns: <output></output></span><input type="range" name="kenburns" min="0" max="4" step="1"></label>
+      <label>Photo fit<select name="fit"><option value="contain">Full Photo</option><option value="cover">Crop Photo</option></select></label>
+      <div class="swatches" id="backgroundPicker" role="radiogroup" aria-label="Background">
+        <div class="swatch-head"><span>Background</span><span class="swatch-name"></span></div>
+        <div class="swatch-row">
+          <input type="radio" class="swatch swatch-blur" name="background" value="blur" title="Blur" aria-label="Blur">
+          <input type="radio" class="swatch swatch-black" name="background" value="black" title="Black" aria-label="Black">
+          <input type="radio" class="swatch swatch-offblack" name="background" value="offblack" title="Off Black" aria-label="Off Black">
+          <input type="radio" class="swatch swatch-darkgrey" name="background" value="darkgrey" title="Dark grey" aria-label="Dark grey">
+          <input type="radio" class="swatch swatch-grey" name="background" value="grey" title="Grey" aria-label="Grey">
+          <input type="radio" class="swatch swatch-lightgrey" name="background" value="lightgrey" title="Light grey" aria-label="Light grey">
+          <input type="radio" class="swatch swatch-white" name="background" value="white" title="White" aria-label="White">
+        </div>
+      </div>
+      <label class="slider"><span>Border: <output></output></span><input type="range" name="border" min="0" max="20" step="1"></label>
+      <label class="slider"><span>Outside border: <output></output></span><input type="range" name="outerwidth" min="0" max="20" step="1"></label>
+      <label class="check"><input type="checkbox" name="hud">Show status overlay</label>
     </div>
-    <div class="card">
+    <div class="card card-phones">
       <h2>Phones and tablets</h2>
       <div class="pair"><label class="check"><input type="checkbox" name="fullscreen">Fullscreen on first tap</label><label class="check"><input type="checkbox" name="awake">Keep screen on (HTTPS)</label></div>
     </div>
-    <div class="card">
+    <div class="card card-cache">
       <h2>Resized photo cache (server)</h2>
       <div class="pair"><label>Max cache size (MB)<input type="number" name="cachemb" min="50" max="100000" step="1" required></label><button class="btn" type="button" id="clearCache">Clear cache</button></div>
       <p class="muted" id="cacheStatus" role="status"></p>
     </div>
     <div class="card save">
+      <div id="themePicker"></div>
       <button class="btn" type="submit" id="save" disabled>Save</button>
       <button class="btn" type="button" id="useDefault">Use default</button>
+      <a class="btn" href="/">Back to slideshow</a>
       <span id="result" role="status">Loading…</span>
     </div>
   </form>
-  <script src="/static/admin.js?v=36"></script>
+  <script src="/static/theme.js?v=46"></script>
+  <script src="/static/device.js?v=43"></script>
+  <script src="/static/grid.js?v=3"></script>
+  <script src="/static/timing.js?v=2"></script>
+  <script src="/static/admin.js?v=57"></script>
 </body>
 </html>

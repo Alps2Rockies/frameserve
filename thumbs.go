@@ -225,7 +225,17 @@ func (t *thumbnailer) clear() error {
 }
 
 // registerCache adds the cache status and clear endpoints.
-func registerCache(mux *http.ServeMux, t *thumbnailer) {
+func registerCache(mux *http.ServeMux, t *thumbnailer, countPhotos func() int) {
+	// Cheap enough to poll: how many resized photos are being made right now.
+	mux.HandleFunc("/api/cache/status", func(w http.ResponseWriter, r *http.Request) {
+		t.mu.Lock()
+		n := len(t.inflight)
+		t.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(map[string]int{"creating": n})
+	})
+
 	mux.HandleFunc("/api/cache", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
@@ -250,7 +260,7 @@ func registerCache(mux *http.ServeMux, t *thumbnailer) {
 		t.cacheMu.Unlock()
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
-		_ = json.NewEncoder(w).Encode(map[string]int64{"files": int64(len(files)), "bytes": total})
+		_ = json.NewEncoder(w).Encode(map[string]int64{"files": int64(len(files)), "bytes": total, "photos": int64(countPhotos())})
 	})
 }
 

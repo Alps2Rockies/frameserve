@@ -119,6 +119,56 @@ li { margin: 6px 0; }
 #settings .pair > label, #settings .card > label { display: flex; flex-direction: column; align-items: stretch; gap: 3px; margin: 0; }
 #settings label.check { flex-direction: row; align-items: center; gap: 8px; min-height: 36px; }
 #settings .card > label.check { margin-bottom: 4px; }
-#settings select, #settings input[type="number"] { font: inherit; box-sizing: border-box; width: 100%; min-width: 0; height: 36px; padding: 0 8px; color: #fff; background: #111; border: 1px solid #666; border-radius: 8px; }
+#settings select, #settings input[type="text"], #settings input[type="number"] { font: inherit; box-sizing: border-box; width: 100%; min-width: 0; height: 36px; padding: 0 8px; color: #fff; background: #111; border: 1px solid #666; border-radius: 8px; }
 #settings input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; }
 #settings input[type="range"] { width: 100%; height: 36px; margin: 0; accent-color: #9ad1ff; cursor: pointer; }
+#settings .card > label:not(.check) { margin-bottom: 8px; }
+#settings .card > .pair { margin-bottom: 8px; }
+#settings .pair > .btn:first-child { margin: 0; }
+#settings .btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Day look. */
+[data-theme="day"] { color-scheme: light; }
+[data-theme="day"] body { background: #f2f2f4; color: #151515; }
+[data-theme="day"] a { color: #0a5c99; }
+[data-theme="day"] .card { background: #fff; border-color: #d8d8de; }
+[data-theme="day"] .btn { background: #e8e8ec; border-color: #c4c4cc; }
+[data-theme="day"] .btn:hover { background: #dcdce2; }
+[data-theme="day"] th, [data-theme="day"] pre { background: rgba(0, 0, 0, 0.05); }
+[data-theme="day"] th, [data-theme="day"] td { border-bottom-color: rgba(0, 0, 0, 0.1); }
+[data-theme="day"] #settings .btn { color: #151515; }
+[data-theme="day"] #settings select,
+[data-theme="day"] #settings input[type="text"],
+[data-theme="day"] #settings input[type="number"] { color: #151515; background: #fff; border-color: #aaa; }
+[data-theme="day"] #settings input[type="range"] { accent-color: #1769aa; }
+
+/* Day / Night icon on the settings page. */
+#settings .save { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#settings .save > .btn { box-sizing: border-box; height: 36px; margin: 0; padding: 6px 8px; line-height: 22px; }
+#settings .theme-button { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0; padding: 0; color: #fff; background: #333; border: 1px solid #666; border-radius: 8px; cursor: pointer; }
+[data-theme="day"] #settings .theme-button { color: #151515; background: #e8e8ec; border-color: #c4c4cc; }
+
+/* Wide screens: cards side by side, so the page is wider and shorter. */
+@media (min-width: 720px) {
+  #settings { max-width: 860px; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
+    grid-template-areas: "head head" "device look" "photos look" "photos phones" "photos cache" "save save";
+    grid-template-rows: auto auto auto auto 1fr auto; }
+  #settings .card + .card { margin-top: 0; }
+  #settings .card-head { grid-area: head; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  #settings .card-head h1, #settings .card-head p { margin: 0; }
+  #settings .card-head p { flex: 1 1 200px; }
+  #settings .card-device { grid-area: device; }
+  #settings .card-photos { grid-area: photos; }
+  #settings .card-look { grid-area: look; }
+  #settings .card-phones { grid-area: phones; }
+  #settings .card-cache { grid-area: cache; }
+  #settings .save { grid-area: save; }
+  #settings input[type="range"] { height: 24px; }
+  #settings .card > label.slider { margin-bottom: 4px; }
+}
+@media (min-width: 1100px) {
+  #settings { max-width: 1280px; grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "head head head" "device photos look" "phones photos look" "cache photos look" ". photos look" "save save save"; }
+}
+#settings label.off { opacity: 0.45; }
+#settings label.off input { cursor: default; }

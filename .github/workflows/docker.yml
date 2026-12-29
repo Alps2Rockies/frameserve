@@ -1,4 +1,5 @@
 # Builds the Docker image and publishes it to GitHub Container Registry.
+# Also published under the old name, frameserve, so existing containers keep updating.
 # Pushes to main publish :latest; pushes to beta publish :beta.
 name: Publish Docker image
 
@@ -28,7 +29,8 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
+            ghcr.io/alps2rockies/frame-serve:${{ github.ref_name == 'main' && 'latest' || 'beta' }}
+            ghcr.io/alps2rockies/frame-serve:sha-${{ github.sha }}
             ghcr.io/alps2rockies/frameserve:${{ github.ref_name == 'main' && 'latest' || 'beta' }}
-            ghcr.io/alps2rockies/frameserve:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}

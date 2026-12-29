@@ -39,7 +39,7 @@ type PhotosResponse struct {
 }
 
 const (
-	authCookieName = "frameserve_auth"
+	authCookieName = "frameserve_auth" // the old app name: changing it would sign everyone out
 	// 365 days. “Set it and forget it” while still having *some* bounded lifetime.
 	authCookieMaxAgeSeconds = 365 * 24 * 60 * 60
 )
@@ -63,7 +63,7 @@ func main() {
 		log.Fatalf("failed to resolve PHOTOS_DIR: %v", err)
 	}
 
-	log.Printf("Frameserve starting: port=%s photos_dir=%s auth=%v", port, absPhotosDir, authToken != "")
+	log.Printf("Frame-Serve starting: port=%s photos_dir=%s auth=%v", port, absPhotosDir, authToken != "")
 
 	mux := http.NewServeMux()
 
@@ -105,6 +105,7 @@ func main() {
 	configDir := getenv("CONFIG_DIR", "/config")
 	st := newStore(configDir)
 	registerSettings(mux, st)
+	registerDevices(mux, newDeviceStore(configDir))
 
 	// API: list photos
 	mux.HandleFunc("/api/photos", func(w http.ResponseWriter, r *http.Request) {
@@ -141,7 +142,10 @@ func main() {
 		return int64(st.get().CacheMB) << 20
 	})
 	st.saved = func() { go thumbs.prune() } // the size limit may have shrunk
-	registerCache(mux, thumbs)
+	registerCache(mux, thumbs, func() int {
+		photos, _ := scanPhotos(absPhotosDir)
+		return len(photos)
+	})
 	photo := func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
@@ -461,9 +465,9 @@ func unauthorized(w http.ResponseWriter, r *http.Request) {
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>Frameserve · Unauthorized</title>
-  <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="apple-touch-icon" href="/static/camera.svg" />
+  <title>Frame-Serve · Unauthorized</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg?v=3" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=2" />
   <meta name="theme-color" content="#000000" />
   <link rel="stylesheet" href="/static/info.css" />
 </head>
@@ -471,7 +475,7 @@ func unauthorized(w http.ResponseWriter, r *http.Request) {
   <div class="wrap">
     <div class="card">
       <h1>Unauthorized</h1>
-      <p>This Frameserve instance requires a shared access token.</p>
+      <p>This Frame-Serve instance requires a shared access token.</p>
       <p><strong>One-time setup on this device:</strong></p>
       <p>Open this URL once (replace <code>YOURTOKEN</code>):</p>
       <p><code>`+htmlEscape(r.URL.Path)+`?token=YOURTOKEN</code></p>

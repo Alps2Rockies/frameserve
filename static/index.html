@@ -4,20 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 
-  <title>Frameserve</title>
+  <title>Frame-Serve</title>
 
   <!-- App icon / favicon -->
-  <link rel="icon" type="image/svg+xml" href="/static/camera.svg" />
-  <link rel="apple-touch-icon" href="/static/camera.svg" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg?v=3" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=2" />
 
   <!-- Optional: nicer tab color on supported browsers -->
   <meta name="theme-color" content="#000000" />
 
-  <link rel="manifest" href="/static/manifest.json" crossorigin="use-credentials" />
+  <link rel="manifest" href="/static/manifest.json?v=4" crossorigin="use-credentials" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <link rel="stylesheet" href="/static/styles.css?v=33" />
+  <link rel="stylesheet" href="/static/styles.css?v=53" />
+  <link rel="stylesheet" href="/static/swatches.css?v=1" />
 </head>
 <body>
   <div id="stage" class="stage">
@@ -25,46 +26,62 @@
     <div id="slideB" class="slide"></div>
     <button id="menuButton" class="menu-button" type="button" aria-label="Menu">&#9776;</button>
     <div id="menu" class="menu hidden">
-      <label class="menu-slider"><span>Horizontal photos: <output></output></span>
-        <input type="range" data-key="count" min="1" max="16" step="1" />
+      <label class="menu-slider"><span>Grid size: <output></output></span>
+        <input type="range" data-key="grid" min="1" max="20" step="1" />
       </label>
-      <label class="menu-slider"><span>Vertical photos: <output></output></span>
-        <input type="range" data-key="rows" min="1" max="16" step="1" />
+      <label class="menu-slider"><span>Frame shape: <output></output></span>
+        <input type="range" data-key="shape" min="-5" max="5" step="1" />
+      </label>
+      <label class="menu-check" title="Wide photos in tall frames, and tall photos in wide frames">
+        <input type="checkbox" id="menuTwoFrames" data-key="twoframes" />Let photos take two frames
+      </label>
+      <label class="menu-slider"><span>Time each photo stays: <output></output></span>
+        <input type="range" data-key="stay" min="0" max="59" step="1" />
       </label>
       <label class="menu-slider"><span>Photos changed at once: <output></output></span>
         <input type="range" data-key="changes" min="0" max="30" step="1" />
       </label>
-      <label class="menu-slider"><span>Image Rotate Time: <output></output></span>
-        <input type="range" data-key="seconds" min="0.1" max="5" step="0.1" />
-      </label>
-      <label class="menu-slider"><span>Image Transition Time: <output></output></span>
+      <label class="menu-slider"><span>Animation length: <output></output></span>
         <input type="range" data-key="duration" min="0" max="5" step="0.1" />
       </label>
       <div class="menu-pair">
-      <label>Ken Burns
-        <select id="menuKenBurns" data-key="kenburns">
-          <option value="off">Off</option>
-          <option value="subtle">Subtle</option>
-          <option value="medium">Medium</option>
-          <option value="strong">Strong</option>
-          <option value="extreme">Extreme</option>
+      <label>Transition
+        <select id="menuTransition" data-key="transition">
+          <option value="random">Random All</option>
+          <option value="standard">Random Standard</option>
+          <option value="fade-zoom">Fade &amp; Zoom</option>
+          <option value="zoom">Zoom</option>
+          <option value="slide">Slide</option>
+          <option value="wipe">Wipe</option>
+          <option value="fade">Fade</option>
+          <option value="color-reveal">Color reveal</option>
+          <option value="none">None</option>
         </select>
       </label>
-      <label>Background
-        <select id="menuBackground" data-key="bg">
-          <option value="black">Black</option>
-          <option value="white">White</option>
-          <option value="darkgrey">Dark grey</option>
-          <option value="lightgrey">Light grey</option>
-          <option value="blur">Blur</option>
-        </select>
+      <label><span>Ken Burns: <output></output></span>
+        <input type="range" data-key="kenburns" min="0" max="4" step="1" />
       </label>
+      </div>
+      <label class="menu-slider"><span>Border: <output></output></span>
+        <input type="range" data-key="border" min="0" max="20" step="1" />
+      </label>
+      <div class="swatches" id="menuBackground" role="radiogroup" aria-label="Background">
+        <div class="swatch-head"><span>Background</span><span class="swatch-name"></span></div>
+        <div class="swatch-row">
+          <input type="radio" class="swatch swatch-blur" name="menu-bg" value="blur" data-key="bg" title="Blur" aria-label="Blur">
+          <input type="radio" class="swatch swatch-black" name="menu-bg" value="black" data-key="bg" title="Black" aria-label="Black">
+          <input type="radio" class="swatch swatch-offblack" name="menu-bg" value="offblack" data-key="bg" title="Off Black" aria-label="Off Black">
+          <input type="radio" class="swatch swatch-darkgrey" name="menu-bg" value="darkgrey" data-key="bg" title="Dark grey" aria-label="Dark grey">
+          <input type="radio" class="swatch swatch-grey" name="menu-bg" value="grey" data-key="bg" title="Grey" aria-label="Grey">
+          <input type="radio" class="swatch swatch-lightgrey" name="menu-bg" value="lightgrey" data-key="bg" title="Light grey" aria-label="Light grey">
+          <input type="radio" class="swatch swatch-white" name="menu-bg" value="white" data-key="bg" title="White" aria-label="White">
+        </div>
       </div>
       <div class="menu-pair">
       <label>Photo fit
         <select id="menuFit" data-key="fit">
-          <option value="contain">Show whole photo</option>
-          <option value="cover">Fill the space (crops)</option>
+          <option value="contain">Full Photo</option>
+          <option value="cover">Crop Photo</option>
         </select>
       </label>
       <label>Image size
@@ -79,8 +96,12 @@
       <button type="button" id="menuFullscreen">Full screen</button>
       <button type="button" id="menuDefault">Use default</button>
       </div>
-      <a href="/admin">All settings</a>
+      <div class="menu-footer">
+        <div id="menuTheme"></div>
+        <a href="/admin">All settings</a>
+      </div>
     </div>
+    <div id="cacheBanner" class="cache-banner" role="status">Creating image cache - performance may be affected.</div>
     <div id="hud" class="hud hidden">
       <div class="hud-row">
         <span id="status"></span>
@@ -91,6 +112,10 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=37"></script>
+  <script src="/static/theme.js?v=46"></script>
+  <script src="/static/device.js?v=43"></script>
+  <script src="/static/grid.js?v=3"></script>
+  <script src="/static/timing.js?v=2"></script>
+  <script src="/static/app.js?v=63"></script>
 </body>
 </html>
