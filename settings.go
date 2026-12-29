@@ -34,7 +34,7 @@ type Settings struct {
 	KenBurns   string  `json:"kenburns"`
 	Fit        string  `json:"fit"`
 	Refresh    int     `json:"refresh"`
-	Resize     string  `json:"resize"`            // off, compressed or ultra
+	Resize     string  `json:"resize"`            // off, compressed, 400 or 200 (ultra is an older name for 400)
 	CacheMB    int     `json:"cachemb"`           // most disk space for resized copies
 	ThumbAt    *int    `json:"thumbat,omitempty"` // older setting; 0 now means Resize "off"
 	HUD        bool    `json:"hud"`
@@ -94,7 +94,7 @@ var (
 	kenBurnsLevels = []string{"off", "subtle", "medium", "strong", "extreme"}
 	fits           = []string{"contain", "cover"}
 	orders         = []string{"mtime_desc", "mtime_asc", "name_asc", "name_desc"}
-	resizeModes    = []string{"off", "compressed", "ultra"}
+	resizeModes    = []string{"off", "compressed", "400", "200", "ultra"}
 )
 
 // Limits of the sliders.

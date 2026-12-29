@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <link rel="stylesheet" href="/static/styles.css?v=53" />
+  <link rel="stylesheet" href="/static/styles.css?v=54" />
   <link rel="stylesheet" href="/static/swatches.css?v=1" />
 </head>
 <body>
@@ -71,21 +71,20 @@
           <input type="radio" class="swatch swatch-white" name="menu-bg" value="white" data-key="bg" title="White" aria-label="White">
         </div>
       </div>
-      <div class="menu-pair">
-      <label>Photo fit
+      <label class="menu-row"><span>Photo fit</span>
         <select id="menuFit" data-key="fit">
           <option value="contain">Full Photo</option>
           <option value="cover">Crop Photo</option>
         </select>
       </label>
-      <label>Image size
+      <label class="menu-row"><span>Image size</span>
         <select id="menuResize" data-key="resize">
           <option value="off">Original</option>
-          <option value="compressed">Compressed</option>
-          <option value="ultra">Ultra compressed</option>
+          <option value="compressed">Compressed (800px)</option>
+          <option value="400">Xtra Compressed (400px)</option>
+          <option value="200">Ultra Compressed (200px)</option>
         </select>
       </label>
-      </div>
       <div class="menu-pair">
       <button type="button" id="menuFullscreen">Full screen</button>
       <button type="button" id="menuDefault">Use default</button>
@@ -110,6 +109,6 @@
   <script src="/static/device.js?v=43"></script>
   <script src="/static/grid.js?v=3"></script>
   <script src="/static/timing.js?v=6"></script>
-  <script src="/static/app.js?v=67"></script>
+  <script src="/static/app.js?v=68"></script>
 </body>
 </html>

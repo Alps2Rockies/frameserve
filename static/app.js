@@ -99,7 +99,7 @@
   let saves = 0;                     // lets a slow poll notice it is out of date
   let saving = Promise.resolve();    // changes are sent one at a time
   const KEN_BURNS_MAX_PHOTOS = 20; // larger grids turn Ken Burns off, to stay smooth
-  const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
+  const RESIZE_SIZES = { off: 0, compressed: 800, 400: 400, 200: 200 }; // longest side in pixels
   const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", grey: "#808080", lightgrey: "#ccc", offblack: "#222" };
   let changesAtOnce = 1;
   const fullscreenButton = document.getElementById("menuFullscreen");
@@ -281,7 +281,8 @@
     total = count * rows;
     twoFrames.checked = bool("twoframes", true);
     direction = Grid.doubling({ count, rows }, wantedGrid.shape, screenSize(), twoFrames.checked);
-    const size = pick("resize") in RESIZE_SIZES ? pick("resize") : "compressed";
+    const wanted = pick("resize") === "ultra" ? "400" : pick("resize"); // the older name for 400 pixels
+    const size = wanted in RESIZE_SIZES ? wanted : "compressed";
     resizeTo = RESIZE_SIZES[size];
     document.getElementById("menuResize").value = size;
     const length = parseFloat(params.get("duration"));

@@ -188,6 +188,9 @@ html, body {
 .menu-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 323px; align-items: end; }
 
 .menu-slider { width: 323px; }
+.menu .menu-row { flex-direction: row; align-items: center; width: 323px; } /* a name beside a list too wide for half */
+.menu-row span { flex: 0 0 82px; }
+.menu .menu-row select { padding: 0 2px; }
 .menu label.off { opacity: 0.45; }
 .menu label.off input { cursor: default; }
 .menu input[type="range"] { height: 32px; }

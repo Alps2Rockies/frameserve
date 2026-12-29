@@ -118,7 +118,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 If pictures are held up while resized copies are being made, a **Creating image cache - performance may be affected.** message flashes at the top of the screen.
 
-**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 4096 MB, or 4 GB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
+**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels), **Xtra Compressed** (400 pixels) or **Ultra Compressed** (200 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 4096 MB, or 4 GB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
 **Background** can be blur, black, off black, dark grey, grey, light grey or white.
 
@@ -150,7 +150,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `order` | `mtime_desc` (default), `mtime_asc`, `name_asc`, `name_desc` |
 | `refresh` | seconds between folder re-scans (default `60`) |
 | `hud` | `1` shows the status overlay |
-| `resize` | `off`, `compressed`, `ultra` |
+| `resize` | `off`, `compressed` (800 pixels), `400` or `200`. The older name `ultra` means `400` |
 | `awake` | `0` stops requesting that the screen stay on |
 
 ## Controls
