@@ -74,7 +74,7 @@
     <div class="card">
       <h2>Querystring parameters</h2>
       <p class="muted">
-        Add these to the slideshow URL, like <code>/?stay=15&amp;shuffle=1&amp;fit=cover&amp;hud=1</code>.
+        Add these to the slideshow URL, like <code>/?pace=5&amp;shuffle=1&amp;fit=cover&amp;hud=1</code>.
       </p>
 
       <table>
@@ -91,13 +91,13 @@
             <td><code>count</code></td>
             <td><code>1</code> to <code>20</code> across (also <code>rows</code> 1 to 20 down, at most 20×10 or 10×20; or <code>grid</code> 1 to 20 and <code>shape</code> such as 4:5 to fit the screen, <code>duration</code> 0 to 5)</td>
             <td><code>IMAGES_PER_SLIDE</code></td>
-            <td>Vertical photos side by side on landscape screens. <code>stay</code> and <code>shuffle</code> also default to the server settings.</td>
+            <td>Vertical photos side by side on landscape screens. <code>pace</code> and <code>shuffle</code> also default to the server settings.</td>
           </tr>
           <tr>
-            <td><code>stay</code></td>
-            <td>number (1..60)</td>
-            <td><code>10</code></td>
-            <td>Seconds each photo stays on screen. <code>seconds</code> (0.1..300) sets an exact time between changes instead.</td>
+            <td><code>pace</code></td>
+            <td>number (0..50)</td>
+            <td><code>2</code></td>
+            <td>Photos changed in 10 seconds. <code>0</code> is one every 20 seconds. <code>seconds</code> (0.1..300) sets an exact time between changes instead.</td>
           </tr>
           <tr>
             <td><code>shuffle</code></td>
@@ -179,8 +179,8 @@
       </table>
 
       <pre><code>/?hud=1
-/?stay=15&amp;shuffle=1&amp;fit=cover&amp;hud=1
-/?stay=30&amp;shuffle=0&amp;order=name_asc&amp;refresh=120
+/?pace=5&amp;shuffle=1&amp;fit=cover&amp;hud=1
+/?pace=1&amp;shuffle=0&amp;order=name_asc&amp;refresh=120
 /?awake=0
 /?transition=slide
 /?transition=none</code></pre>
@@ -197,7 +197,7 @@
       </ul>
 
       <p class="muted">
-        Tip: bookmark your favorite slideshow URL with params (e.g. <code>/?stay=15&amp;shuffle=1&amp;fit=cover</code>).
+        Tip: bookmark your favorite slideshow URL with params (e.g. <code>/?pace=5&amp;shuffle=1&amp;fit=cover</code>).
       </p>
     </div>
 
