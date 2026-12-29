@@ -35,13 +35,13 @@
       <label class="menu-check" title="Wide photos in tall frames, and tall photos in wide frames">
         <input type="checkbox" id="menuTwoFrames" data-key="twoframes" />Let photos take two frames
       </label>
+      <label class="menu-slider"><span>Time each photo stays: <output></output></span>
+        <input type="range" data-key="stay" min="0" max="20" step="1" />
+      </label>
       <label class="menu-slider"><span>Photos changed at once: <output></output></span>
         <input type="range" data-key="changes" min="0" max="30" step="1" />
       </label>
-      <label class="menu-slider"><span>Image Rotate Time: <output></output></span>
-        <input type="range" data-key="seconds" min="0.1" max="5" step="0.1" />
-      </label>
-      <label class="menu-slider"><span>Image Transition Time: <output></output></span>
+      <label class="menu-slider"><span>Animation length: <output></output></span>
         <input type="range" data-key="duration" min="0" max="5" step="0.1" />
       </label>
       <div class="menu-pair">
@@ -115,6 +115,7 @@
   <script src="/static/theme.js?v=46"></script>
   <script src="/static/device.js?v=42"></script>
   <script src="/static/grid.js?v=3"></script>
-  <script src="/static/app.js?v=62"></script>
+  <script src="/static/timing.js?v=1"></script>
+  <script src="/static/app.js?v=63"></script>
 </body>
 </html>

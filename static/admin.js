@@ -23,8 +23,7 @@
       text = Grid.images(shownGrid(), Grid.doubling(shownGrid(), Number(form.elements.shape.value), Grid.parse(device?.screen), form.elements.twoframes.checked));
     } else if (f.name === "shape") text = Grid.shapeName(value);
     else if (f.name === "kenburns") text = kenBurnsName(value);
-    else if (f.name === "changes" && !value) text = "All";
-    else if (f.name === "seconds" || f.name === "duration") text = `${value.toFixed(1)} s`;
+    else if (["stay", "changes", "duration"].includes(f.name)) text = timingText(f.name);
     else if (f.name === "border") text = `${value} px`;
     else if (f.name === "outerwidth") text = value ? `${value} px` : "Off";
     f.parentElement.querySelector("output").textContent = text;
@@ -37,6 +36,16 @@
   }
   // The grid as it is on the chosen device, going by the size it last reported.
   const shownGrid = () => Grid.layout(form.elements.grid.value, form.elements.shape.value, Grid.parse(device?.screen));
+  function timingText(name) {
+    const { count, rows } = shownGrid();
+    const { stay, changes, duration } = form.elements;
+    const stayed = Timing.STEPS[stay.value];
+    const changed = Number(changes.value);
+    if (name === "stay") return Timing.stayText(stayed, count * rows, changed);
+    if (name === "changes") return Timing.changesText(stayed, count * rows, changed);
+    return Timing.animationText(Number(duration.value), Timing.between(stayed, count * rows, changed));
+  }
+  const showTiming = () => ["stay", "changes", "duration"].forEach(name => showSlider(form.elements[name]));
   let gridWanted = null; // a saved size above what the shape allows on that screen now
   function showGrid() {
     const { grid, shape } = form.elements;
@@ -49,7 +58,7 @@
     const { changes } = form.elements;
     const { count, rows } = shownGrid();
     if (Number(changes.value) > count * rows) changes.value = count * rows;
-    showSlider(changes);
+    showTiming();
   }
   form.elements.twoframes.addEventListener("change", showGrid);
   for (const f of sliders) {
@@ -58,6 +67,7 @@
       if (f.name === "grid") gridWanted = null;
       if (f.name === "grid" || f.name === "shape") showGrid();
       if (f.name === "changes") pullChanges();
+      showTiming();
     });
     // On release, so dragging past a small number doesn't pull it down.
     if (f.name === "grid" || f.name === "shape") f.addEventListener("change", pullChanges);
@@ -76,7 +86,7 @@
   // Shows what the device is using: its own choices, else the server's.
   function fill() {
     for (const f of fields) {
-      if (f.name === "grid" || f.name === "shape") continue; // set together below
+      if (["grid", "shape", "stay"].includes(f.name)) continue; // set together below
       const own = f.name === "cachemb" ? null : stored(f.name);
       const value = own ?? serverConfig[f.name];
       if (f.type === "checkbox") f.checked = String(value) === "true" || value === "1";
@@ -89,6 +99,8 @@
     form.elements.shape.value = wanted.shape;
     form.elements.grid.max = Grid.MAX;
     form.elements.grid.value = wanted.grid;
+    const frames = shownGrid().count * shownGrid().rows;
+    form.elements.stay.value = Timing.step(Timing.chosen(device?.settings ?? {}, serverConfig, frames).stay);
     gridWanted = wanted.grid > shownGrid().max ? wanted.grid : null;
     sliders.forEach(showSlider);
     showGrid();
@@ -234,6 +246,7 @@
         settings[f.name === "background" ? "bg" : f.name] = f.type === "checkbox" ? String(f.checked) : f.value;
       }
       settings.shape = Grid.shapeValue(settings.shape);
+      settings.stay = String(Timing.STEPS[settings.stay]);
       settings.kenburns = KEN_BURNS[settings.kenburns];
       if (gridWanted) settings.grid = String(gridWanted);
       try {

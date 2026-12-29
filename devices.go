@@ -29,7 +29,7 @@ const (
 	maxDeviceName = 40
 )
 
-var deviceKeys = []string{"grid", "shape", "twoframes", "count", "rows", "changes", "seconds", "duration", "kenburns", "bg", "fit",
+var deviceKeys = []string{"grid", "shape", "twoframes", "count", "rows", "changes", "stay", "seconds", "duration", "kenburns", "bg", "fit",
 	"transition", "order", "shuffle", "refresh", "resize", "border", "outerwidth",
 	"hud", "awake", "fullscreen", "theme"}
 
@@ -143,6 +143,9 @@ func (d *device) merge(settings map[string]string) {
 	if d.Settings["grid"] != "" { // replaces photos across and down
 		delete(d.Settings, "count")
 		delete(d.Settings, "rows")
+	}
+	if d.Settings["stay"] != "" { // replaces the time between changes
+		delete(d.Settings, "seconds")
 	}
 }
 

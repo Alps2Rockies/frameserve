@@ -9,7 +9,7 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 ## What's changed in this fork
 
 - **Photo grids:** up to 20 × 10 or 10 × 20.
-- **Image Transition Time:** the length of the change animation, 0 to 5 seconds.
+- **Simple timing:** choose how long each photo stays, from 1 second to 5 minutes.
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
 - **Better shuffle:** photos already shown are remembered in the browser, even across reloads, to cut down on repeats.
@@ -94,7 +94,7 @@ Each device that opens the slideshow gets its own settings, saved on the server.
 - **Use on this screen:** makes the current browser the chosen device.
 - **Delete device:** removes it and its settings. If it is still open it carries on with the defaults, and it is added again when reloaded.
 
-The **☰** menu (or the **M** key) has sliders for grid size, frame shape, photos changed at once, Image Rotate Time and Image Transition Time, plus Ken Burns, background, photo fit and image size. Ken Burns turns off when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
+The **☰** menu (or the **M** key) has sliders for grid size, frame shape, time each photo stays, photos changed at once and animation length, plus Ken Burns, background, photo fit and image size. Ken Burns turns off when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
 
 Device settings are saved in `/config/devices.json` and the cache size in `/config/settings.json`, so keep `/config` on a volume and writable.
 
@@ -107,6 +107,10 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 **Grid size** sets how many photos are on screen, and shows how many. It says "up to" when some photos may take two frames. **Frame shape** runs from tall through square to wide. The grid is worked out from both and the shape of the screen, and adjusts by itself when a device is turned or its window is resized. The largest grid is 20 × 10 or 10 × 20, so some shapes stop sooner. The frame shape does not affect which photos are shown, and does nothing with a single image.
 
 **Let photos take two frames** is on to start with. With tall frames, a wide photo takes two side by side. With wide frames, a tall photo takes two, one above the other. With square frames, or when this is off, every photo takes one.
+
+**Time each photo stays** runs from 1 second to 5 minutes. How often photos change is worked out from it: with 20 photos on screen, 2 changed at once and 30 seconds each, 2 photos change every 3 seconds. The shortest time between changes is 0.2 seconds, so a large grid may say "at least". Raise **Photos changed at once** to go faster.
+
+**Animation length** is how long a change takes, 0 to 5 seconds, and at most 90% of the time between changes.
 
 **Photos changed at once** is a slider from **All** to 30. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
 
@@ -132,8 +136,9 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 | `shape` (frame shape) | `1:2`, `9:16`, `2:3`, `3:4`, `4:5`, `1:1`, `5:4`, `4:3`, `3:2`, `16:9` or `2:1` (width:height) |
 | `count` (across) | `1` to `20`; `count` and `rows` set an exact grid that does not adjust to the screen, and one left out is 1 |
 | `rows` (down) | `1` to `20`; only one of `count` and `rows` may exceed 10 |
-| `duration` (transition time) | animation seconds, `0` to `5` |
-| `seconds` (rotate time) | `0.1` to `5` |
+| `stay` | seconds each photo stays, `1` to `300`, rounded to the nearest slider step |
+| `duration` | animation length in seconds, `0` to `5` |
+| `seconds` | an exact time between changes, `0.1` to `300`, used instead of `stay` |
 | `shuffle` | `1` or `0` |
 | `kenburns` | same values as `KEN_BURNS` |
 | `transition` | `random` (all), `standard`, `fade-zoom`, `zoom`, `slide`, `wipe`, `fade`, `color-reveal`, `none`, or one effect such as `spin` |
@@ -179,7 +184,6 @@ Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded
 - Hidden files and folders, and Synology `@eaDir` folders, are skipped.
 - Symlinked folders are not followed.
 - Set photo fit to **Crop Photo** to remove the gaps around photos.
-- A transition is never longer than 90% of the time between changes.
 - A vertical photo may be reused to fill an empty spot.
 
 ## Troubleshooting
