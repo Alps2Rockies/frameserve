@@ -5,7 +5,7 @@ const kenBurnsName = (step) => KEN_BURNS[step][0].toUpperCase() + KEN_BURNS[step
 // Shared by the slideshow and the settings page. The server keeps each
 // device's settings; the browser only remembers which device it is.
 const Devices = (() => {
-  const ID_KEY = "frameserve.device";
+  const ID_KEY = "frameserve.device"; // the old app name: changing it would lose each screen's settings
 
   async function request(url, options) {
     const res = await fetch(url, { cache: "no-store", ...options });

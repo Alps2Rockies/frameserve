@@ -1,8 +1,8 @@
-# Frameserve 📸
+# Frame-Serve 📸
 
 **A digital photo frame served over the web.**
 
-Frameserve turns a folder of photos into a full-screen slideshow you can open in any browser: TVs, tablets, old laptops, wall displays and kiosks. There are no galleries, uploads or databases. The photos folder is the source of truth.
+Frame-Serve turns a folder of photos into a full-screen slideshow you can open in any browser: TVs, tablets, old laptops, wall displays and kiosks. There are no galleries, uploads or databases. The photos folder is the source of truth.
 
 This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrankelcodes/frameserve).
 
@@ -23,22 +23,24 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 ## Docker image
 
 ```
-ghcr.io/alps2rockies/frameserve:latest
+ghcr.io/alps2rockies/frame-serve:latest
 ```
 
-This fork is published to GitHub Container Registry for 64-bit Intel/AMD (`linux/amd64`). It is rebuilt each time `main` changes, and each build is also tagged `sha-<full commit id>` so you can go back to an earlier one. The `davidhfrankelcodes/frameserve` image does **not** include the changes above.
+This fork is published to GitHub Container Registry for 64-bit Intel/AMD (`linux/amd64`). It is rebuilt each time `main` changes, and each build is also tagged `sha-<full commit id>` so you can go back to an earlier one. The `davidhfrankelcodes/frame-serve` image does **not** include the changes above.
 
-To try changes before they become `latest`, push them to the `beta` branch and use `ghcr.io/alps2rockies/frameserve:beta`. Switch the tag back to `latest` at any time.
+**Coming from the old name, `frameserve`?** The old image address still gets every update, so nothing breaks if you leave it. To switch, change only the image address to `ghcr.io/alps2rockies/frame-serve` with the same tag. Keep your existing `/config` folder or volume and your settings stay.
+
+To try changes before they become `latest`, push them to the `beta` branch and use `ghcr.io/alps2rockies/frame-serve:beta`. Switch the tag back to `latest` at any time.
 
 ## Quick start
 
 ```bash
-docker run -d --name frameserve --restart unless-stopped \
+docker run -d --name frame-serve --restart unless-stopped \
   -p 8080:80 \
   -v /path/to/photos:/photos:ro \
   -v frameserve-config:/config \
   -e AUTH_TOKEN=some-long-random-string \
-  ghcr.io/alps2rockies/frameserve:latest
+  ghcr.io/alps2rockies/frame-serve:latest
 ```
 
 Open `http://<your-server>:8080/?token=YOURTOKEN` once on each device.
@@ -46,8 +48,8 @@ Open `http://<your-server>:8080/?token=YOURTOKEN` once on each device.
 To update:
 
 ```bash
-docker pull ghcr.io/alps2rockies/frameserve:latest
-docker rm -f frameserve
+docker pull ghcr.io/alps2rockies/frame-serve:latest
+docker rm -f frame-serve
 ```
 
 Then run the `docker run` command again. Saved settings stay in the `frameserve-config` volume.
@@ -57,8 +59,8 @@ Then run the `docker run` command again. Saved settings stay in the `frameserve-
 The included compose file builds the image on your own machine. Use this to change the code, or on hardware other than Intel/AMD.
 
 ```bash
-git clone https://github.com/alps2rockies/frameserve.git
-cd frameserve
+git clone https://github.com/alps2rockies/frame-serve.git
+cd frame-serve
 mkdir -p photos          # add your pictures here; subfolders are fine
 docker compose up -d --build
 ```
@@ -74,13 +76,13 @@ HOST_PORT=8080
 
 1. Create the settings folder in the Unraid terminal:
    ```bash
-   mkdir -p /mnt/user/appdata/frameserve && chown 65532:65532 /mnt/user/appdata/frameserve
+   mkdir -p /mnt/user/appdata/frame-serve && chown 65532:65532 /mnt/user/appdata/frame-serve
    ```
 2. On the **Docker** tab, add or edit the container:
-   - **Repository:** `ghcr.io/alps2rockies/frameserve:latest`
+   - **Repository:** `ghcr.io/alps2rockies/frame-serve:latest`
    - **Port:** container `80` to host `8080`
    - **Path:** container `/photos` to your picture share, read-only
-   - **Path:** container `/config` to `/mnt/user/appdata/frameserve`, read/write
+   - **Path:** container `/config` to `/mnt/user/appdata/frame-serve`, read/write
    - **Variables:** `AUTH_TOKEN`
 3. Click **Apply**.
 
@@ -167,7 +169,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 
 ## Phones and tablets
 
-- **Keeping the screen on needs HTTPS.** Browsers only allow the Wake Lock feature over HTTPS (or `localhost`), so put Frameserve behind a reverse proxy with a trusted certificate.
+- **Keeping the screen on needs HTTPS.** Browsers only allow the Wake Lock feature over HTTPS (or `localhost`), so put Frame-Serve behind a reverse proxy with a trusted certificate.
 - **Tap once** after the page loads to go fullscreen. Later taps move forward or back.
 - If you leave fullscreen or reload the page, tap once again.
 - On Android, choose **Add to Home screen** in Chrome to open it like an app.
@@ -176,7 +178,7 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 
 ### Reverse proxy
 
-Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded-Proto` header (most do by default). Serve Frameserve at the root of its own hostname, such as `frame.example.com`, not under a subfolder. Set `AUTH_TOKEN`, especially if the address is reachable from the internet.
+Point the proxy at `http://<your-server>:8080` and have it send the `X-Forwarded-Proto` header (most do by default). Serve Frame-Serve at the root of its own hostname, such as `frame.example.com`, not under a subfolder. Set `AUTH_TOKEN`, especially if the address is reachable from the internet.
 
 ## Photos
 

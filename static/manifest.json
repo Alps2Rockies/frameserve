@@ -1,6 +1,6 @@
 {
-  "name": "Frameserve",
-  "short_name": "Frameserve",
+  "name": "Frame-Serve",
+  "short_name": "Frame-Serve",
   "start_url": "/",
   "display": "fullscreen",
   "background_color": "#000000",
