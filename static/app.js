@@ -479,7 +479,8 @@
 
   function markSeen(slide) {
     for (const p of slide) { seen.delete(p.name); seen.add(p.name); }
-    queue = queue.filter(p => !slide.some(s => s.name === p.name));
+    const shownNow = new Set(slide.map(p => p.name));
+    queue = queue.filter(p => !shownNow.has(p.name));
     seenTimer ??= setTimeout(saveSeen, 2000);
   }
 
