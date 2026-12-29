@@ -6,9 +6,9 @@
 
   // Each screen keeps its own settings, changed in the on-screen menu or on
   // /admin. /api/config supplies the starting values, and URL options override both:
-  // grid (size), shape (of the frames), twoframes, changes, stay (seconds each photo stays), duration (of the animation), border, outerwidth, shuffle, single, order, transition, bg, kenburns, fit,
+  // grid (size), shape (of the frames), twoframes, pace (photos changed in 10 seconds), border, outerwidth, shuffle, single, order, transition, bg, kenburns, fit,
   // refresh, hud, awake, fullscreen, resize, theme. count (across) and rows (down) set an exact grid,
-  // and seconds an exact time between changes.
+  // seconds an exact time between changes, changes the photos in each, duration its length.
 
   // Each effect animates the incoming slide over the outgoing one.
   const EFFECTS = {
@@ -91,7 +91,7 @@
 
   // Defaults come from the server (/api/config); URL params override them.
   // This device's choices, made in the on-screen menu or on /admin.
-  const SETTING_KEYS = ["grid", "shape", "twoframes", "count", "rows", "changes", "stay", "seconds", "duration", "kenburns", "bg", "fit",
+  const SETTING_KEYS = ["grid", "shape", "twoframes", "count", "rows", "pace", "changes", "stay", "seconds", "duration", "kenburns", "bg", "fit",
     "transition", "order", "shuffle", "refresh", "resize", "border", "outer", "outerwidth",
     "hud", "awake", "fullscreen", "theme"];
   let device = { id: "", settings: {} };
@@ -99,7 +99,7 @@
   let saves = 0;                     // lets a slow poll notice it is out of date
   let saving = Promise.resolve();    // changes are sent one at a time
   const KEN_BURNS_MAX_PHOTOS = 20; // larger grids turn Ken Burns off, to stay smooth
-  const RESIZE_SIZES = { off: 0, compressed: 800, ultra: 400 }; // longest side in pixels
+  const RESIZE_SIZES = { off: 0, compressed: 800, 400: 400 }; // longest side in pixels
   const COLORS = { black: "#000", white: "#fff", darkgrey: "#333", grey: "#808080", lightgrey: "#ccc", offblack: "#222" };
   let changesAtOnce = 1;
   const fullscreenButton = document.getElementById("menuFullscreen");
@@ -116,17 +116,6 @@
     return exactGrid || Grid.layout(slider("grid").value, slider("shape").value, screenSize());
   }
 
-  // What the timing sliders say, for the grid and values they show now.
-  function timingText(key) {
-    const grid = shownGrid();
-    const frames = grid.count * grid.rows;
-    const stayed = Timing.STEPS[slider("stay").value];
-    const changed = Number(slider("changes").value);
-    if (key === "stay") return Timing.stayText(stayed, frames, changed);
-    if (key === "changes") return Timing.changesText(stayed, frames, changed);
-    return Timing.animationText(Number(slider("duration").value), fixedSeconds || Timing.between(stayed, frames, changed));
-  }
-
   function setOff(input, off) {
     input.disabled = off;
     input.parentElement.classList.toggle("off", off);
@@ -136,7 +125,6 @@
   function choice(input) {
     if (input.type === "checkbox") return String(input.checked);
     if (input.dataset.key === "shape") return Grid.shapeValue(input.value);
-    if (input.dataset.key === "stay") return String(Timing.STEPS[input.value]);
     if (input.dataset.key === "kenburns") return KEN_BURNS[input.value];
     return input.value;
   }
@@ -149,7 +137,6 @@
       text = Grid.images(shownGrid(), Grid.doubling(shownGrid(), Number(slider("shape").value), screenSize(), twoFrames.checked));
     } else if (key === "shape") text = Grid.shapeName(value);
     else if (key === "kenburns") text = kenBurnsName(value);
-    else if (key === "stay" || key === "changes" || key === "duration") text = timingText(key);
     else if (key === "border") text = `${value} px`;
     input.parentElement.querySelector("output").textContent = text;
     // One image fills the screen, so its frame has no shape to choose.
@@ -164,9 +151,10 @@
   });
 
   let rows, total, durationMs;
-  let stay = 10;         // seconds each photo stays up
-  let animation = 0.9;   // seconds a change takes, if there is time for it
+  let pace = 2;          // photos changed in 10 seconds
   let fixedSeconds = 0;  // time between changes asked for by the address
+  let fixedLength = null; // length of a change asked for by the address
+  let justChanged = 1;   // photos the latest change brought in
   let direction = "";    // which way a photo may take two frames: across, down or neither
   let exactGrid = null; // { count, rows } from the address, which no slider changes
   let seconds = 5;       // time between changes, worked out from the above
@@ -215,17 +203,17 @@
   }
 
   // Earlier versions saved photos across and down, and the time between changes.
-  // Keep the closest grid, and how long photos stayed up.
+  // Keep the closest grid and pace.
   function convertOld() {
     const changes = {};
     const { grid, shape, old } = Grid.chosen(device.settings, serverConfig, screenSize());
     if (old) Object.assign(changes, { grid: String(grid), shape: Grid.shapeValue(shape) });
     const { count, rows } = Grid.layout(grid, shape, screenSize());
     const timing = Timing.chosen(device.settings, serverConfig, count * rows);
-    if (timing.old) changes.stay = String(timing.stay);
+    if (timing.old) changes.pace = String(timing.pace);
     if (!old && !timing.old) return;
     saveDevice(changes);
-    for (const key of ["count", "rows", "seconds"]) delete device.settings[key];
+    for (const key of ["count", "rows", "changes", "stay", "seconds", "duration"]) delete device.settings[key];
   }
 
   // Picks up changes made to this device on the settings page.
@@ -267,8 +255,10 @@
 
   // Photos that take two frames leave fewer on screen, so this follows the real number.
   function setPace(onScreen) {
-    seconds = fixedSeconds || Timing.between(stay, onScreen, single ? changesAtOnce : 0);
-    durationMs = Timing.animation(animation, seconds) * 1000;
+    const photosEach = single ? changesAtOnce : onScreen;
+    seconds = fixedSeconds || Timing.between(pace, photosEach);
+    const length = fixedLength === null ? Timing.transition(seconds, onScreen, photosEach) : Math.min(fixedLength, seconds * 0.9);
+    durationMs = length * 1000;
   }
 
   function applyConfig() {
@@ -291,20 +281,21 @@
     total = count * rows;
     twoFrames.checked = bool("twoframes", true);
     direction = Grid.doubling({ count, rows }, wantedGrid.shape, screenSize(), twoFrames.checked);
-    const size = pick("resize") in RESIZE_SIZES ? pick("resize") : "compressed";
+    const wanted = ["ultra", "200"].includes(pick("resize")) ? "400" : pick("resize"); // earlier choices
+    const size = wanted in RESIZE_SIZES ? wanted : "compressed";
     resizeTo = RESIZE_SIZES[size];
     document.getElementById("menuResize").value = size;
-    const wanted = parseFloat(params.get("duration") ?? deviceValue("duration") ?? cfg.duration);
-    animation = Number.isFinite(wanted) ? Math.max(0, Math.min(5, wanted)) : 0.9;
+    const length = parseFloat(params.get("duration"));
+    fixedLength = length >= 0 ? Math.min(5, length) : null;
     shuffle = bool("shuffle", true);
-    // 0 (or "all") changes the whole screen.
-    const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? deviceValue("changes") ?? cfg.changes : 0);
+    // One photo changes at a time, unless the address asks for more. 0 (or "all") changes the whole screen.
+    const chosen = params.get("changes") ?? (truthy(params.get("single"), true) ? 1 : 0);
     let n = chosen === "all" ? 0 : clampInt(chosen, 1, 0, 30);
     n = Math.min(n, total); // never more than the frames on screen
     single = n > 0;
     changesAtOnce = Math.max(1, n);
-    stay = Timing.chosen(params.has("stay") ? { stay: params.get("stay") } : device.settings, cfg, total).stay;
-    if (fixedSeconds) stay = Timing.STEPS[Timing.step(fixedSeconds * total / (n || total))]; // what the slider shows
+    pace = Timing.chosen(params.has("pace") ? { pace: params.get("pace") } : device.settings, cfg, total).pace;
+    if (fixedSeconds) pace = Timing.limit(10 * (n || total) / fixedSeconds); // what the slider shows
     setPace(total);
     kenBurns = kenBurnsLevel(params.get("kenburns") ?? deviceValue("kenburns") ?? cfg.kenburns);
     const tooMany = total > KEN_BURNS_MAX_PHOTOS;
@@ -320,7 +311,7 @@
 
     // Show the chosen values; the transition may be capped by the change time.
     const border = clampInt(pick("border"), 8, 0, 20);
-    const values = { border, kenburns: KEN_BURNS.indexOf(kenBurns), changes: single ? changesAtOnce : 0, stay: Timing.step(stay), duration: animation };
+    const values = { border, kenburns: KEN_BURNS.indexOf(kenBurns), pace };
     slider("shape").value = wantedGrid.shape;
     slider("grid").max = Grid.layout(1, wantedGrid.shape, screenSize()).max;
     slider("grid").value = wantedGrid.grid;
@@ -355,7 +346,7 @@
 
   let photos = [];
   let queue = [];     // photos still to show in this cycle
-  let history = [];   // slides already shown (1 to 200 photos each)
+  let history = [];   // slides already shown (1 to 264 photos each)
   let pos = -1;       // current position in history
   let busy = false;
   const orientations = new Map(); // url -> promise of "tall", "wide" or "square"
@@ -489,9 +480,19 @@
 
   function markSeen(slide) {
     for (const p of slide) { seen.delete(p.name); seen.add(p.name); }
-    queue = queue.filter(p => !slide.some(s => s.name === p.name));
+    const shownNow = new Set(slide.map(p => p.name));
+    queue = queue.filter(p => !shownNow.has(p.name));
+    seenTimer ??= setTimeout(saveSeen, 2000);
+  }
+
+  // Not on every change: a large library makes a long list, and photos can change many times a second.
+  let seenTimer = null;
+  function saveSeen() {
+    clearTimeout(seenTimer);
+    seenTimer = null;
     try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch {}
   }
+  window.addEventListener("pagehide", () => { if (seenTimer !== null) saveSeen(); });
 
   function refill() {
     queue = photos.slice();
@@ -569,7 +570,7 @@
     const onScreen = new Set(prev.map(p => p.name));
     const step = (prev.step || 0) + 1;
     const age = (group) => Math.max(...group.map(p => p.since || 0));
-    // One of those that have been up longest, so each stays about as long as chosen.
+    // One of those that have been up longest, so they all get a similar time.
     const choose = (groups) => {
       const sorted = groups.map(g => [age(g), Math.random(), g]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       return sorted[Math.floor(Math.random() * Math.ceil(sorted.length * 0.15))][2];
@@ -680,7 +681,7 @@
     ];
     if (Math.random() < 0.5) frames.reverse(); // zoom out instead of in
     img.animate(frames, {
-      duration: Math.min(40, Math.max(12, stay)) * 1000,
+      duration: Math.min(40, Math.max(12, Timing.between(pace, total))) * 1000,
       iterations: Infinity,
       direction: "alternate",
       easing: "ease-in-out",
@@ -819,6 +820,7 @@
     shown = slide;
     fresh = false;
     setPace(slide.length);
+    justChanged = partial ? added.length : 0;
     updateStatus();
   }
 
@@ -826,7 +828,7 @@
   const ahead = new Map(); // url -> Image, kept so it stays in memory
   function preloadAhead() {
     if (seconds >= 1) return ahead.clear();
-    const next = queue.slice(0, 32);
+    const next = queue.slice(0, Math.max(32, Math.ceil(2 / seconds))); // at least two seconds ahead
     const keep = new Set(next.map(source));
     for (const url of [...ahead.keys()]) if (!keep.has(url)) ahead.delete(url);
     for (const p of next) {
@@ -906,8 +908,16 @@
 
   function startTimer() {
     stopTimer();
+    let due = performance.now() + seconds * 1000;
     const tick = () => {
-      timer = setTimeout(tick, seconds * 1000);
+      // Still drawing the last change: go as soon as it is done, not a whole turn later.
+      if (busy && !paused) { timer = setTimeout(tick, 5); return; }
+      // A change can bring in two photos, or one: keep the total in 10 seconds right.
+      const share = single && justChanged ? justChanged / changesAtOnce : 1;
+      // Timed from when this change was due, so small delays don't add up. A long one is not made up for.
+      const now = performance.now();
+      due = Math.max(due, now - 100) + seconds * share * 1000;
+      timer = setTimeout(tick, due - now);
       if (!paused) show(1);
     };
     timer = setTimeout(tick, seconds * 1000);
@@ -1152,14 +1162,8 @@
           exactGrid = null; // the sliders take over from the address
           if (key === "shape") slider("grid").max = Grid.layout(1, input.value, screenSize()).max;
           showSlider(slider("grid"));
-        } else if (key === "changes") {
-          // No more than the frames on screen.
-          const grid = shownGrid();
-          input.value = Math.min(Number(input.value), grid.count * grid.rows);
         }
-        if (key === "stay" || key === "changes") fixedSeconds = 0; // these take over from the address
         showSlider(input);
-        ["stay", "changes", "duration"].forEach(k => showSlider(slider(k)));
       });
     }
     menu.addEventListener("change", async (e) => {
@@ -1176,10 +1180,7 @@
         else changes.grid = deviceValue("grid") ?? slider("grid").value;
         ["count", "rows", "pair"].forEach(k => params.delete(k));
       }
-      if (key === "changes") params.delete("single");
-      if (key === "stay" || key === "changes") params.delete("seconds");
-      // Saved with the others, so a new device's starting time doesn't change with them.
-      if (["grid", "shape", "changes"].includes(key) && deviceValue("stay") === null) changes.stay = choice(slider("stay"));
+      if (key === "pace") ["seconds", "changes", "single", "duration"].forEach(k => params.delete(k));
       saveDevice(changes);
       Object.keys(changes).forEach(k => params.delete(k));
       await restart();

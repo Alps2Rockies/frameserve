@@ -23,7 +23,6 @@
       text = Grid.images(shownGrid(), Grid.doubling(shownGrid(), Number(form.elements.shape.value), Grid.parse(device?.screen), form.elements.twoframes.checked));
     } else if (f.name === "shape") text = Grid.shapeName(value);
     else if (f.name === "kenburns") text = kenBurnsName(value);
-    else if (["stay", "changes", "duration"].includes(f.name)) text = timingText(f.name);
     else if (f.name === "border") text = `${value} px`;
     else if (f.name === "outerwidth") text = value ? `${value} px` : "Off";
     f.parentElement.querySelector("output").textContent = text;
@@ -36,16 +35,6 @@
   }
   // The grid as it is on the chosen device, going by the size it last reported.
   const shownGrid = () => Grid.layout(form.elements.grid.value, form.elements.shape.value, Grid.parse(device?.screen));
-  function timingText(name) {
-    const { count, rows } = shownGrid();
-    const { stay, changes, duration } = form.elements;
-    const stayed = Timing.STEPS[stay.value];
-    const changed = Number(changes.value);
-    if (name === "stay") return Timing.stayText(stayed, count * rows, changed);
-    if (name === "changes") return Timing.changesText(stayed, count * rows, changed);
-    return Timing.animationText(Number(duration.value), Timing.between(stayed, count * rows, changed));
-  }
-  const showTiming = () => ["stay", "changes", "duration"].forEach(name => showSlider(form.elements[name]));
   let gridWanted = null; // a saved size above what the shape allows on that screen now
   function showGrid() {
     const { grid, shape } = form.elements;
@@ -53,24 +42,13 @@
     showSlider(grid);
     showSlider(shape);
   }
-  // Photos changed at once can't exceed the frames on screen (across × down).
-  function pullChanges() {
-    const { changes } = form.elements;
-    const { count, rows } = shownGrid();
-    if (Number(changes.value) > count * rows) changes.value = count * rows;
-    showTiming();
-  }
   form.elements.twoframes.addEventListener("change", showGrid);
   for (const f of sliders) {
     f.addEventListener("input", () => {
       showSlider(f);
       if (f.name === "grid") gridWanted = null;
       if (f.name === "grid" || f.name === "shape") showGrid();
-      if (f.name === "changes") pullChanges();
-      showTiming();
     });
-    // On release, so dragging past a small number doesn't pull it down.
-    if (f.name === "grid" || f.name === "shape") f.addEventListener("change", pullChanges);
   }
 
   function stored(name) {
@@ -86,9 +64,10 @@
   // Shows what the device is using: its own choices, else the server's.
   function fill() {
     for (const f of fields) {
-      if (["grid", "shape", "stay"].includes(f.name)) continue; // set together below
+      if (["grid", "shape", "pace"].includes(f.name)) continue; // set together below
       const own = f.name === "cachemb" ? null : stored(f.name);
-      const value = own ?? serverConfig[f.name];
+      let value = own ?? serverConfig[f.name];
+      if (f.name === "resize" && (value === "ultra" || value === "200")) value = "400"; // earlier choices
       if (f.type === "checkbox") f.checked = String(value) === "true" || value === "1";
       else if (f.name === "transition" && (value === "slide-right" || value === "slide-up")) f.value = "slide";
       else if (f.name === "kenburns") f.value = Math.max(0, KEN_BURNS.indexOf(value));
@@ -100,12 +79,11 @@
     form.elements.grid.max = Grid.MAX;
     form.elements.grid.value = wanted.grid;
     const frames = shownGrid().count * shownGrid().rows;
-    form.elements.stay.value = Timing.step(Timing.chosen(device?.settings ?? {}, serverConfig, frames).stay);
+    form.elements.pace.value = Timing.chosen(device?.settings ?? {}, serverConfig, frames).pace;
     gridWanted = wanted.grid > shownGrid().max ? wanted.grid : null;
     sliders.forEach(showSlider);
     showGrid();
     showBackground();
-    pullChanges();
     themePicker.show(form.elements.theme.value);
   }
 
@@ -246,7 +224,6 @@
         settings[f.name === "background" ? "bg" : f.name] = f.type === "checkbox" ? String(f.checked) : f.value;
       }
       settings.shape = Grid.shapeValue(settings.shape);
-      settings.stay = String(Timing.STEPS[settings.stay]);
       settings.kenburns = KEN_BURNS[settings.kenburns];
       if (gridWanted) settings.grid = String(gridWanted);
       try {

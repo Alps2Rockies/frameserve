@@ -17,7 +17,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
 
-  <link rel="stylesheet" href="/static/styles.css?v=53" />
+  <link rel="stylesheet" href="/static/styles.css?v=54" />
   <link rel="stylesheet" href="/static/swatches.css?v=1" />
 </head>
 <body>
@@ -27,7 +27,7 @@
     <button id="menuButton" class="menu-button" type="button" aria-label="Menu">&#9776;</button>
     <div id="menu" class="menu hidden">
       <label class="menu-slider"><span>Grid size: <output></output></span>
-        <input type="range" data-key="grid" min="1" max="20" step="1" />
+        <input type="range" data-key="grid" min="1" max="22" step="1" />
       </label>
       <label class="menu-slider"><span>Frame shape: <output></output></span>
         <input type="range" data-key="shape" min="-5" max="5" step="1" />
@@ -35,14 +35,8 @@
       <label class="menu-check" title="Wide photos in tall frames, and tall photos in wide frames">
         <input type="checkbox" id="menuTwoFrames" data-key="twoframes" />Let photos take two frames
       </label>
-      <label class="menu-slider"><span>Time each photo stays: <output></output></span>
-        <input type="range" data-key="stay" min="0" max="59" step="1" />
-      </label>
-      <label class="menu-slider"><span>Photos changed at once: <output></output></span>
-        <input type="range" data-key="changes" min="0" max="30" step="1" />
-      </label>
-      <label class="menu-slider"><span>Animation length: <output></output></span>
-        <input type="range" data-key="duration" min="0" max="5" step="0.1" />
+      <label class="menu-slider"><span>Photos changed in 10 seconds: <output></output></span>
+        <input type="range" data-key="pace" min="1" max="400" step="1" />
       </label>
       <div class="menu-pair">
       <label>Transition
@@ -77,21 +71,19 @@
           <input type="radio" class="swatch swatch-white" name="menu-bg" value="white" data-key="bg" title="White" aria-label="White">
         </div>
       </div>
-      <div class="menu-pair">
-      <label>Photo fit
+      <label class="menu-row"><span>Photo fit</span>
         <select id="menuFit" data-key="fit">
           <option value="contain">Full Photo</option>
           <option value="cover">Crop Photo</option>
         </select>
       </label>
-      <label>Image size
+      <label class="menu-row"><span>Image size</span>
         <select id="menuResize" data-key="resize">
           <option value="off">Original</option>
-          <option value="compressed">Compressed</option>
-          <option value="ultra">Ultra compressed</option>
+          <option value="compressed">Compressed (800px)</option>
+          <option value="400">Ultra Compressed (400px)</option>
         </select>
       </label>
-      </div>
       <div class="menu-pair">
       <button type="button" id="menuFullscreen">Full screen</button>
       <button type="button" id="menuDefault">Use default</button>
@@ -114,8 +106,8 @@
 
   <script src="/static/theme.js?v=46"></script>
   <script src="/static/device.js?v=43"></script>
-  <script src="/static/grid.js?v=3"></script>
-  <script src="/static/timing.js?v=2"></script>
-  <script src="/static/app.js?v=63"></script>
+  <script src="/static/grid.js?v=5"></script>
+  <script src="/static/timing.js?v=6"></script>
+  <script src="/static/app.js?v=71"></script>
 </body>
 </html>

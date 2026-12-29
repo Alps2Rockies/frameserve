@@ -8,8 +8,8 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 
 ## What's changed in this fork
 
-- **Photo grids:** up to 20 × 10 or 10 × 20.
-- **Simple timing:** choose how long each photo stays, from 1 to 60 seconds.
+- **Photo grids:** up to 22 × 12 or 12 × 22.
+- **Simple timing:** one slider for how many photos change in 10 seconds, from 1 to 400.
 - **One-at-a-time changes:** one vertical photo is replaced while the others stay, in a random position.
 - **Subfolders:** photos in all subfolders are included.
 - **Better shuffle:** photos already shown are remembered in the browser, even across reloads, to cut down on repeats.
@@ -26,7 +26,7 @@ This is a fork of [davidhfrankelcodes/frameserve](https://github.com/davidhfrank
 ghcr.io/alps2rockies/frame-serve:latest
 ```
 
-This fork is published to GitHub Container Registry for 64-bit Intel/AMD (`linux/amd64`). It is rebuilt each time `main` changes, and each build is also tagged `sha-<full commit id>` so you can go back to an earlier one. The `davidhfrankelcodes/frame-serve` image does **not** include the changes above.
+This fork is published to GitHub Container Registry for 64-bit Intel/AMD (`linux/amd64`). It is rebuilt each time `main` changes, and each build is also tagged `sha-<full commit id>` so you can go back to an earlier one. The `davidhfrankelcodes/frameserve` image does **not** include the changes above.
 
 **Coming from the old name, `frameserve`?** The old image address still gets every update, so nothing breaks if you leave it. To switch, change only the image address to `ghcr.io/alps2rockies/frame-serve` with the same tag. Keep your existing `/config` folder or volume and your settings stay.
 
@@ -96,7 +96,7 @@ Each device that opens the slideshow gets its own settings, saved on the server.
 - **Use on this screen:** makes the current browser the chosen device.
 - **Delete device:** removes it and its settings. If it is still open it carries on with the defaults, and it is added again when reloaded.
 
-The **☰** menu (or the **M** key) has sliders for grid size, frame shape, time each photo stays, photos changed at once and animation length, plus Ken Burns, background, photo fit and image size. Ken Burns turns off when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
+The **☰** menu (or the **M** key) has sliders for grid size, frame shape, and photos changed in 10 seconds, plus Ken Burns, background, photo fit and image size. Ken Burns turns off when more than 20 photos are on screen (across × down). It also has a full screen button (not available on iPhone). **Use default** clears this device's choices. URL options override them.
 
 Device settings are saved in `/config/devices.json` and the cache size in `/config/settings.json`, so keep `/config` on a volume and writable.
 
@@ -110,11 +110,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 **Let photos take two frames** is on to start with. With tall frames, a wide photo takes two side by side. With wide frames, a tall photo takes two, one above the other. With square frames, or when this is off, every photo takes one.
 
-**Time each photo stays** runs from 1 to 60 seconds. How often photos change is worked out from it: with 20 photos on screen, 2 changed at once and 30 seconds each, 2 photos change every 3 seconds. The shortest time between changes is 0.2 seconds, so a large grid may say "at least". Raise **Photos changed at once** to go faster.
-
-**Animation length** is how long a change takes, 0 to 5 seconds, and at most 90% of the time between changes.
-
-**Photos changed at once** is a slider from **All** to 30. It pulls back to the number of frames on screen (across × down) if set higher. **All** changes the whole screen. Photos that change together start at slightly different, random moments.
+**Photos changed in 10 seconds** runs from 1 to 400. Photos change one at a time, evenly spaced. Each change takes 2 seconds at 1, shortening gradually to 0.5 seconds at 50 and 0.08 seconds at 400, so changes in different frames overlap at faster settings. With only a few photos on screen, changes are shorter, so each photo settles before it is replaced.
 
 **Border between photos** applies in both photo fit modes, takes the background color (black with Blur), and never goes around the outside. Set the width to 0 for none.
 
@@ -122,7 +118,7 @@ Older variables such as `IMAGES_PER_SLIDE` still set the starting values until y
 
 If pictures are held up while resized copies are being made, a **Creating image cache - performance may be affected.** message flashes at the top of the screen.
 
-**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 4096 MB, or 4 GB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
+**Image size** is **Original**, **Compressed** (the default, longest side 800 pixels) or **Ultra Compressed** (400 pixels). Smaller copies are JPEGs, made when first needed and kept in `/config/cache`. **Max cache size** limits that folder (default 4096 MB, or 4 GB); the oldest copies are removed first. **Clear cache** on the settings page empties it. Your originals are never changed. GIFs, WebP files, transparent images and photos already small enough are used as they are.
 
 **Background** can be blur, black, off black, dark grey, grey, light grey or white.
 
@@ -134,27 +130,27 @@ These override a device's settings, for example `/?count=3&seconds=4&bg=blur`.
 
 | Option | Values |
 |---|---|
-| `grid` (grid size) | `1` to `20`, photos along the longer side of the grid |
+| `grid` (grid size) | `1` to `22`, photos along the longer side of the grid |
 | `shape` (frame shape) | `1:2`, `9:16`, `2:3`, `3:4`, `4:5`, `1:1`, `5:4`, `4:3`, `3:2`, `16:9` or `2:1` (width:height) |
-| `count` (across) | `1` to `20`; `count` and `rows` set an exact grid that does not adjust to the screen, and one left out is 1 |
-| `rows` (down) | `1` to `20`; only one of `count` and `rows` may exceed 10 |
-| `stay` | seconds each photo stays, `1` to `60` |
-| `duration` | animation length in seconds, `0` to `5` |
-| `seconds` | an exact time between changes, `0.1` to `300`, used instead of `stay` |
+| `count` (across) | `1` to `22`; `count` and `rows` set an exact grid that does not adjust to the screen, and one left out is 1 |
+| `rows` (down) | `1` to `22`; only one of `count` and `rows` may exceed 12 |
+| `pace` | photos changed in 10 seconds, `1` to `400` |
+| `duration` | an exact length for each change in seconds, `0` to `5` |
+| `seconds` | an exact time between changes, `0.1` to `300`, used instead of `pace` |
 | `shuffle` | `1` or `0` |
 | `kenburns` | same values as `KEN_BURNS` |
 | `transition` | `random` (all), `standard`, `fade-zoom`, `zoom`, `slide`, `wipe`, `fade`, `color-reveal`, `none`, or one effect such as `spin` |
 | `bg` | `blur`, `black`, `offblack`, `darkgrey`, `grey`, `lightgrey`, `white` |
 | `theme` | `auto`, `day`, `night` |
 | `twoframes` | `1` or `0` |
-| `changes` | `all`, or `1` to `30` |
+| `changes` | photos in each change: `all`, or `1` (default) to `30` |
 | `outerwidth` | outside border, `0` (off) to `20` pixels |
 | `border` | `0` to `20` pixels between photos |
 | `fit` | `contain` (default), `cover` |
 | `order` | `mtime_desc` (default), `mtime_asc`, `name_asc`, `name_desc` |
 | `refresh` | seconds between folder re-scans (default `60`) |
 | `hud` | `1` shows the status overlay |
-| `resize` | `off`, `compressed`, `ultra` |
+| `resize` | `off`, `compressed` (800 pixels) or `400`. The older values `200` and `ultra` also mean `400` |
 | `awake` | `0` stops requesting that the screen stay on |
 
 ## Controls

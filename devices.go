@@ -29,7 +29,7 @@ const (
 	maxDeviceName = 40
 )
 
-var deviceKeys = []string{"grid", "shape", "twoframes", "count", "rows", "changes", "stay", "seconds", "duration", "kenburns", "bg", "fit",
+var deviceKeys = []string{"grid", "shape", "twoframes", "count", "rows", "pace", "changes", "stay", "seconds", "duration", "kenburns", "bg", "fit",
 	"transition", "order", "shuffle", "refresh", "resize", "border", "outerwidth",
 	"hud", "awake", "fullscreen", "theme"}
 
@@ -144,8 +144,10 @@ func (d *device) merge(settings map[string]string) {
 		delete(d.Settings, "count")
 		delete(d.Settings, "rows")
 	}
-	if d.Settings["stay"] != "" { // replaces the time between changes
-		delete(d.Settings, "seconds")
+	if d.Settings["pace"] != "" { // replaces the older timing choices
+		for _, k := range []string{"changes", "stay", "seconds", "duration"} {
+			delete(d.Settings, k)
+		}
 	}
 }
 

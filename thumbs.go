@@ -28,7 +28,7 @@ import (
 // Originals are only ever read.
 const (
 	thumbSide      = 800       // longest side in compressed mode, in pixels
-	ultraSide      = 400       // and in ultra compressed mode
+	ultraSide      = 400       // and in Ultra Compressed
 	thumbQuality   = 85        // JPEG quality
 	thumbMaxPixels = 100 << 20 // bigger originals are served as they are
 	thumbWorkers   = 2         // photos resized at the same time
